@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -71,12 +70,12 @@ class ReminderNotifications {
   Future<bool> requestPermission() async {
     if (!_ready) return false;
     try {
-      if (Platform.isAndroid) {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         final android =
             _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
         return await android?.requestNotificationsPermission() ?? true;
       }
-      if (Platform.isIOS) {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
         final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
         return await ios?.requestPermissions(alert: true, badge: false, sound: true) ?? false;
       }
@@ -108,7 +107,7 @@ class ReminderNotifications {
     final id = idFor(student, dateKey);
     try {
       var mode = AndroidScheduleMode.inexactAllowWhileIdle;
-      if (Platform.isAndroid) {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         final android =
             _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
         if (await android?.canScheduleExactNotifications() ?? false) {

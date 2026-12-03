@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -39,7 +38,7 @@ class AuthRepository {
       'password': password,
       'device_id': await _secure.deviceId(),
       'device_name': await deviceName(),
-      'platform': Platform.isIOS ? 'ios' : 'android',
+      'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
       'app_version': appVersion,
       'push_token': await pushToken(),
     });
@@ -79,18 +78,20 @@ class AuthRepository {
     if (_deviceName != null) return _deviceName!;
     try {
       final info = DeviceInfoPlugin();
-      if (Platform.isAndroid) {
+      if (kIsWeb) {
+        _deviceName = 'Web browser';
+      } else if (defaultTargetPlatform == TargetPlatform.android) {
         final a = await info.androidInfo;
         final brand = a.manufacturer.isEmpty
             ? ''
             : '${a.manufacturer[0].toUpperCase()}${a.manufacturer.substring(1)} ';
         _deviceName = '$brand${a.model}'.trim();
-      } else if (Platform.isIOS) {
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         final i = await info.iosInfo;
         _deviceName = i.utsname.machine.isNotEmpty ? '${i.model} (${i.utsname.machine})' : i.model;
       }
     } catch (_) {}
-    return _deviceName ??= Platform.operatingSystem;
+    return _deviceName ??= kIsWeb ? 'Web browser' : defaultTargetPlatform.name;
   }
 }
 

@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +13,7 @@ import '../../auth/application/app_config.dart';
 import 'splash_screen.dart';
 
 Future<void> openStore() async {
-  final url = Uri.parse(Platform.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl);
+  final url = Uri.parse(defaultTargetPlatform == TargetPlatform.iOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl);
   await launchUrl(url, mode: LaunchMode.externalApplication);
 }
 
@@ -77,7 +76,7 @@ class UpdateRequiredScreen extends StatelessWidget {
         action: FilledButton(
           style: FilledButton.styleFrom(backgroundColor: BrandColors.mint, foregroundColor: BrandColors.onMint),
           onPressed: openStore,
-          child: Text(Platform.isIOS ? l.openAppStore : l.openPlayStore),
+          child: Text(defaultTargetPlatform == TargetPlatform.iOS ? l.openAppStore : l.openPlayStore),
         ),
       ),
     );
