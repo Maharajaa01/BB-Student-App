@@ -327,6 +327,63 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get feesDue => 'Fees due';
+
+  @override
+  String monthsOverdueNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months overdue.',
+      one: '1 month overdue.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nextDueOn(String amount, String date) {
+    return '$amount next due on $date.';
+  }
+
+  @override
+  String statusToday(String status) {
+    return '$status today.';
+  }
+
+  @override
+  String daysOfTotal(int present, int total) {
+    return '$present of $total days.';
+  }
+
+  @override
+  String subjectTest(String subject) {
+    return '$subject test';
+  }
+
+  @override
+  String remarksFromTeachers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Good days this month. $count remarks from teachers.',
+      one: 'Good days this month. 1 remark from teachers.',
+      zero: 'Good days this month. No remarks.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String disciplineNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mistakes this month. Open to see what happened.',
+      one: 'Mistake this month. Open to see what happened.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String goodDaysRemarks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

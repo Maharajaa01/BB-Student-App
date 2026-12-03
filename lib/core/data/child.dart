@@ -58,8 +58,8 @@ class Child {
   String get displayName => name ?? id;
   String get firstName => Fmt.firstName(displayName);
 
-  /// "8th · Evening"
-  String get classLine => [standard, batch].whereType<String>().join(' · ');
+  /// "8th, Evening"
+  String get classLine => [standard, batch].whereType<String>().join(', ');
 
   @override
   bool operator ==(Object other) => other is Child && other.id == id;

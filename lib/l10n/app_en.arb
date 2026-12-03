@@ -188,6 +188,69 @@
       }
     }
   },
+  "feesDue": "Fees due",
+  "monthsOverdueNote": "{count, plural, =1{1 month overdue.} other{{count} months overdue.}}",
+  "@monthsOverdueNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextDueOn": "{amount} next due on {date}.",
+  "@nextDueOn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statusToday": "{status} today.",
+  "@statusToday": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "daysOfTotal": "{present} of {total} days.",
+  "@daysOfTotal": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectTest": "{subject} test",
+  "@subjectTest": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "remarksFromTeachers": "{count, plural, =0{Good days this month. No remarks.} =1{Good days this month. 1 remark from teachers.} other{Good days this month. {count} remarks from teachers.}}",
+  "@remarksFromTeachers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplineNote": "{count, plural, =1{Mistake this month. Open to see what happened.} other{Mistakes this month. Open to see what happened.}}",
+  "@disciplineNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "goodDaysRemarks": "{count, plural, =0{good days · no remarks} =1{good days · 1 remark} other{good days · {count} remarks}}",
   "@goodDaysRemarks": {
     "placeholders": {

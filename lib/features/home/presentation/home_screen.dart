@@ -4,12 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/colors.dart';
 import '../../../core/data/child.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/ist.dart';
-import '../../../core/utils/style_color.dart';
 import '../../../core/utils/version.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/common.dart';
@@ -23,6 +21,7 @@ import '../../splash/presentation/blocking_screens.dart';
 import '../application/children.dart';
 import '../application/dashboard.dart';
 import '../data/dashboard_models.dart';
+import 'day_register.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -132,33 +131,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ],
-      if (d.todayAttendance != null) ...[
-        const SizedBox(height: Spacing.md),
-        _TodayLine(status: d.todayAttendance!, remarks: d.todayRemarks),
-      ],
       const SizedBox(height: Spacing.md),
-      _StatGrid(dashboard: d),
-      if (d.discipline.needsAttention) ...[
-        const SizedBox(height: Spacing.md),
-        AppCard(
-          color: StyleColors.fromContext(context, StatusStyle.warning).background,
-          borderColor: BrandColors.warning.withValues(alpha: 0.4),
-          onTap: () => _openAcademics(context, ref, AcademicsTab.discipline),
-          child: Row(
-            children: [
-              const Icon(Icons.flag_rounded, color: BrandColors.warning),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l.mistakesThisMonth(d.discipline.mistakesThisMonth),
-                  style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded),
-            ],
-          ),
+      DayRegister(
+        entries: registerEntries(
+          context,
+          d,
+          attendanceStatus: (s) => localizedAttendanceStatus(context, s),
+          testResult: (r) => localizedTestResult(context, r),
+          openFees: () => context.go(Routes.fees),
+          openAttendance: () => _openAcademics(context, ref, AcademicsTab.attendance),
+          openTests: () => _openAcademics(context, ref, AcademicsTab.tests),
+          openBehaviour: () => _openAcademics(context, ref, AcademicsTab.behaviour),
+          openDiscipline: () => _openAcademics(context, ref, AcademicsTab.discipline),
         ),
-      ],
+      ),
     ];
   }
 }
@@ -192,37 +178,6 @@ class _Greeting extends StatelessWidget {
   }
 }
 
-class _TodayLine extends StatelessWidget {
-  const _TodayLine({required this.status, this.remarks});
-
-  final String status;
-  final String? remarks;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = switch (status) {
-      'Present' => StatusStyle.success,
-      'Late' => StatusStyle.warning,
-      'Early Outs' => StatusStyle.info,
-      'Absent' => StatusStyle.danger,
-      _ => StatusStyle.muted,
-    };
-    return Row(
-      children: [
-        Text(context.l10n.today, style: context.text.labelLarge),
-        const SizedBox(width: 8),
-        StatusChip(label: localizedAttendanceStatus(context, status), style: style, dense: true),
-        if (remarks != null) ...[
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(remarks!, style: context.text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
 /// Server attendance status in the app's language.
 String localizedAttendanceStatus(BuildContext context, String status) {
   final l = context.l10n;
@@ -235,83 +190,6 @@ String localizedAttendanceStatus(BuildContext context, String status) {
     'Discontinued' => l.statusDiscontinued,
     _ => status,
   };
-}
-
-class _StatGrid extends ConsumerWidget {
-  const _StatGrid({required this.dashboard});
-
-  final Dashboard dashboard;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final att = dashboard.attendance;
-    final fees = dashboard.fees;
-    final test = dashboard.latestTest;
-    final beh = dashboard.behaviour;
-
-    final attendance = StatCard(
-      icon: Icons.event_available_rounded,
-      label: l.attendance,
-      value: Fmt.percent(att?.percentage),
-      chip: att?.band?.label == null
-          ? null
-          : StatusChip(label: att!.band!.label!, style: bandStyle(att.band!.key), dense: true),
-      subtitle: att?.workingDays == null ? null : l.daysPresentOf(att!.present ?? 0, att.workingDays!),
-      onTap: () => _openAcademics(context, ref, AcademicsTab.attendance),
-    );
-
-    final hasDue = (fees?.dueNow ?? 0) > 0;
-    final feesCard = StatCard(
-      icon: Icons.account_balance_wallet_outlined,
-      label: l.feesDueNow,
-      value: hasDue ? Fmt.money(fees!.dueNow) : l.allPaid,
-      valueColor: hasDue ? BrandColors.danger : BrandColors.success,
-      chip: (fees?.overdueMonths ?? 0) > 0
-          ? StatusChip(label: l.monthsOverdue(fees!.overdueMonths), style: StatusStyle.danger, dense: true)
-          : null,
-      subtitle: fees?.nextDue == null
-          ? null
-          : l.nextDueLine(fees!.nextDue!.label ?? '', Fmt.money(fees.nextDue!.amount)),
-      onTap: () => context.go(Routes.fees),
-    );
-
-    final testCard = StatCard(
-      icon: Icons.assignment_outlined,
-      label: l.latestTest,
-      value: test?.marks ?? (test?.result == null ? '–' : localizedTestResult(context, test!.result!)),
-      chip: test?.result == null || test?.marks == null
-          ? null
-          : StatusChip(label: localizedTestResult(context, test!.result!), style: testResultStyle(test.result), dense: true),
-      subtitle: test == null
-          ? l.noTestsYet
-          : [test.subject, Fmt.shortDate(test.date)].where((s) => s != null && s.isNotEmpty).join(' · '),
-      onTap: () => _openAcademics(context, ref, AcademicsTab.tests),
-    );
-
-    final behaviourCard = StatCard(
-      icon: Icons.emoji_emotions_outlined,
-      label: l.behaviour,
-      value: Fmt.percent(beh?.goodPercentage),
-      subtitle: beh == null ? null : l.goodDaysRemarks(beh.remarks ?? 0),
-      onTap: () => _openAcademics(context, ref, AcademicsTab.behaviour),
-    );
-
-    Widget row(Widget a, Widget b) => IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [Expanded(child: a), const SizedBox(width: Spacing.md), Expanded(child: b)],
-          ),
-        );
-
-    return Column(
-      children: [
-        row(attendance, feesCard),
-        const SizedBox(height: Spacing.md),
-        row(testCard, behaviourCard),
-      ],
-    );
-  }
 }
 
 String localizedTestResult(BuildContext context, String result) {

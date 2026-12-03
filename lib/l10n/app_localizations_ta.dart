@@ -331,6 +331,63 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get feesDue => 'செலுத்த வேண்டிய கட்டணம்';
+
+  @override
+  String monthsOverdueNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count மாதங்கள் தாமதம்.',
+      one: '1 மாதம் தாமதம்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nextDueOn(String amount, String date) {
+    return 'அடுத்த கட்டணம் $amount, $date அன்று.';
+  }
+
+  @override
+  String statusToday(String status) {
+    return 'இன்று: $status.';
+  }
+
+  @override
+  String daysOfTotal(int present, int total) {
+    return '$total நாட்களில் $present நாட்கள்.';
+  }
+
+  @override
+  String subjectTest(String subject) {
+    return '$subject தேர்வு';
+  }
+
+  @override
+  String remarksFromTeachers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இந்த மாத நல்ல நாட்கள். ஆசிரியர்களிடமிருந்து $count குறிப்புகள்.',
+      one: 'இந்த மாத நல்ல நாட்கள். ஆசிரியர்களிடமிருந்து 1 குறிப்பு.',
+      zero: 'இந்த மாத நல்ல நாட்கள். குறிப்புகள் இல்லை.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String disciplineNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இந்த மாதத் தவறுகள். என்ன நடந்தது என்று பார்க்கத் திறக்கவும்.',
+      one: 'இந்த மாதத் தவறு. என்ன நடந்தது என்று பார்க்கத் திறக்கவும்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String goodDaysRemarks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

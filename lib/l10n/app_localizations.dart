@@ -632,6 +632,54 @@ abstract class AppLocalizations {
   /// **'{present} of {total} days'**
   String daysPresentOf(int present, int total);
 
+  /// No description provided for @feesDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees due'**
+  String get feesDue;
+
+  /// No description provided for @monthsOverdueNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month overdue.} other{{count} months overdue.}}'**
+  String monthsOverdueNote(int count);
+
+  /// No description provided for @nextDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} next due on {date}.'**
+  String nextDueOn(String amount, String date);
+
+  /// No description provided for @statusToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} today.'**
+  String statusToday(String status);
+
+  /// No description provided for @daysOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{present} of {total} days.'**
+  String daysOfTotal(int present, int total);
+
+  /// No description provided for @subjectTest.
+  ///
+  /// In en, this message translates to:
+  /// **'{subject} test'**
+  String subjectTest(String subject);
+
+  /// No description provided for @remarksFromTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Good days this month. No remarks.} =1{Good days this month. 1 remark from teachers.} other{Good days this month. {count} remarks from teachers.}}'**
+  String remarksFromTeachers(int count);
+
+  /// No description provided for @disciplineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Mistake this month. Open to see what happened.} other{Mistakes this month. Open to see what happened.}}'**
+  String disciplineNote(int count);
+
   /// No description provided for @goodDaysRemarks.
   ///
   /// In en, this message translates to:
