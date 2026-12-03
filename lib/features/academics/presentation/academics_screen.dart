@@ -1,0 +1,112 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../core/utils/ist.dart';
+import '../../../core/widgets/child_widgets.dart';
+import '../../../core/widgets/context_ext.dart';
+import '../../attendance/presentation/attendance_page.dart';
+import '../../behaviour/presentation/behaviour_page.dart';
+import '../../discipline/presentation/discipline_page.dart';
+import '../../home/application/children.dart';
+import '../../performance/presentation/performance_page.dart';
+import '../../tests/presentation/tests_page.dart';
+import '../application/academics_tab.dart';
+
+/// The month shown on the Academics pages; shared so switching tab or child keeps it.
+final academicsMonthProvider = NotifierProvider<AcademicsMonth, String>(AcademicsMonth.new);
+
+class AcademicsMonth extends Notifier<String> {
+  @override
+  String build() => Ist.currentMonthKey();
+
+  void set(String month) => state = month;
+}
+
+class AcademicsScreen extends ConsumerStatefulWidget {
+  const AcademicsScreen({super.key});
+
+  @override
+  ConsumerState<AcademicsScreen> createState() => _AcademicsScreenState();
+}
+
+class _AcademicsScreenState extends ConsumerState<AcademicsScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(
+    length: AcademicsTab.values.length,
+    vsync: this,
+    initialIndex: ref.read(academicsTabProvider).index,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs.addListener(() {
+      if (!_tabs.indexIsChanging) {
+        ref.read(academicsTabProvider.notifier).set(AcademicsTab.values[_tabs.index]);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    // Home's stat cards pick the sub-tab before switching here.
+    ref.listen(academicsTabProvider, (_, tab) {
+      if (_tabs.index != tab.index) _tabs.animateTo(tab.index);
+    });
+    final child = ref.watch(selectedChildProvider);
+    final labels = [l.attendance, l.performance, l.tests, l.behaviour, l.discipline];
+
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Spacing.screen, Spacing.md, Spacing.screen, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(header: true, child: Text(l.tabAcademics, style: context.text.headlineMedium)),
+                const SizedBox(height: Spacing.md),
+                const ChildSwitcher(),
+              ],
+            ),
+          ),
+          TabBar(
+            controller: _tabs,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
+            labelStyle: context.text.labelLarge,
+            unselectedLabelColor: context.appColors.textSecondary,
+            labelColor: context.colors.onSurface,
+            indicatorColor: context.colors.onSurface,
+            dividerColor: context.appColors.hairline,
+            tabs: [for (final label in labels) Tab(text: label)],
+          ),
+          Expanded(
+            child: child == null
+                ? const SizedBox.shrink()
+                : TabBarView(
+                    controller: _tabs,
+                    children: [
+                      AttendancePage(student: child.id),
+                      PerformancePage(student: child.id),
+                      TestsPage(student: child.id),
+                      BehaviourPage(student: child.id),
+                      DisciplinePage(student: child.id),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}

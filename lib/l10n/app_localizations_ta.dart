@@ -1,0 +1,1021 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Tamil (`ta`).
+class AppLocalizationsTa extends AppLocalizations {
+  AppLocalizationsTa([String locale = 'ta']) : super(locale);
+
+  @override
+  String get loading => 'ஏற்றுகிறது';
+
+  @override
+  String get retry => 'மீண்டும் முயலவும்';
+
+  @override
+  String get cancel => 'ரத்து';
+
+  @override
+  String get ok => 'சரி';
+
+  @override
+  String get continueLabel => 'தொடரவும்';
+
+  @override
+  String get notNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get dismiss => 'மூடு';
+
+  @override
+  String get open => 'திற';
+
+  @override
+  String get share => 'பகிர்';
+
+  @override
+  String get seeAll => 'அனைத்தும் பார்க்க';
+
+  @override
+  String get history => 'வரலாறு';
+
+  @override
+  String get today => 'இன்று';
+
+  @override
+  String get update => 'புதுப்பி';
+
+  @override
+  String get settings => 'அமைப்புகள்';
+
+  @override
+  String get help => 'உதவி';
+
+  @override
+  String get details => 'விவரங்கள்';
+
+  @override
+  String get remarks => 'குறிப்புகள்';
+
+  @override
+  String get reason => 'காரணம்';
+
+  @override
+  String get pending => 'நிலுவை';
+
+  @override
+  String get yourChild => 'உங்கள் குழந்தை';
+
+  @override
+  String updatedAt(String time) {
+    return '$time மணிக்கு புதுப்பிக்கப்பட்டது';
+  }
+
+  @override
+  String get offlineBanner =>
+      'இணைய இணைப்பு இல்லை: சேமித்த தகவல் காட்டப்படுகிறது';
+
+  @override
+  String get errorGeneric => 'ஏதோ தவறு நடந்தது. மீண்டும் முயல கீழே இழுக்கவும்.';
+
+  @override
+  String get errorOffline =>
+      'இணைய இணைப்பு இல்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.';
+
+  @override
+  String get errorSignedOut => 'மீண்டும் உள்நுழையவும்.';
+
+  @override
+  String get errorNotLinked =>
+      'இந்த மாணவர் உங்கள் மொபைல் எண்ணுடன் இணைக்கப்படவில்லை.';
+
+  @override
+  String get errorNotFound => 'கிடைக்கவில்லை.';
+
+  @override
+  String get errorTooMany =>
+      'பல முறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலவும்.';
+
+  @override
+  String get updateRequiredTitle => 'புதுப்பிப்பு தேவை';
+
+  @override
+  String get updateRequiredMessage =>
+      'இந்த ஆப் பதிப்பு இனி ஆதரிக்கப்படாது. தொடர புதுப்பிக்கவும்.';
+
+  @override
+  String get openPlayStore => 'Play Store-ஐத் திற';
+
+  @override
+  String get openAppStore => 'App Store-ஐத் திற';
+
+  @override
+  String get maintenanceTitle => 'சிறிது நேரத்தில் திரும்புவோம்';
+
+  @override
+  String get maintenanceMessage =>
+      'ஆப் பராமரிப்பில் உள்ளது. சில நிமிடங்களில் மீண்டும் முயலவும்.';
+
+  @override
+  String get updateAvailable => 'ஆப்பின் புதிய பதிப்பு கிடைக்கிறது.';
+
+  @override
+  String get loginTitle => 'வணக்கம்';
+
+  @override
+  String get loginSubtitle =>
+      'அகாடமி கொடுத்த மொபைல் எண் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.';
+
+  @override
+  String get mobileNumber => 'மொபைல் எண்';
+
+  @override
+  String get mobileInvalid => 'சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.';
+
+  @override
+  String get password => 'கடவுச்சொல்';
+
+  @override
+  String get passwordRequired => 'கடவுச்சொல்லை உள்ளிடவும்.';
+
+  @override
+  String get showPassword => 'கடவுச்சொல்லைக் காட்டு';
+
+  @override
+  String get hidePassword => 'கடவுச்சொல்லை மறை';
+
+  @override
+  String get signIn => 'உள்நுழை';
+
+  @override
+  String get sendCode => 'குறியீட்டை அனுப்பு';
+
+  @override
+  String get otpComingSoon => 'குறியீடு மூலம் உள்நுழைவு விரைவில் வரும்.';
+
+  @override
+  String tryAgainIn(int seconds) {
+    return '$seconds வி. கழித்து முயலவும்';
+  }
+
+  @override
+  String get callAcademy => 'அகாடமியை அழைக்கவும்';
+
+  @override
+  String get setYourPassword => 'உங்கள் கடவுச்சொல்லை அமைக்கவும்';
+
+  @override
+  String get mustChangePasswordMessage =>
+      'உங்கள் பாதுகாப்புக்காக, அகாடமி கொடுத்த கடவுச்சொல்லுக்குப் பதிலாக உங்களுக்கு மட்டும் தெரிந்த ஒன்றை அமைக்கவும்.';
+
+  @override
+  String get changePassword => 'கடவுச்சொல்லை மாற்று';
+
+  @override
+  String get currentPassword => 'தற்போதைய கடவுச்சொல்';
+
+  @override
+  String get newPassword => 'புதிய கடவுச்சொல்';
+
+  @override
+  String get confirmPassword => 'புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்';
+
+  @override
+  String get passwordHint =>
+      'குறைந்தது 6 எழுத்துகள். எழுத்துகளும் எண்களும் பயன்படுத்தவும்.';
+
+  @override
+  String get passwordTooShort =>
+      'கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்.';
+
+  @override
+  String get passwordMismatch => 'கடவுச்சொற்கள் பொருந்தவில்லை.';
+
+  @override
+  String get passwordSameAsOld =>
+      'புதிய கடவுச்சொல் தற்போதையதிலிருந்து வேறுபட வேண்டும்.';
+
+  @override
+  String get savePassword => 'கடவுச்சொல்லைச் சேமி';
+
+  @override
+  String get passwordChanged => 'கடவுச்சொல் மாற்றப்பட்டது.';
+
+  @override
+  String passwordChangedOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'கடவுச்சொல் மாற்றப்பட்டது. $count போன்கள் வெளியேற்றப்பட்டன.',
+      one: 'கடவுச்சொல் மாற்றப்பட்டது. மற்றொரு போன் வெளியேற்றப்பட்டது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tabHome => 'முகப்பு';
+
+  @override
+  String get tabAcademics => 'படிப்பு';
+
+  @override
+  String get tabFees => 'கட்டணம்';
+
+  @override
+  String get tabProfile => 'சுயவிவரம்';
+
+  @override
+  String get goodMorning => 'காலை வணக்கம்';
+
+  @override
+  String get goodAfternoon => 'மதிய வணக்கம்';
+
+  @override
+  String get goodEvening => 'மாலை வணக்கம்';
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get noChildren =>
+      'இந்த எண்ணுடன் மாணவர்கள் இணைக்கப்படவில்லை. அகாடமியைத் தொடர்பு கொள்ளவும்.';
+
+  @override
+  String childChipSemantics(String name, String standard) {
+    return '$name, $standard';
+  }
+
+  @override
+  String childHeaderSemantics(String name, String classLine) {
+    return '$name, $classLine';
+  }
+
+  @override
+  String setHomeBanner(String name) {
+    return '$name வீட்டில் இருப்பதை உறுதிப்படுத்த உங்கள் வீட்டு இருப்பிடத்தை அமைக்கவும்';
+  }
+
+  @override
+  String mistakesThisMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இந்த மாதம் $count தவறுகள்: விவரங்களைப் பார்க்கவும்',
+      one: 'இந்த மாதம் 1 தவறு: விவரங்களைப் பார்க்கவும்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get attendance => 'வருகை';
+
+  @override
+  String get performance => 'செயல்திறன்';
+
+  @override
+  String get tests => 'தேர்வுகள்';
+
+  @override
+  String get test => 'தேர்வு';
+
+  @override
+  String get behaviour => 'நடத்தை';
+
+  @override
+  String get discipline => 'ஒழுக்கம்';
+
+  @override
+  String get study => 'படிப்பு';
+
+  @override
+  String get feesDueNow => 'இப்போது செலுத்த வேண்டியது';
+
+  @override
+  String get allPaid => 'முழுவதும் செலுத்தப்பட்டது';
+
+  @override
+  String monthsOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count மாதங்கள் தாமதம்',
+      one: '1 மாதம் தாமதம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nextDueLine(String label, String amount) {
+    return 'அடுத்து: $label · $amount';
+  }
+
+  @override
+  String get latestTest => 'சமீபத்திய தேர்வு';
+
+  @override
+  String latestTestSubject(String subject) {
+    return 'சமீபத்திய தேர்வு · $subject';
+  }
+
+  @override
+  String get noTestsYet => 'இன்னும் தேர்வுகள் இல்லை';
+
+  @override
+  String daysPresentOf(int present, int total) {
+    return '$total நாட்களில் $present';
+  }
+
+  @override
+  String goodDaysRemarks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'நல்ல நாட்கள் · $count குறிப்புகள்',
+      one: 'நல்ல நாட்கள் · 1 குறிப்பு',
+      zero: 'நல்ல நாட்கள் · குறிப்புகள் இல்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultFullMark => 'முழு மதிப்பெண்';
+
+  @override
+  String get resultPass => 'தேர்ச்சி';
+
+  @override
+  String get resultFail => 'தோல்வி';
+
+  @override
+  String get resultNotTaken => 'எழுதவில்லை';
+
+  @override
+  String get statusPresent => 'வருகை';
+
+  @override
+  String get statusAbsent => 'வரவில்லை';
+
+  @override
+  String get statusLate => 'தாமதம்';
+
+  @override
+  String get statusEarlyOut => 'முன்னதாக வெளியேறினார்';
+
+  @override
+  String get statusHoliday => 'விடுமுறை';
+
+  @override
+  String get statusDiscontinued => 'நிறுத்தப்பட்டது';
+
+  @override
+  String get reachedHomeLabel => 'வீடு சேர்ந்தார்';
+
+  @override
+  String get reachedHomeButton => 'வீடு சேர்ந்தார்';
+
+  @override
+  String hasReachedHome(String name) {
+    return '$name வீட்டிற்கு வந்துவிட்டாரா?';
+  }
+
+  @override
+  String tuitionEndedAt(String time) {
+    return 'டியூஷன் $time மணிக்கு முடிந்தது';
+  }
+
+  @override
+  String earlyOutAt(String time) {
+    return '$time மணிக்கு முன்னதாக வெளியேறினார்';
+  }
+
+  @override
+  String get pastUsualTime => 'வழக்கமான நேரம் கடந்துவிட்டது';
+
+  @override
+  String reachedHomeNotYet(String name) {
+    return '$name-இன் வகுப்பு முடிந்ததும் உறுதிப்படுத்தலாம்.';
+  }
+
+  @override
+  String opensInMinutes(int minutes) {
+    return '$minutes நிமிடத்தில் திறக்கும்';
+  }
+
+  @override
+  String opensInHoursMinutes(int hours, int minutes) {
+    return '$hours மணி $minutes நிமிடத்தில் திறக்கும்';
+  }
+
+  @override
+  String get opensInLessThanMinute => 'ஒரு நிமிடத்திற்குள் திறக்கும்';
+
+  @override
+  String reachedHomeAt(String time) {
+    return '$time மணிக்கு வீடு சேர்ந்தார்';
+  }
+
+  @override
+  String get reachedHomeNothingToday => 'இன்று உறுதிப்படுத்த எதுவும் இல்லை.';
+
+  @override
+  String confirmedSnack(String name) {
+    return 'நன்றி. $name வீடு சேர்ந்தது அகாடமிக்குத் தெரியும்.';
+  }
+
+  @override
+  String get couldNotConfirm => 'உறுதிப்படுத்த முடியவில்லை';
+
+  @override
+  String get locAtHome => 'வீட்டில்';
+
+  @override
+  String get locAway => 'வீட்டிலிருந்து தொலைவில்';
+
+  @override
+  String get locNoPhone => 'போன் இருப்பிடம் இல்லை';
+
+  @override
+  String get locHomeNotSet => 'வீடு அமைக்கப்படவில்லை';
+
+  @override
+  String get reachedHomeHistory => 'வீடு சேர்ந்த வரலாறு';
+
+  @override
+  String historyFor(String name) {
+    return '$name - வீடு சேர்ந்த வரலாறு';
+  }
+
+  @override
+  String get daysConfirmed => 'உறுதிப்படுத்திய நாட்கள்';
+
+  @override
+  String get averageTimeToHome => 'வீடு சேர சராசரி நேரம்';
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes நிமி.';
+  }
+
+  @override
+  String get noConfirmationsThisMonth => 'இந்த மாதம் உறுதிப்படுத்தல்கள் இல்லை.';
+
+  @override
+  String classEndedAt(String time) {
+    return 'வகுப்பு $time மணிக்கு முடிந்தது';
+  }
+
+  @override
+  String minutesAfterClass(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'வகுப்புக்குப் பின் $minutes நிமி.',
+      zero: 'வகுப்பு முடிந்தவுடன்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String byRelation(String relation) {
+    return '$relation மூலம்';
+  }
+
+  @override
+  String reminderTitle(String name) {
+    return '$name வீட்டிற்கு வந்துவிட்டாரா?';
+  }
+
+  @override
+  String get reminderBody => 'உறுதிப்படுத்த தட்டவும்.';
+
+  @override
+  String get reminderChannelName => 'வீடு சேர்ந்த நினைவூட்டல்கள்';
+
+  @override
+  String get reminderChannelDescription =>
+      'டியூஷனுக்குப் பிறகு குழந்தை வீடு சேர்ந்ததை உறுதிப்படுத்த மாலை நினைவூட்டல்.';
+
+  @override
+  String get notifExplainerTitle => 'மாலை நினைவூட்டல்';
+
+  @override
+  String get notifExplainerBody =>
+      'ஒவ்வொரு மாலையும் டியூஷன் முடிந்த பின் \"வீடு சேர்ந்தார்\" என்று தட்ட நினைவூட்டுவோம். வேறு எதுவும் அனுப்பப்படாது.';
+
+  @override
+  String get turnOnReminders => 'நினைவூட்டல்களை இயக்கு';
+
+  @override
+  String get locationExplainerTitle => 'உங்கள் இருப்பிடத்தைப் பயன்படுத்தவும்';
+
+  @override
+  String get locationExplainerReachedHome =>
+      'உங்கள் போனின் இருப்பிடம் இப்போது ஒருமுறை மட்டும் வீட்டு இருப்பிடத்துடன் ஒப்பிடப்படும். பின்னணியில் ஒருபோதும் கண்காணிக்கப்படாது.';
+
+  @override
+  String get locationExplainerHome =>
+      'உங்கள் வீட்டில் பின்னை வைக்க இருப்பிடம் ஒருமுறை பயன்படுத்தப்படும். அதை இழுத்து சரிசெய்யலாம்.';
+
+  @override
+  String get confirmWithoutLocation => 'இருப்பிடம் இல்லாமல் உறுதிப்படுத்து';
+
+  @override
+  String get locationNeededTitle => 'இருப்பிடம் தேவை';
+
+  @override
+  String get locationNeededBody =>
+      'வீடு சேர்ந்ததை உறுதிப்படுத்த அகாடமி இருப்பிடத்தைக் கேட்கிறது. அமைப்புகளில் இந்த ஆப்பிற்கு இருப்பிட அனுமதி வழங்கவும்.';
+
+  @override
+  String get locationServiceOff =>
+      'இந்த போனில் இருப்பிடம் அணைக்கப்பட்டுள்ளது. இயக்கி மீண்டும் முயலவும்.';
+
+  @override
+  String get locationDeniedDrag =>
+      'இருப்பிட அனுமதி இல்லை. பதிலாக பின்னை உங்கள் வீட்டின் மேல் இழுக்கவும்.';
+
+  @override
+  String get locationTimeout =>
+      'இருப்பிடம் கிடைக்கவில்லை. ஜன்னல் அருகே முயலவும் அல்லது பின்னை இழுக்கவும்.';
+
+  @override
+  String get openSettings => 'அமைப்புகளைத் திற';
+
+  @override
+  String get homeLocation => 'வீட்டு இருப்பிடம்';
+
+  @override
+  String homeLocationFor(String name) {
+    return '$name-இன் வீடு';
+  }
+
+  @override
+  String get homePin => 'வீடு';
+
+  @override
+  String get mapSemantics =>
+      'வரைபடம். வீட்டு பின்னை உங்கள் வீட்டின் மேல் இழுக்கவும் அல்லது வரைபடத்தைத் தட்டவும்.';
+
+  @override
+  String get useMyLocation => 'எனது தற்போதைய இருப்பிடம்';
+
+  @override
+  String get placePinHint =>
+      'வீட்டில் இருக்கும்போது \"எனது தற்போதைய இருப்பிடம்\" தட்டவும், அல்லது பின்னை உங்கள் வீட்டின் மேல் இழுக்கவும்.';
+
+  @override
+  String get dragPinHint =>
+      'சரிசெய்ய பின்னை இழுக்கவும் அல்லது வரைபடத்தைத் தட்டவும்.';
+
+  @override
+  String get locationNotAccurate =>
+      'இருப்பிடம் துல்லியமாக இல்லை, பின்னை உங்கள் வீட்டின் மேல் இழுக்கவும்';
+
+  @override
+  String accuracyMetres(int metres) {
+    return 'சுமார் $metres மீ. துல்லியம்';
+  }
+
+  @override
+  String get addressOnFile => 'பதிவில் உள்ள முகவரி';
+
+  @override
+  String alsoUseFor(String name) {
+    return 'இதே வீட்டை $name-க்கும் பயன்படுத்து';
+  }
+
+  @override
+  String get saveHome => 'வீட்டு இருப்பிடத்தைச் சேமி';
+
+  @override
+  String get homeSaved => 'வீட்டு இருப்பிடம் சேமிக்கப்பட்டது.';
+
+  @override
+  String get previousMonth => 'முந்தைய மாதம்';
+
+  @override
+  String get nextMonth => 'அடுத்த மாதம்';
+
+  @override
+  String chooseMonth(String month) {
+    return 'மாதம்: $month. வேறு மாதம் தேர்வு செய்ய தட்டவும்.';
+  }
+
+  @override
+  String get noAttendanceThisMonth =>
+      'இந்த மாதம் இன்னும் வருகை பதிவு செய்யப்படவில்லை.';
+
+  @override
+  String attendancePercentSemantics(String percent) {
+    return 'வருகை $percent';
+  }
+
+  @override
+  String get currentStreak => 'தற்போதைய தொடர்';
+
+  @override
+  String get bestStreak => 'சிறந்த தொடர்';
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நாட்கள்',
+      one: '1 நாள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get earlyOuts => 'முன்னதாக வெளியேறியது';
+
+  @override
+  String get earlyOutTime => 'வெளியேறிய நேரம்';
+
+  @override
+  String get attendanceTrend => 'கடந்த சில மாதங்கள்';
+
+  @override
+  String trendSemantics(String summary) {
+    return 'மாத வாரியான வருகை: $summary';
+  }
+
+  @override
+  String get overallScore => 'மொத்த மதிப்பெண்';
+
+  @override
+  String get overallScoreHint =>
+      'இந்த மாதப் படிப்பு, வகுப்பு வேலை, வீட்டுப்பாடம்';
+
+  @override
+  String get noPerformanceThisMonth =>
+      'இந்த மாதம் இன்னும் வகுப்பு வேலை பதிவு செய்யப்படவில்லை.';
+
+  @override
+  String get dayByDay => 'நாள் வாரியாக';
+
+  @override
+  String get noTestsThisMonth => 'இந்த மாதம் இன்னும் தேர்வுகள் இல்லை.';
+
+  @override
+  String get testsTaken => 'எழுதிய தேர்வுகள்';
+
+  @override
+  String get passRate => 'தேர்ச்சி விகிதம்';
+
+  @override
+  String get average => 'சராசரி';
+
+  @override
+  String get fullMarks => 'முழு மதிப்பெண்கள்';
+
+  @override
+  String get bySubject => 'பாட வாரியாக';
+
+  @override
+  String testsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count தேர்வுகள்',
+      one: '1 தேர்வு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String failedCount(int count) {
+    return '$count தோல்வி';
+  }
+
+  @override
+  String get testDetails => 'தேர்வு விவரங்கள்';
+
+  @override
+  String get passMarks => 'தேர்ச்சி மதிப்பெண்';
+
+  @override
+  String get lessonsCovered => 'உள்ளடக்கிய பாடங்கள்';
+
+  @override
+  String get goodDays => 'நல்ல நாட்கள்';
+
+  @override
+  String get good => 'நன்று';
+
+  @override
+  String get disciplineRemark => 'ஒழுக்கம்';
+
+  @override
+  String get critical => 'தீவிரம்';
+
+  @override
+  String get mostCommonRemarks => 'அடிக்கடி வரும் குறிப்புகள்';
+
+  @override
+  String get noBehaviourRemarks => 'இந்த மாதம் நடத்தை குறிப்புகள் இல்லை 🎉';
+
+  @override
+  String get noBehaviourGraded =>
+      'இந்த மாதம் இன்னும் நடத்தை பதிவு செய்யப்படவில்லை.';
+
+  @override
+  String get thisMonth => 'இந்த மாதம்';
+
+  @override
+  String get pastMonths => 'கடந்த மாதங்கள்';
+
+  @override
+  String mistakesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'தவறுகள்',
+      one: 'தவறு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noMistakesMessage => 'இந்த மாதம் தவறுகள் இல்லை. தொடருங்கள்!';
+
+  @override
+  String get thresholdCall => 'அழைப்பு';
+
+  @override
+  String get thresholdMeeting => 'சந்திப்பு';
+
+  @override
+  String get thresholdReview => 'மதிப்பாய்வு';
+
+  @override
+  String thresholdSemantics(int value, int call, int meeting, int review) {
+    return '$value தவறுகள். $call-இல் அகாடமி அழைக்கும், $meeting-இல் சந்திக்கும், $review-இல் மதிப்பாய்வு செய்யும்.';
+  }
+
+  @override
+  String stepDone(String step) {
+    return '$step முடிந்தது';
+  }
+
+  @override
+  String stepDoneOn(String step, String date) {
+    return '$step $date அன்று முடிந்தது';
+  }
+
+  @override
+  String stepPending(String step) {
+    return '$step நிலுவையில்';
+  }
+
+  @override
+  String get latePermissions => 'தாமத அனுமதிகள்';
+
+  @override
+  String get disciplinePermissions => 'அனுமதிகள்';
+
+  @override
+  String get disciplineFooter =>
+      'ஆரம்பத்திலேயே சேர்ந்து உதவ, ஒவ்வொரு மாதமும் தேர்வு, படிப்பு, நடத்தை தவறுகளை அகாடமி கணக்கிடுகிறது.';
+
+  @override
+  String get dueNow => 'இப்போது செலுத்த வேண்டியது';
+
+  @override
+  String get scholarship => 'உதவித்தொகை';
+
+  @override
+  String get payAtOffice => 'அகாடமி அலுவலகத்தில் செலுத்தவும்';
+
+  @override
+  String get nextDue => 'அடுத்த தவணை';
+
+  @override
+  String onDate(String date) {
+    return '$date அன்று';
+  }
+
+  @override
+  String get totalPaid => 'மொத்தம் செலுத்தியது';
+
+  @override
+  String get monthlyFee => 'மாதக் கட்டணம்';
+
+  @override
+  String get dueDay => 'செலுத்தும் நாள்';
+
+  @override
+  String dueOnDay(String day) {
+    return 'ஒவ்வொரு மாதமும் $day தேதி';
+  }
+
+  @override
+  String get academicYear => 'கல்வியாண்டு';
+
+  @override
+  String get yearlyPlan => 'ஆண்டுத் திட்டம்';
+
+  @override
+  String get planAmount => 'திட்டத் தொகை';
+
+  @override
+  String get feesGroupDue => 'செலுத்த வேண்டியவை';
+
+  @override
+  String get feesGroupPaid => 'செலுத்தியவை';
+
+  @override
+  String get feesGroupUpcoming => 'வரவிருப்பவை';
+
+  @override
+  String get noFeeMonths =>
+      'இந்த கல்வியாண்டுக்கு இன்னும் கட்டண மாதங்கள் இல்லை.';
+
+  @override
+  String get feePaid => 'செலுத்தப்பட்டது';
+
+  @override
+  String get feeCoveredByStart => 'தொடக்கக் கட்டணத்தில் அடங்கும்';
+
+  @override
+  String get feeRefunded => 'திருப்பி அளிக்கப்பட்டது';
+
+  @override
+  String get feeNoFee => 'கட்டணம் இல்லை';
+
+  @override
+  String get feeUpcoming => 'வரவிருக்கிறது';
+
+  @override
+  String get feePartial => 'பகுதி செலுத்தப்பட்டது';
+
+  @override
+  String get feeOverdue => 'தாமதம்';
+
+  @override
+  String get feeDueToday => 'இன்று செலுத்த வேண்டும்';
+
+  @override
+  String paidOn(String date) {
+    return '$date அன்று செலுத்தப்பட்டது';
+  }
+
+  @override
+  String dueOn(String date) {
+    return '$date அன்று செலுத்த வேண்டும்';
+  }
+
+  @override
+  String paidAmount(String amount) {
+    return '$amount செலுத்தப்பட்டது';
+  }
+
+  @override
+  String discountAmount(String amount) {
+    return '$amount தள்ளுபடி';
+  }
+
+  @override
+  String ofAmount(String amount) {
+    return '$amount-இல்';
+  }
+
+  @override
+  String get receipts => 'ரசீதுகள்';
+
+  @override
+  String receiptsFor(String name) {
+    return '$name-இன் ரசீதுகள்';
+  }
+
+  @override
+  String get noReceipts => 'இன்னும் ரசீதுகள் இல்லை.';
+
+  @override
+  String receiptNo(String number) {
+    return 'ரசீது $number';
+  }
+
+  @override
+  String forMonths(String months) {
+    return '$months மாதங்களுக்கு';
+  }
+
+  @override
+  String get downloadReceipt => 'ரசீதைப் பதிவிறக்கு';
+
+  @override
+  String get receiptSaved => 'ரசீது பதிவிறக்கப்பட்டது';
+
+  @override
+  String get receiptNotAvailable => 'ரசீது கிடைக்கவில்லை.';
+
+  @override
+  String get noPdfViewer =>
+      'இந்த போனில் PDF திறக்கும் ஆப் இல்லை. பதிலாக பகிர் பயன்படுத்தவும்.';
+
+  @override
+  String get temporaryBatch => 'தற்காலிக பேட்ச்';
+
+  @override
+  String get classTimings => 'வகுப்பு நேரங்கள்';
+
+  @override
+  String get dateOfBirth => 'பிறந்த தேதி';
+
+  @override
+  String ageYears(String age) {
+    return '$age வயது';
+  }
+
+  @override
+  String get bloodGroup => 'இரத்த வகை';
+
+  @override
+  String get school => 'பள்ளி';
+
+  @override
+  String get group => 'பிரிவு';
+
+  @override
+  String get admissionDate => 'சேர்க்கை தேதி';
+
+  @override
+  String get address => 'முகவரி';
+
+  @override
+  String get skills => 'திறமைகள்';
+
+  @override
+  String get achievements => 'சாதனைகள்';
+
+  @override
+  String get contactsOnFile => 'பதிவில் உள்ள தொடர்புகள்';
+
+  @override
+  String signedInAs(String mobile) {
+    return '$mobile ஆக உள்நுழைந்துள்ளீர்கள்';
+  }
+
+  @override
+  String get linkedChildren => 'இணைக்கப்பட்ட குழந்தைகள்';
+
+  @override
+  String get language => 'மொழி';
+
+  @override
+  String get notifications => 'அறிவிப்புகள்';
+
+  @override
+  String get reachedHomeReminder => 'வீடு சேர்ந்த நினைவூட்டல்';
+
+  @override
+  String get reachedHomeReminderHint =>
+      'ஒவ்வொரு மாலையும் டியூஷன் முடிந்த பின் நினைவூட்டல்';
+
+  @override
+  String get signedInDevices => 'உள்நுழைந்த சாதனங்கள்';
+
+  @override
+  String get thisDevice => 'இந்தச் சாதனம்';
+
+  @override
+  String get unknownDevice => 'அறியப்படாத சாதனம்';
+
+  @override
+  String lastActive(String when) {
+    return 'கடைசியாக $when';
+  }
+
+  @override
+  String get signOutAllDevices => 'எல்லா சாதனங்களிலிருந்தும் வெளியேறு';
+
+  @override
+  String get signOutAll => 'அனைத்திலும் வெளியேறு';
+
+  @override
+  String get signOutAllConfirm =>
+      'இந்த எண்ணில் உள்நுழைந்த எல்லா போன்களும், இதுவும் சேர்த்து, வெளியேற்றப்படும். போன் தொலைந்தால் இதைப் பயன்படுத்தவும்.';
+
+  @override
+  String get privacyPolicy => 'தனியுரிமைக் கொள்கை';
+
+  @override
+  String get appVersion => 'ஆப் பதிப்பு';
+
+  @override
+  String get signOut => 'வெளியேறு';
+
+  @override
+  String get signOutConfirmTitle => 'வெளியேறவா?';
+
+  @override
+  String get signOutConfirmBody =>
+      'மீண்டும் உள்நுழைய உங்கள் மொபைல் எண்ணும் கடவுச்சொல்லும் தேவைப்படும்.';
+}

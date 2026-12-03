@@ -1,0 +1,684 @@
+{
+  "@@locale": "en",
+  "loading": "Loading",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "continueLabel": "Continue",
+  "notNow": "Not now",
+  "dismiss": "Dismiss",
+  "open": "Open",
+  "share": "Share",
+  "seeAll": "See all",
+  "history": "History",
+  "today": "Today",
+  "update": "Update",
+  "settings": "Settings",
+  "help": "Help",
+  "details": "Details",
+  "remarks": "Remarks",
+  "reason": "Reason",
+  "pending": "Pending",
+  "yourChild": "your child",
+  "updatedAt": "Updated {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineBanner": "You're offline: showing saved data",
+  "errorGeneric": "Something went wrong. Pull to retry.",
+  "errorOffline": "No internet connection. Check your connection and try again.",
+  "errorSignedOut": "Please sign in again.",
+  "errorNotLinked": "This student is not linked to your mobile number.",
+  "errorNotFound": "Not found.",
+  "errorTooMany": "Too many attempts. Please try again later.",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredMessage": "This version of the app is no longer supported. Please update to continue.",
+  "openPlayStore": "Open Play Store",
+  "openAppStore": "Open App Store",
+  "maintenanceTitle": "Back shortly",
+  "maintenanceMessage": "The app is under maintenance. Please try again in a few minutes.",
+  "updateAvailable": "A new version of the app is available.",
+  "loginTitle": "Welcome",
+  "loginSubtitle": "Sign in with the mobile number and password the academy gave you.",
+  "mobileNumber": "Mobile number",
+  "mobileInvalid": "Enter a valid 10 digit mobile number.",
+  "password": "Password",
+  "passwordRequired": "Enter your password.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "signIn": "Sign in",
+  "sendCode": "Send code",
+  "otpComingSoon": "Sign-in with a code is coming soon.",
+  "tryAgainIn": "Try again in {seconds}s",
+  "@tryAgainIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "callAcademy": "Call the academy",
+  "setYourPassword": "Set your password",
+  "mustChangePasswordMessage": "For your security, please replace the password the academy gave you with one only you know.",
+  "changePassword": "Change password",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm new password",
+  "passwordHint": "At least 6 characters. Use letters and numbers.",
+  "passwordTooShort": "Password must be at least 6 characters.",
+  "passwordMismatch": "Passwords don't match.",
+  "passwordSameAsOld": "New password must be different from the current one.",
+  "savePassword": "Save password",
+  "passwordChanged": "Password changed.",
+  "passwordChangedOthers": "{count, plural, =1{Password changed. 1 other phone was signed out.} other{Password changed. {count} other phones were signed out.}}",
+  "@passwordChangedOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabHome": "Home",
+  "tabAcademics": "Academics",
+  "tabFees": "Fees",
+  "tabProfile": "Profile",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "greetingWithName": "{greeting}, {name}",
+  "@greetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noChildren": "No students are linked to this number. Please contact the academy.",
+  "childChipSemantics": "{name}, {standard}",
+  "@childChipSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "standard": {
+        "type": "String"
+      }
+    }
+  },
+  "childHeaderSemantics": "{name}, {classLine}",
+  "@childHeaderSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "classLine": {
+        "type": "String"
+      }
+    }
+  },
+  "setHomeBanner": "Set your home location so Reached Home can confirm {name} is home",
+  "@setHomeBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mistakesThisMonth": "{count, plural, =1{1 mistake this month: see details} other{{count} mistakes this month: see details}}",
+  "@mistakesThisMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendance": "Attendance",
+  "performance": "Performance",
+  "tests": "Tests",
+  "test": "Test",
+  "behaviour": "Behaviour",
+  "discipline": "Discipline",
+  "study": "Study",
+  "feesDueNow": "Fees due now",
+  "allPaid": "All paid",
+  "monthsOverdue": "{count, plural, =1{1 month overdue} other{{count} months overdue}}",
+  "@monthsOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextDueLine": "Next: {label} · {amount}",
+  "@nextDueLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "latestTest": "Latest test",
+  "latestTestSubject": "Latest test · {subject}",
+  "@latestTestSubject": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "noTestsYet": "No tests yet",
+  "daysPresentOf": "{present} of {total} days",
+  "@daysPresentOf": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "goodDaysRemarks": "{count, plural, =0{good days · no remarks} =1{good days · 1 remark} other{good days · {count} remarks}}",
+  "@goodDaysRemarks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultFullMark": "Full mark",
+  "resultPass": "Pass",
+  "resultFail": "Fail",
+  "resultNotTaken": "Not taken",
+  "statusPresent": "Present",
+  "statusAbsent": "Absent",
+  "statusLate": "Late",
+  "statusEarlyOut": "Early out",
+  "statusHoliday": "Holiday",
+  "statusDiscontinued": "Discontinued",
+  "reachedHomeLabel": "Reached Home",
+  "reachedHomeButton": "Reached Home",
+  "hasReachedHome": "Has {name} reached home?",
+  "@hasReachedHome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tuitionEndedAt": "Tuition ended at {time}",
+  "@tuitionEndedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyOutAt": "Left early at {time}",
+  "@earlyOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pastUsualTime": "It's past the usual time",
+  "reachedHomeNotYet": "You can confirm once {name}'s class is over.",
+  "@reachedHomeNotYet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opensInMinutes": "Opens in {minutes} min",
+  "@opensInMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "opensInHoursMinutes": "Opens in {hours} h {minutes} min",
+  "@opensInHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "opensInLessThanMinute": "Opens in less than a minute",
+  "reachedHomeAt": "Reached home at {time}",
+  "@reachedHomeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reachedHomeNothingToday": "Nothing to confirm today.",
+  "confirmedSnack": "Thank you. The academy knows {name} is home.",
+  "@confirmedSnack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotConfirm": "Could not confirm",
+  "locAtHome": "At home",
+  "locAway": "Away from home",
+  "locNoPhone": "No phone location",
+  "locHomeNotSet": "Home not set",
+  "reachedHomeHistory": "Reached Home history",
+  "historyFor": "{name}'s Reached Home",
+  "@historyFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "daysConfirmed": "Days confirmed",
+  "averageTimeToHome": "Average time to get home",
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "noConfirmationsThisMonth": "No Reached Home confirmations this month.",
+  "classEndedAt": "Class ended {time}",
+  "@classEndedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAfterClass": "{minutes, plural, =0{right after class} =1{1 min after class} other{{minutes} min after class}}",
+  "@minutesAfterClass": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "byRelation": "by {relation}",
+  "@byRelation": {
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitle": "Has {name} reached home?",
+  "@reminderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBody": "Tap to confirm.",
+  "reminderChannelName": "Reached Home reminders",
+  "reminderChannelDescription": "An evening reminder to confirm your child reached home after tuition.",
+  "notifExplainerTitle": "Evening reminder",
+  "notifExplainerBody": "We can remind you each evening, after tuition ends, to tap Reached Home. Nothing else is sent.",
+  "turnOnReminders": "Turn on reminders",
+  "locationExplainerTitle": "Use your location",
+  "locationExplainerReachedHome": "Your phone's location is checked once, right now, against your home pin. It is never tracked in the background.",
+  "locationExplainerHome": "We use your location once to place the pin on your house. You can drag it to adjust.",
+  "confirmWithoutLocation": "Confirm without location",
+  "locationNeededTitle": "Location needed",
+  "locationNeededBody": "The academy asks for your phone's location to confirm Reached Home. Allow location for this app in Settings.",
+  "locationServiceOff": "Location is turned off on this phone. Turn it on and try again.",
+  "locationDeniedDrag": "Location permission is off. Drag the pin onto your house instead.",
+  "locationTimeout": "Could not get your location. Try near a window, or drag the pin.",
+  "openSettings": "Open settings",
+  "homeLocation": "Home location",
+  "homeLocationFor": "{name}'s home",
+  "@homeLocationFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homePin": "Home",
+  "mapSemantics": "Map. Drag the home pin onto your house, or tap the map to move it.",
+  "useMyLocation": "Use my current location",
+  "placePinHint": "Tap \"Use my current location\" at home, or drag the pin onto your house.",
+  "dragPinHint": "Drag the pin or tap the map to adjust it.",
+  "locationNotAccurate": "Location not accurate, drag the pin onto your house",
+  "accuracyMetres": "Accurate to about {metres} m",
+  "@accuracyMetres": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "addressOnFile": "Address on file",
+  "alsoUseFor": "Also use this home for {name}",
+  "@alsoUseFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveHome": "Save home location",
+  "homeSaved": "Home location saved.",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "chooseMonth": "Month: {month}. Tap to choose another.",
+  "@chooseMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "noAttendanceThisMonth": "No attendance marked this month yet.",
+  "attendancePercentSemantics": "Attendance {percent}",
+  "@attendancePercentSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "currentStreak": "current streak",
+  "bestStreak": "best streak",
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "earlyOuts": "Early outs",
+  "earlyOutTime": "Early out time",
+  "attendanceTrend": "Last few months",
+  "trendSemantics": "Attendance by month: {summary}",
+  "@trendSemantics": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "overallScore": "Overall score",
+  "overallScoreHint": "Study, class work and home work this month",
+  "noPerformanceThisMonth": "No class work recorded this month yet.",
+  "dayByDay": "Day by day",
+  "noTestsThisMonth": "No tests this month yet.",
+  "testsTaken": "Tests taken",
+  "passRate": "Pass rate",
+  "average": "Average",
+  "fullMarks": "Full marks",
+  "bySubject": "By subject",
+  "testsCount": "{count, plural, =1{1 test} other{{count} tests}}",
+  "@testsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "failedCount": "{count} failed",
+  "@failedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testDetails": "Test details",
+  "passMarks": "Pass marks",
+  "lessonsCovered": "Lessons covered",
+  "goodDays": "Good days",
+  "good": "Good",
+  "disciplineRemark": "Discipline",
+  "critical": "Critical",
+  "mostCommonRemarks": "Most common remarks",
+  "noBehaviourRemarks": "No behaviour remarks this month 🎉",
+  "noBehaviourGraded": "No behaviour recorded this month yet.",
+  "thisMonth": "This month",
+  "pastMonths": "Past months",
+  "mistakesLabel": "{count, plural, =1{mistake} other{mistakes}}",
+  "@mistakesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMistakesMessage": "No mistakes this month. Keep it up!",
+  "thresholdCall": "call",
+  "thresholdMeeting": "meeting",
+  "thresholdReview": "review",
+  "thresholdSemantics": "{value} mistakes. The academy calls at {call}, meets you at {meeting} and reviews at {review}.",
+  "@thresholdSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "call": {
+        "type": "int"
+      },
+      "meeting": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      }
+    }
+  },
+  "stepDone": "{step} done",
+  "@stepDone": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "stepDoneOn": "{step} done on {date}",
+  "@stepDoneOn": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stepPending": "{step} pending",
+  "@stepPending": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "latePermissions": "Late permissions",
+  "disciplinePermissions": "Permissions",
+  "disciplineFooter": "The academy counts test, study and behaviour mistakes each month so that we can help early, together.",
+  "dueNow": "Due now",
+  "scholarship": "Scholarship",
+  "payAtOffice": "Pay at the academy office",
+  "nextDue": "Next due",
+  "onDate": "on {date}",
+  "@onDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "totalPaid": "Total paid",
+  "monthlyFee": "Monthly fee",
+  "dueDay": "Due date",
+  "dueOnDay": "Due on the {day} of every month",
+  "@dueOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "academicYear": "Academic year",
+  "yearlyPlan": "Yearly plan",
+  "planAmount": "Plan amount",
+  "feesGroupDue": "Due",
+  "feesGroupPaid": "Paid",
+  "feesGroupUpcoming": "Upcoming",
+  "noFeeMonths": "No fee months for this academic year yet.",
+  "feePaid": "Paid",
+  "feeCoveredByStart": "Covered by starting payment",
+  "feeRefunded": "Refunded",
+  "feeNoFee": "No fee",
+  "feeUpcoming": "Upcoming",
+  "feePartial": "Partially paid",
+  "feeOverdue": "Overdue",
+  "feeDueToday": "Due today",
+  "paidOn": "Paid on {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "Due on {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paidAmount": "{amount} paid",
+  "@paidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "discountAmount": "{amount} discount",
+  "@discountAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ofAmount": "of {amount}",
+  "@ofAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receipts": "Receipts",
+  "receiptsFor": "{name}'s receipts",
+  "@receiptsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noReceipts": "No receipts yet.",
+  "receiptNo": "Receipt {number}",
+  "@receiptNo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "forMonths": "For {months}",
+  "@forMonths": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadReceipt": "Download receipt",
+  "receiptSaved": "Receipt downloaded",
+  "receiptNotAvailable": "Receipt not available.",
+  "noPdfViewer": "No app on this phone can open PDFs. Use Share instead.",
+  "temporaryBatch": "Temporary batch",
+  "classTimings": "Class timings",
+  "dateOfBirth": "Date of birth",
+  "ageYears": "{age} years",
+  "@ageYears": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "bloodGroup": "Blood group",
+  "school": "School",
+  "group": "Group",
+  "admissionDate": "Admission date",
+  "address": "Address",
+  "skills": "Skills",
+  "achievements": "Achievements",
+  "contactsOnFile": "Contacts on file",
+  "signedInAs": "Signed in as {mobile}",
+  "@signedInAs": {
+    "placeholders": {
+      "mobile": {
+        "type": "String"
+      }
+    }
+  },
+  "linkedChildren": "Linked children",
+  "language": "Language",
+  "notifications": "Notifications",
+  "reachedHomeReminder": "Reached Home reminder",
+  "reachedHomeReminderHint": "A reminder each evening after tuition ends",
+  "signedInDevices": "Signed-in devices",
+  "thisDevice": "This device",
+  "unknownDevice": "Unknown device",
+  "lastActive": "Last active {when}",
+  "@lastActive": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutAllDevices": "Sign out of all devices",
+  "signOutAll": "Sign out all",
+  "signOutAllConfirm": "Every phone signed in with this number, including this one, will be signed out. Use this if a phone is lost.",
+  "privacyPolicy": "Privacy policy",
+  "appVersion": "App version",
+  "signOut": "Sign out",
+  "signOutConfirmTitle": "Sign out?",
+  "signOutConfirmBody": "You will need your mobile number and password to sign in again."
+}

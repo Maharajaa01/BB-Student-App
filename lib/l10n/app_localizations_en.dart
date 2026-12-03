@@ -1,0 +1,1013 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get remarks => 'Remarks';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get pending => 'Pending';
+
+  @override
+  String get yourChild => 'your child';
+
+  @override
+  String updatedAt(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get offlineBanner => 'You\'re offline: showing saved data';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Pull to retry.';
+
+  @override
+  String get errorOffline =>
+      'No internet connection. Check your connection and try again.';
+
+  @override
+  String get errorSignedOut => 'Please sign in again.';
+
+  @override
+  String get errorNotLinked =>
+      'This student is not linked to your mobile number.';
+
+  @override
+  String get errorNotFound => 'Not found.';
+
+  @override
+  String get errorTooMany => 'Too many attempts. Please try again later.';
+
+  @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredMessage =>
+      'This version of the app is no longer supported. Please update to continue.';
+
+  @override
+  String get openPlayStore => 'Open Play Store';
+
+  @override
+  String get openAppStore => 'Open App Store';
+
+  @override
+  String get maintenanceTitle => 'Back shortly';
+
+  @override
+  String get maintenanceMessage =>
+      'The app is under maintenance. Please try again in a few minutes.';
+
+  @override
+  String get updateAvailable => 'A new version of the app is available.';
+
+  @override
+  String get loginTitle => 'Welcome';
+
+  @override
+  String get loginSubtitle =>
+      'Sign in with the mobile number and password the academy gave you.';
+
+  @override
+  String get mobileNumber => 'Mobile number';
+
+  @override
+  String get mobileInvalid => 'Enter a valid 10 digit mobile number.';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get passwordRequired => 'Enter your password.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get otpComingSoon => 'Sign-in with a code is coming soon.';
+
+  @override
+  String tryAgainIn(int seconds) {
+    return 'Try again in ${seconds}s';
+  }
+
+  @override
+  String get callAcademy => 'Call the academy';
+
+  @override
+  String get setYourPassword => 'Set your password';
+
+  @override
+  String get mustChangePasswordMessage =>
+      'For your security, please replace the password the academy gave you with one only you know.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get confirmPassword => 'Confirm new password';
+
+  @override
+  String get passwordHint => 'At least 6 characters. Use letters and numbers.';
+
+  @override
+  String get passwordTooShort => 'Password must be at least 6 characters.';
+
+  @override
+  String get passwordMismatch => 'Passwords don\'t match.';
+
+  @override
+  String get passwordSameAsOld =>
+      'New password must be different from the current one.';
+
+  @override
+  String get savePassword => 'Save password';
+
+  @override
+  String get passwordChanged => 'Password changed.';
+
+  @override
+  String passwordChangedOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Password changed. $count other phones were signed out.',
+      one: 'Password changed. 1 other phone was signed out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabAcademics => 'Academics';
+
+  @override
+  String get tabFees => 'Fees';
+
+  @override
+  String get tabProfile => 'Profile';
+
+  @override
+  String get goodMorning => 'Good morning';
+
+  @override
+  String get goodAfternoon => 'Good afternoon';
+
+  @override
+  String get goodEvening => 'Good evening';
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get noChildren =>
+      'No students are linked to this number. Please contact the academy.';
+
+  @override
+  String childChipSemantics(String name, String standard) {
+    return '$name, $standard';
+  }
+
+  @override
+  String childHeaderSemantics(String name, String classLine) {
+    return '$name, $classLine';
+  }
+
+  @override
+  String setHomeBanner(String name) {
+    return 'Set your home location so Reached Home can confirm $name is home';
+  }
+
+  @override
+  String mistakesThisMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mistakes this month: see details',
+      one: '1 mistake this month: see details',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get attendance => 'Attendance';
+
+  @override
+  String get performance => 'Performance';
+
+  @override
+  String get tests => 'Tests';
+
+  @override
+  String get test => 'Test';
+
+  @override
+  String get behaviour => 'Behaviour';
+
+  @override
+  String get discipline => 'Discipline';
+
+  @override
+  String get study => 'Study';
+
+  @override
+  String get feesDueNow => 'Fees due now';
+
+  @override
+  String get allPaid => 'All paid';
+
+  @override
+  String monthsOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months overdue',
+      one: '1 month overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nextDueLine(String label, String amount) {
+    return 'Next: $label · $amount';
+  }
+
+  @override
+  String get latestTest => 'Latest test';
+
+  @override
+  String latestTestSubject(String subject) {
+    return 'Latest test · $subject';
+  }
+
+  @override
+  String get noTestsYet => 'No tests yet';
+
+  @override
+  String daysPresentOf(int present, int total) {
+    return '$present of $total days';
+  }
+
+  @override
+  String goodDaysRemarks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'good days · $count remarks',
+      one: 'good days · 1 remark',
+      zero: 'good days · no remarks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultFullMark => 'Full mark';
+
+  @override
+  String get resultPass => 'Pass';
+
+  @override
+  String get resultFail => 'Fail';
+
+  @override
+  String get resultNotTaken => 'Not taken';
+
+  @override
+  String get statusPresent => 'Present';
+
+  @override
+  String get statusAbsent => 'Absent';
+
+  @override
+  String get statusLate => 'Late';
+
+  @override
+  String get statusEarlyOut => 'Early out';
+
+  @override
+  String get statusHoliday => 'Holiday';
+
+  @override
+  String get statusDiscontinued => 'Discontinued';
+
+  @override
+  String get reachedHomeLabel => 'Reached Home';
+
+  @override
+  String get reachedHomeButton => 'Reached Home';
+
+  @override
+  String hasReachedHome(String name) {
+    return 'Has $name reached home?';
+  }
+
+  @override
+  String tuitionEndedAt(String time) {
+    return 'Tuition ended at $time';
+  }
+
+  @override
+  String earlyOutAt(String time) {
+    return 'Left early at $time';
+  }
+
+  @override
+  String get pastUsualTime => 'It\'s past the usual time';
+
+  @override
+  String reachedHomeNotYet(String name) {
+    return 'You can confirm once $name\'s class is over.';
+  }
+
+  @override
+  String opensInMinutes(int minutes) {
+    return 'Opens in $minutes min';
+  }
+
+  @override
+  String opensInHoursMinutes(int hours, int minutes) {
+    return 'Opens in $hours h $minutes min';
+  }
+
+  @override
+  String get opensInLessThanMinute => 'Opens in less than a minute';
+
+  @override
+  String reachedHomeAt(String time) {
+    return 'Reached home at $time';
+  }
+
+  @override
+  String get reachedHomeNothingToday => 'Nothing to confirm today.';
+
+  @override
+  String confirmedSnack(String name) {
+    return 'Thank you. The academy knows $name is home.';
+  }
+
+  @override
+  String get couldNotConfirm => 'Could not confirm';
+
+  @override
+  String get locAtHome => 'At home';
+
+  @override
+  String get locAway => 'Away from home';
+
+  @override
+  String get locNoPhone => 'No phone location';
+
+  @override
+  String get locHomeNotSet => 'Home not set';
+
+  @override
+  String get reachedHomeHistory => 'Reached Home history';
+
+  @override
+  String historyFor(String name) {
+    return '$name\'s Reached Home';
+  }
+
+  @override
+  String get daysConfirmed => 'Days confirmed';
+
+  @override
+  String get averageTimeToHome => 'Average time to get home';
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get noConfirmationsThisMonth =>
+      'No Reached Home confirmations this month.';
+
+  @override
+  String classEndedAt(String time) {
+    return 'Class ended $time';
+  }
+
+  @override
+  String minutesAfterClass(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min after class',
+      one: '1 min after class',
+      zero: 'right after class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String byRelation(String relation) {
+    return 'by $relation';
+  }
+
+  @override
+  String reminderTitle(String name) {
+    return 'Has $name reached home?';
+  }
+
+  @override
+  String get reminderBody => 'Tap to confirm.';
+
+  @override
+  String get reminderChannelName => 'Reached Home reminders';
+
+  @override
+  String get reminderChannelDescription =>
+      'An evening reminder to confirm your child reached home after tuition.';
+
+  @override
+  String get notifExplainerTitle => 'Evening reminder';
+
+  @override
+  String get notifExplainerBody =>
+      'We can remind you each evening, after tuition ends, to tap Reached Home. Nothing else is sent.';
+
+  @override
+  String get turnOnReminders => 'Turn on reminders';
+
+  @override
+  String get locationExplainerTitle => 'Use your location';
+
+  @override
+  String get locationExplainerReachedHome =>
+      'Your phone\'s location is checked once, right now, against your home pin. It is never tracked in the background.';
+
+  @override
+  String get locationExplainerHome =>
+      'We use your location once to place the pin on your house. You can drag it to adjust.';
+
+  @override
+  String get confirmWithoutLocation => 'Confirm without location';
+
+  @override
+  String get locationNeededTitle => 'Location needed';
+
+  @override
+  String get locationNeededBody =>
+      'The academy asks for your phone\'s location to confirm Reached Home. Allow location for this app in Settings.';
+
+  @override
+  String get locationServiceOff =>
+      'Location is turned off on this phone. Turn it on and try again.';
+
+  @override
+  String get locationDeniedDrag =>
+      'Location permission is off. Drag the pin onto your house instead.';
+
+  @override
+  String get locationTimeout =>
+      'Could not get your location. Try near a window, or drag the pin.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get homeLocation => 'Home location';
+
+  @override
+  String homeLocationFor(String name) {
+    return '$name\'s home';
+  }
+
+  @override
+  String get homePin => 'Home';
+
+  @override
+  String get mapSemantics =>
+      'Map. Drag the home pin onto your house, or tap the map to move it.';
+
+  @override
+  String get useMyLocation => 'Use my current location';
+
+  @override
+  String get placePinHint =>
+      'Tap \"Use my current location\" at home, or drag the pin onto your house.';
+
+  @override
+  String get dragPinHint => 'Drag the pin or tap the map to adjust it.';
+
+  @override
+  String get locationNotAccurate =>
+      'Location not accurate, drag the pin onto your house';
+
+  @override
+  String accuracyMetres(int metres) {
+    return 'Accurate to about $metres m';
+  }
+
+  @override
+  String get addressOnFile => 'Address on file';
+
+  @override
+  String alsoUseFor(String name) {
+    return 'Also use this home for $name';
+  }
+
+  @override
+  String get saveHome => 'Save home location';
+
+  @override
+  String get homeSaved => 'Home location saved.';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String chooseMonth(String month) {
+    return 'Month: $month. Tap to choose another.';
+  }
+
+  @override
+  String get noAttendanceThisMonth => 'No attendance marked this month yet.';
+
+  @override
+  String attendancePercentSemantics(String percent) {
+    return 'Attendance $percent';
+  }
+
+  @override
+  String get currentStreak => 'current streak';
+
+  @override
+  String get bestStreak => 'best streak';
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get earlyOuts => 'Early outs';
+
+  @override
+  String get earlyOutTime => 'Early out time';
+
+  @override
+  String get attendanceTrend => 'Last few months';
+
+  @override
+  String trendSemantics(String summary) {
+    return 'Attendance by month: $summary';
+  }
+
+  @override
+  String get overallScore => 'Overall score';
+
+  @override
+  String get overallScoreHint => 'Study, class work and home work this month';
+
+  @override
+  String get noPerformanceThisMonth => 'No class work recorded this month yet.';
+
+  @override
+  String get dayByDay => 'Day by day';
+
+  @override
+  String get noTestsThisMonth => 'No tests this month yet.';
+
+  @override
+  String get testsTaken => 'Tests taken';
+
+  @override
+  String get passRate => 'Pass rate';
+
+  @override
+  String get average => 'Average';
+
+  @override
+  String get fullMarks => 'Full marks';
+
+  @override
+  String get bySubject => 'By subject';
+
+  @override
+  String testsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tests',
+      one: '1 test',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String failedCount(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String get testDetails => 'Test details';
+
+  @override
+  String get passMarks => 'Pass marks';
+
+  @override
+  String get lessonsCovered => 'Lessons covered';
+
+  @override
+  String get goodDays => 'Good days';
+
+  @override
+  String get good => 'Good';
+
+  @override
+  String get disciplineRemark => 'Discipline';
+
+  @override
+  String get critical => 'Critical';
+
+  @override
+  String get mostCommonRemarks => 'Most common remarks';
+
+  @override
+  String get noBehaviourRemarks => 'No behaviour remarks this month 🎉';
+
+  @override
+  String get noBehaviourGraded => 'No behaviour recorded this month yet.';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
+  String get pastMonths => 'Past months';
+
+  @override
+  String mistakesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'mistakes',
+      one: 'mistake',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noMistakesMessage => 'No mistakes this month. Keep it up!';
+
+  @override
+  String get thresholdCall => 'call';
+
+  @override
+  String get thresholdMeeting => 'meeting';
+
+  @override
+  String get thresholdReview => 'review';
+
+  @override
+  String thresholdSemantics(int value, int call, int meeting, int review) {
+    return '$value mistakes. The academy calls at $call, meets you at $meeting and reviews at $review.';
+  }
+
+  @override
+  String stepDone(String step) {
+    return '$step done';
+  }
+
+  @override
+  String stepDoneOn(String step, String date) {
+    return '$step done on $date';
+  }
+
+  @override
+  String stepPending(String step) {
+    return '$step pending';
+  }
+
+  @override
+  String get latePermissions => 'Late permissions';
+
+  @override
+  String get disciplinePermissions => 'Permissions';
+
+  @override
+  String get disciplineFooter =>
+      'The academy counts test, study and behaviour mistakes each month so that we can help early, together.';
+
+  @override
+  String get dueNow => 'Due now';
+
+  @override
+  String get scholarship => 'Scholarship';
+
+  @override
+  String get payAtOffice => 'Pay at the academy office';
+
+  @override
+  String get nextDue => 'Next due';
+
+  @override
+  String onDate(String date) {
+    return 'on $date';
+  }
+
+  @override
+  String get totalPaid => 'Total paid';
+
+  @override
+  String get monthlyFee => 'Monthly fee';
+
+  @override
+  String get dueDay => 'Due date';
+
+  @override
+  String dueOnDay(String day) {
+    return 'Due on the $day of every month';
+  }
+
+  @override
+  String get academicYear => 'Academic year';
+
+  @override
+  String get yearlyPlan => 'Yearly plan';
+
+  @override
+  String get planAmount => 'Plan amount';
+
+  @override
+  String get feesGroupDue => 'Due';
+
+  @override
+  String get feesGroupPaid => 'Paid';
+
+  @override
+  String get feesGroupUpcoming => 'Upcoming';
+
+  @override
+  String get noFeeMonths => 'No fee months for this academic year yet.';
+
+  @override
+  String get feePaid => 'Paid';
+
+  @override
+  String get feeCoveredByStart => 'Covered by starting payment';
+
+  @override
+  String get feeRefunded => 'Refunded';
+
+  @override
+  String get feeNoFee => 'No fee';
+
+  @override
+  String get feeUpcoming => 'Upcoming';
+
+  @override
+  String get feePartial => 'Partially paid';
+
+  @override
+  String get feeOverdue => 'Overdue';
+
+  @override
+  String get feeDueToday => 'Due today';
+
+  @override
+  String paidOn(String date) {
+    return 'Paid on $date';
+  }
+
+  @override
+  String dueOn(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String paidAmount(String amount) {
+    return '$amount paid';
+  }
+
+  @override
+  String discountAmount(String amount) {
+    return '$amount discount';
+  }
+
+  @override
+  String ofAmount(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get receipts => 'Receipts';
+
+  @override
+  String receiptsFor(String name) {
+    return '$name\'s receipts';
+  }
+
+  @override
+  String get noReceipts => 'No receipts yet.';
+
+  @override
+  String receiptNo(String number) {
+    return 'Receipt $number';
+  }
+
+  @override
+  String forMonths(String months) {
+    return 'For $months';
+  }
+
+  @override
+  String get downloadReceipt => 'Download receipt';
+
+  @override
+  String get receiptSaved => 'Receipt downloaded';
+
+  @override
+  String get receiptNotAvailable => 'Receipt not available.';
+
+  @override
+  String get noPdfViewer =>
+      'No app on this phone can open PDFs. Use Share instead.';
+
+  @override
+  String get temporaryBatch => 'Temporary batch';
+
+  @override
+  String get classTimings => 'Class timings';
+
+  @override
+  String get dateOfBirth => 'Date of birth';
+
+  @override
+  String ageYears(String age) {
+    return '$age years';
+  }
+
+  @override
+  String get bloodGroup => 'Blood group';
+
+  @override
+  String get school => 'School';
+
+  @override
+  String get group => 'Group';
+
+  @override
+  String get admissionDate => 'Admission date';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get skills => 'Skills';
+
+  @override
+  String get achievements => 'Achievements';
+
+  @override
+  String get contactsOnFile => 'Contacts on file';
+
+  @override
+  String signedInAs(String mobile) {
+    return 'Signed in as $mobile';
+  }
+
+  @override
+  String get linkedChildren => 'Linked children';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get reachedHomeReminder => 'Reached Home reminder';
+
+  @override
+  String get reachedHomeReminderHint =>
+      'A reminder each evening after tuition ends';
+
+  @override
+  String get signedInDevices => 'Signed-in devices';
+
+  @override
+  String get thisDevice => 'This device';
+
+  @override
+  String get unknownDevice => 'Unknown device';
+
+  @override
+  String lastActive(String when) {
+    return 'Last active $when';
+  }
+
+  @override
+  String get signOutAllDevices => 'Sign out of all devices';
+
+  @override
+  String get signOutAll => 'Sign out all';
+
+  @override
+  String get signOutAllConfirm =>
+      'Every phone signed in with this number, including this one, will be signed out. Use this if a phone is lost.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get appVersion => 'App version';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmBody =>
+      'You will need your mobile number and password to sign in again.';
+}

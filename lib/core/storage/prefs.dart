@@ -1,0 +1,48 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Small, non-secret app settings.
+class AppPrefs {
+  AppPrefs(this._prefs);
+
+  final SharedPreferences _prefs;
+
+  static const _selectedChild = 'selected_child';
+  static const _locale = 'locale';
+  static const _notifications = 'notifications_on';
+  static const _mustChangePassword = 'must_change_password';
+  static const _dismissedUpdate = 'dismissed_update_version';
+  static const _askedNotifications = 'asked_notification_permission';
+  static const _parentName = 'parent_name';
+
+  String? get selectedChild => _prefs.getString(_selectedChild);
+  Future<void> setSelectedChild(String? id) =>
+      id == null ? _prefs.remove(_selectedChild) : _prefs.setString(_selectedChild, id);
+
+  /// 'en' or 'ta'; null follows the phone.
+  String? get localeCode => _prefs.getString(_locale);
+  Future<void> setLocaleCode(String code) => _prefs.setString(_locale, code);
+
+  bool get notificationsOn => _prefs.getBool(_notifications) ?? true;
+  Future<void> setNotificationsOn(bool on) => _prefs.setBool(_notifications, on);
+
+  bool get mustChangePassword => _prefs.getBool(_mustChangePassword) ?? false;
+  Future<void> setMustChangePassword(bool value) => _prefs.setBool(_mustChangePassword, value);
+
+  String? get dismissedUpdateVersion => _prefs.getString(_dismissedUpdate);
+  Future<void> setDismissedUpdateVersion(String v) => _prefs.setString(_dismissedUpdate, v);
+
+  bool get askedNotificationPermission => _prefs.getBool(_askedNotifications) ?? false;
+  Future<void> setAskedNotificationPermission() => _prefs.setBool(_askedNotifications, true);
+
+  String? get parentName => _prefs.getString(_parentName);
+  Future<void> setParentName(String? name) =>
+      name == null ? _prefs.remove(_parentName) : _prefs.setString(_parentName, name);
+
+  /// Everything tied to the signed-in parent. The language choice and the
+  /// "already asked for notifications" flag belong to the phone and stay.
+  Future<void> clearSession() async {
+    await _prefs.remove(_selectedChild);
+    await _prefs.remove(_mustChangePassword);
+    await _prefs.remove(_parentName);
+  }
+}
