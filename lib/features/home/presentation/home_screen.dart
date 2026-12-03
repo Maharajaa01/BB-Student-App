@@ -278,12 +278,14 @@ class _StatGrid extends ConsumerWidget {
 
     final testCard = StatCard(
       icon: Icons.assignment_outlined,
-      label: test?.subject == null ? l.latestTest : l.latestTestSubject(test!.subject!),
+      label: l.latestTest,
       value: test?.marks ?? (test?.result == null ? '–' : localizedTestResult(context, test!.result!)),
       chip: test?.result == null || test?.marks == null
           ? null
           : StatusChip(label: localizedTestResult(context, test!.result!), style: testResultStyle(test.result), dense: true),
-      subtitle: test == null ? l.noTestsYet : Fmt.shortDate(test.date),
+      subtitle: test == null
+          ? l.noTestsYet
+          : [test.subject, Fmt.shortDate(test.date)].where((s) => s != null && s.isNotEmpty).join(' · '),
       onTap: () => _openAcademics(context, ref, AcademicsTab.tests),
     );
 

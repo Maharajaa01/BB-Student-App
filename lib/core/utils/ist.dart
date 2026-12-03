@@ -38,8 +38,11 @@ abstract final class Ist {
   /// The IST wall clock for an instant (fields read as IST; the object is UTC-flagged).
   static DateTime wallClock(DateTime instant) => instant.toUtc().add(offset);
 
+  /// The current instant. Tests pin it for stable goldens.
+  static DateTime Function() clock = DateTime.now;
+
   /// Now, as IST wall clock.
-  static DateTime now() => wallClock(DateTime.now());
+  static DateTime now() => wallClock(clock());
 
   /// Today's date in IST.
   static DateTime today() {

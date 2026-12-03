@@ -12,6 +12,16 @@ import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
+/// App strings plus Material / Cupertino / widgets strings from the split
+/// material_ui and cupertino_ui packages (the generated list still points at
+/// the deprecated flutter_localizations copies).
+const appLocalizationsDelegates = <LocalizationsDelegate<Object?>>[
+  AppLocalizations.delegate,
+  GlobalMaterialLocalizations.delegate,
+  GlobalCupertinoLocalizations.delegate,
+  GlobalWidgetsLocalizations.delegate,
+];
+
 class BBParentApp extends ConsumerStatefulWidget {
   const BBParentApp({super.key});
 
@@ -52,12 +62,7 @@ class _BBParentAppState extends ConsumerState<BBParentApp> {
       themeMode: ThemeMode.system,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       routerConfig: router,
       builder: (context, child) {
         // Large system text is honoured up to 1.3x; beyond that layouts are kept intact.

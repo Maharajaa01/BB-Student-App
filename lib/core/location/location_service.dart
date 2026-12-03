@@ -16,13 +16,19 @@ class LocationResult {
 class LocationService {
   const LocationService();
 
-  Future<LocationPermission> permission() => Geolocator.checkPermission();
+  Future<LocationPermission> permission() async {
+    try {
+      return await Geolocator.checkPermission();
+    } catch (_) {
+      return LocationPermission.unableToDetermine;
+    }
+  }
 
   /// Whether the system prompt would still be shown (not yet asked / asked once).
-  Future<bool> canAsk() async => await Geolocator.checkPermission() == LocationPermission.denied;
+  Future<bool> canAsk() async => await permission() == LocationPermission.denied;
 
   Future<bool> hasPermission() async {
-    final p = await Geolocator.checkPermission();
+    final p = await permission();
     return p == LocationPermission.whileInUse || p == LocationPermission.always;
   }
 

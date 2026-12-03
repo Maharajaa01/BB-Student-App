@@ -19,20 +19,20 @@ abstract final class Fmt {
   }
 
   /// 24 Oct 2026
-  static String date(DateTime? d) => d == null ? '' : DateFormat('d MMM yyyy', _dateLocale).format(d);
+  static String date(DateTime? d) => d == null ? '' : _df('d MMM yyyy', d);
 
   /// 24 Oct
-  static String shortDate(DateTime? d) => d == null ? '' : DateFormat('d MMM', _dateLocale).format(d);
+  static String shortDate(DateTime? d) => d == null ? '' : _df('d MMM', d);
 
   /// Fri, 24 Oct
   static String weekdayDate(DateTime? d) =>
-      d == null ? '' : DateFormat('EEE, d MMM', _dateLocale).format(d);
+      d == null ? '' : _df('EEE, d MMM', d);
 
   /// November 2026
-  static String monthYear(DateTime? d) => d == null ? '' : DateFormat('MMMM yyyy', _dateLocale).format(d);
+  static String monthYear(DateTime? d) => d == null ? '' : _df('MMMM yyyy', d);
 
   /// Nov
-  static String monthShort(DateTime? d) => d == null ? '' : DateFormat('MMM', _dateLocale).format(d);
+  static String monthShort(DateTime? d) => d == null ? '' : _df('MMM', d);
 
   /// "2026-11" -> "November 2026"
   static String monthKey(String? key) {
@@ -56,6 +56,15 @@ abstract final class Fmt {
     if (instant == null) return '';
     final wall = Ist.wallClock(instant);
     return '${date(DateTime(wall.year, wall.month, wall.day))}, ${_clock(wall.hour, wall.minute)}';
+  }
+
+  /// Never throws: falls back to plain English if a locale's data is missing.
+  static String _df(String pattern, DateTime d) {
+    try {
+      return DateFormat(pattern, _dateLocale).format(d);
+    } catch (_) {
+      return DateFormat(pattern, 'en').format(d);
+    }
   }
 
   static String _clock(int hour, int minute) {

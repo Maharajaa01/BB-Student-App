@@ -32,7 +32,11 @@ final appPrefsProvider = Provider<AppPrefs>((ref) => AppPrefs(ref.watch(sharedPr
 
 final notificationsProvider = Provider<ReminderNotifications>((ref) => ReminderNotifications());
 
-final dioProvider = Provider<Dio>((ref) {
+final dioProvider = Provider<Dio>(createDio);
+
+/// The app's Dio: base options, auth header, 401/403 handling, debug log.
+/// Tests override [dioProvider] with this plus a fake HTTP adapter.
+Dio createDio(Ref ref) {
   final dio = Dio(ApiClient.baseOptions());
   final secure = ref.watch(secureStoreProvider);
   dio.interceptors.add(
@@ -50,7 +54,7 @@ final dioProvider = Provider<Dio>((ref) {
   );
   if (kDebugMode) dio.interceptors.add(SafeLogInterceptor());
   return dio;
-});
+}
 
 final apiClientProvider = Provider<ApiClient>((ref) => ApiClient(ref.watch(dioProvider)));
 

@@ -141,8 +141,13 @@ class ApiException implements Exception {
       // "frappe.exceptions.AuthenticationError: Please sign in again."
       final m = RegExp(r'^[\w.]+(?:Error|Exception|Exceeded\w*)\s*:\s*(.+)$', dotAll: true)
           .firstMatch(exception.trim());
-      final text = stripHtml(m != null ? m.group(1)! : exception);
-      if (text.isNotEmpty && !RegExp(r'^[\w.]+$').hasMatch(text)) return text;
+      if (m != null) {
+        final text = stripHtml(m.group(1)!);
+        if (text.isNotEmpty) return text;
+      } else if (!RegExp(r'^[\w.]+$').hasMatch(exception.trim())) {
+        // Free text without a class prefix; a bare class name is not shown.
+        return stripHtml(exception);
+      }
     }
 
     final message = body['message'];

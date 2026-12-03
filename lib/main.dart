@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +23,8 @@ Future<void> main() async {
     SharedPreferences.getInstance(),
     PackageInfo.fromPlatform(),
     secure.loadToken(),
+    // Date formats for en_IN and ta (Material only loads the bare language).
+    initializeDateFormatting(),
   ]);
   final prefs = results[0]! as SharedPreferences;
   final packageInfo = results[1]! as PackageInfo;

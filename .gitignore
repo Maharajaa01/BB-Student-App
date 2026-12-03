@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets: never commit
+/android/key.properties
+*.jks
+*.keystore
+/ios/Flutter/Secrets.xcconfig
+google-services.json
+GoogleService-Info.plist

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/ist.dart';
 import '../../../core/utils/style_color.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
@@ -43,7 +44,7 @@ class _ReachedHomeCardState extends State<ReachedHomeCard> {
   Timer? _ticker;
   bool _openedFired = false;
 
-  DateTime _now() => widget.now?.call() ?? DateTime.now();
+  DateTime _now() => widget.now?.call() ?? Ist.clock();
 
   @override
   void initState() {

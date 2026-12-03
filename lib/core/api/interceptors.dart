@@ -66,5 +66,5 @@ class SafeLogInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  String _short(RequestOptions o) => o.path.replaceFirst(AppConfig.methodPrefix, '');
+  String _short(RequestOptions o) => o.uri.path.replaceFirst(AppConfig.methodPrefix, '');
 }

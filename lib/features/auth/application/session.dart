@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -108,14 +109,19 @@ class SessionController extends Notifier<SessionState> {
     await ref.read(cacheStoreProvider).clear();
     await ref.read(appPrefsProvider).clearSession();
     await ref.read(notificationsProvider).cancelAll();
-    // Children's photos and downloaded receipts are personal data too.
+    unawaited(_clearFiles());
+  }
+
+  /// Children's photos and downloaded receipts are personal data too.
+  /// Best effort, in the background: never holds up signing out.
+  static Future<void> _clearFiles() async {
     try {
       await DefaultCacheManager().emptyCache();
+    } catch (_) {}
+    try {
       final docs = await getApplicationDocumentsDirectory();
       final receipts = Directory('${docs.path}/receipts');
       if (receipts.existsSync()) await receipts.delete(recursive: true);
-    } catch (_) {
-      // Best effort: never block signing out.
-    }
+    } catch (_) {}
   }
 }
