@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/colors.dart';
+import '../../../core/grade/grade.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/utils/style_color.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../data/dashboard_models.dart';
 
@@ -204,8 +204,7 @@ List<RegisterEntry> registerEntries(
   final att = d.attendance;
   final today = d.todayAttendance;
   if (att != null || today != null) {
-    final band = att?.band;
-    final bandColor = band == null ? null : bandStyle(band.key).color;
+    final bandColor = Grade.of(att?.percentage)?.color;
     routine.insert(
       0,
       RegisterEntry(

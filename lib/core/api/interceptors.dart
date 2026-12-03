@@ -61,7 +61,8 @@ class SafeLogInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (kDebugMode) {
       debugPrint('[api] ${err.requestOptions.method} ${_short(err.requestOptions)} '
-          '-> ${err.response?.statusCode ?? err.type.name}');
+          '-> ${err.response?.statusCode ?? err.type.name}'
+          '${err.response == null && err.error != null ? ' (${err.error.runtimeType}: ${err.error})' : ''}');
     }
     handler.next(err);
   }

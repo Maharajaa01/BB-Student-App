@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/colors.dart';
+import '../../../core/grade/grade.dart';
+import '../../../core/grade/grade_widgets.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/style_color.dart';
 import '../../../core/widgets/common.dart';
@@ -36,43 +38,20 @@ class BehaviourPage extends ConsumerWidget {
         if (d.gradedDays == 0 && d.incidents.isEmpty) {
           return [EmptyState(message: l.noBehaviourGraded, icon: Icons.emoji_emotions_outlined)];
         }
-        final rating = d.rating;
         return [
-          // Lead with the positive.
-          AppCard(
-            color: rating?.key == 'attention' ? null : BrandColors.mint,
-            borderColor: rating?.key == 'attention' ? null : BrandColors.mint,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.goodDays,
-                  style: context.text.labelLarge?.copyWith(
-                    color: rating?.key == 'attention' ? null : BrandColors.onMint,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  Fmt.percent(d.goodPercentage),
-                  style: context.text.displaySmall?.copyWith(
-                    fontSize: 44,
-                    color: rating?.key == 'attention' ? null : BrandColors.onMint,
-                  ),
-                ),
-                if (rating?.label != null) ...[
-                  const SizedBox(height: 6),
-                  StatusChip(label: rating!.label!, style: ratingStyle(rating.key)),
+          GradeSummaryCard(
+            area: GradeArea.discipline,
+            percentage: d.goodPercentage,
+            caption: l.goodDaysShare,
+            footer: [
+              MiniStatWrap(
+                children: [
+                  MiniStat(value: '${d.goodDays}', label: l.good, color: BrandColors.success),
+                  MiniStat(value: '${d.disciplineDays}', label: l.disciplineRemark, color: BrandColors.warning),
+                  MiniStat(value: '${d.criticalDays}', label: l.critical, color: BrandColors.danger),
                 ],
-                const SizedBox(height: Spacing.md),
-                MiniStatWrap(
-                  children: [
-                    MiniStat(value: '${d.goodDays}', label: l.good, color: BrandColors.success),
-                    MiniStat(value: '${d.disciplineDays}', label: l.disciplineRemark, color: BrandColors.warning),
-                    MiniStat(value: '${d.criticalDays}', label: l.critical, color: BrandColors.danger),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           if (d.topReasons.isNotEmpty) ...[
             SectionHeader(l.mostCommonRemarks),

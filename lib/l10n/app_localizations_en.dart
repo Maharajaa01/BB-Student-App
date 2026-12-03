@@ -1080,4 +1080,135 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signOutConfirmBody =>
       'You will need your mobile number and password to sign in again.';
+
+  @override
+  String gradeLabel(String grade) {
+    String _temp0 = intl.Intl.selectLogic(grade, {
+      'excellent': 'Excellent!',
+      'veryGood': 'Very Good!',
+      'good': 'Good!',
+      'needsImprovement': 'Needs Improvement!',
+      'critical': 'Critical Attention Required!',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get gradeLabelUrgent => 'Immediate Attention Required!';
+
+  @override
+  String gradeRange(String grade) {
+    String _temp0 = intl.Intl.selectLogic(grade, {
+      'excellent': '100%',
+      'veryGood': '91% to 99%',
+      'good': '76% to 90%',
+      'needsImprovement': '51% to 75%',
+      'critical': 'Below 50%',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String disciplineHeadline(String grade) {
+    String _temp0 = intl.Intl.selectLogic(grade, {
+      'excellent': 'Excellent Discipline!',
+      'veryGood': 'Good Discipline!',
+      'good': 'More Discipline Required!',
+      'needsImprovement': 'Focus on Discipline and Studies!',
+      'critical': 'Immediate Parent Attention Needed!',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String feedbackAttendance(String grade) {
+    String _temp0 = intl.Intl.selectLogic(grade, {
+      'excellent': 'Your child maintains 100% attendance. Keep it up!',
+      'veryGood':
+          'Your child has good attendance. Encourage them to maintain 100%.',
+      'good': 'Your child\'s attendance needs some improvement. Kindly ensure regular attendance.',
+      'needsImprovement': 'Your child is missing several classes. Please ensure regular attendance without unnecessary leave.',
+      'critical': 'Your child\'s attendance is very low. Kindly take immediate steps to improve attendance.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String feedbackStudy(String grade) {
+    String _temp0 = intl.Intl.selectLogic(grade, {
+      'excellent': 'Your child is studying very well. If they continue the same effort, they can score excellent marks in the exams. Keep it up!',
+      'veryGood': 'Your child is studying well and has the ability to score even higher marks. With a little more hard work, they can become a top scorer.',
+      'good': 'Your child needs to work harder. Many portions are still not completed. Daily revision is very important. Please encourage your child to study regularly from the beginning of next month.',
+      'needsImprovement': 'Your child is studying at an average level. They need to concentrate more on studies, practise spellings and revise lessons properly at home. Regular hard work and avoiding unnecessary distractions will help them score better marks.',
+      'critical': 'Your child needs more attention in studies. Please focus on one-mark questions and regular practice. Following a proper daily study schedule can help your child improve and pass the exams.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String feedbackTests(String grade) {
+    String _temp0 = intl.Intl.selectLogic(grade, {
+      'excellent': 'All tests are performed extremely well. Keep maintaining the same hard work and consistency. Also, focus on neat handwriting and answer presentation.',
+      'veryGood': 'Tests are performed well, but marks are low in a few tests. Revise well before every test to score full marks. Avoid writing short answers and write answers according to the marks given.',
+      'good': 'Full marks are not scored in all subjects. Only a limited number of questions are prepared for the tests. Study the complete test portions properly. This will help to perform better in tests and score good marks in exams.',
+      'needsImprovement': 'Your child is just managing to pass the tests. Practise difficult words by writing them. Study and practise all the questions given in the daily schedule. Consistent hard work is necessary to improve marks.',
+      'critical': 'Better use of study time can help to score much higher marks. Read the questions, learn the answers, revise them thoroughly and practise writing them at least once. Daily hard work and regular practice are essential for improvement.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String feedbackDiscipline(String grade) {
+    String _temp0 = intl.Intl.selectLogic(grade, {
+      'excellent': 'Your child is maintaining good discipline. With this positive behaviour and continued focus on studies, there is a great opportunity to score high marks in the exams. Keep it up!',
+      'veryGood': 'A few discipline mistakes are affecting your child\'s overall performance. Maintaining 100% discipline will help your child concentrate better on studies and achieve higher marks.',
+      'good': 'Discipline mistakes are affecting your child\'s marks. If your child maintains 100% discipline, they can focus completely on studies and improve their academic performance.',
+      'needsImprovement': 'Discipline mistakes are affecting your child\'s concentration. Kindly monitor whether your child is studying properly at home or spending time on unnecessary activities. Avoiding discipline mistakes and focusing on studies are important to score better marks.',
+      'critical': 'Your child is getting distracted, which is leading to frequent discipline mistakes. Kindly monitor your child at home and encourage them to concentrate more on studies. Reducing discipline mistakes is very important to improve study performance. If these mistakes continue, exam marks may be seriously affected.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get attendanceFeedbackTitle => 'Attendance';
+
+  @override
+  String get studyFeedbackTitle => 'Study performance';
+
+  @override
+  String get testsFeedbackTitle => 'Test performance';
+
+  @override
+  String get disciplineFeedbackTitle => 'Discipline';
+
+  @override
+  String get gradeScaleButton => 'How is this rated?';
+
+  @override
+  String gradeScaleTitle(String area) {
+    return '$area feedback';
+  }
+
+  @override
+  String get gradeScaleFooter =>
+      'BB Academy – Together, let\'s help every child succeed!';
+
+  @override
+  String get gradeYourChild => 'Your child';
+
+  @override
+  String get gradeNoData => 'Not enough records this month to rate.';
+
+  @override
+  String get averageMarks => 'Average marks';
+
+  @override
+  String get goodDaysShare => 'Well-behaved days';
 }

@@ -1801,6 +1801,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You will need your mobile number and password to sign in again.'**
   String get signOutConfirmBody;
+
+  /// No description provided for @gradeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade, select, excellent{Excellent!} veryGood{Very Good!} good{Good!} needsImprovement{Needs Improvement!} critical{Critical Attention Required!} other{}}'**
+  String gradeLabel(String grade);
+
+  /// No description provided for @gradeLabelUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediate Attention Required!'**
+  String get gradeLabelUrgent;
+
+  /// No description provided for @gradeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade, select, excellent{100%} veryGood{91% to 99%} good{76% to 90%} needsImprovement{51% to 75%} critical{Below 50%} other{}}'**
+  String gradeRange(String grade);
+
+  /// No description provided for @disciplineHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade, select, excellent{Excellent Discipline!} veryGood{Good Discipline!} good{More Discipline Required!} needsImprovement{Focus on Discipline and Studies!} critical{Immediate Parent Attention Needed!} other{}}'**
+  String disciplineHeadline(String grade);
+
+  /// No description provided for @feedbackAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade, select, excellent{Your child maintains 100% attendance. Keep it up!} veryGood{Your child has good attendance. Encourage them to maintain 100%.} good{Your child\'s attendance needs some improvement. Kindly ensure regular attendance.} needsImprovement{Your child is missing several classes. Please ensure regular attendance without unnecessary leave.} critical{Your child\'s attendance is very low. Kindly take immediate steps to improve attendance.} other{}}'**
+  String feedbackAttendance(String grade);
+
+  /// No description provided for @feedbackStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade, select, excellent{Your child is studying very well. If they continue the same effort, they can score excellent marks in the exams. Keep it up!} veryGood{Your child is studying well and has the ability to score even higher marks. With a little more hard work, they can become a top scorer.} good{Your child needs to work harder. Many portions are still not completed. Daily revision is very important. Please encourage your child to study regularly from the beginning of next month.} needsImprovement{Your child is studying at an average level. They need to concentrate more on studies, practise spellings and revise lessons properly at home. Regular hard work and avoiding unnecessary distractions will help them score better marks.} critical{Your child needs more attention in studies. Please focus on one-mark questions and regular practice. Following a proper daily study schedule can help your child improve and pass the exams.} other{}}'**
+  String feedbackStudy(String grade);
+
+  /// No description provided for @feedbackTests.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade, select, excellent{All tests are performed extremely well. Keep maintaining the same hard work and consistency. Also, focus on neat handwriting and answer presentation.} veryGood{Tests are performed well, but marks are low in a few tests. Revise well before every test to score full marks. Avoid writing short answers and write answers according to the marks given.} good{Full marks are not scored in all subjects. Only a limited number of questions are prepared for the tests. Study the complete test portions properly. This will help to perform better in tests and score good marks in exams.} needsImprovement{Your child is just managing to pass the tests. Practise difficult words by writing them. Study and practise all the questions given in the daily schedule. Consistent hard work is necessary to improve marks.} critical{Better use of study time can help to score much higher marks. Read the questions, learn the answers, revise them thoroughly and practise writing them at least once. Daily hard work and regular practice are essential for improvement.} other{}}'**
+  String feedbackTests(String grade);
+
+  /// No description provided for @feedbackDiscipline.
+  ///
+  /// In en, this message translates to:
+  /// **'{grade, select, excellent{Your child is maintaining good discipline. With this positive behaviour and continued focus on studies, there is a great opportunity to score high marks in the exams. Keep it up!} veryGood{A few discipline mistakes are affecting your child\'s overall performance. Maintaining 100% discipline will help your child concentrate better on studies and achieve higher marks.} good{Discipline mistakes are affecting your child\'s marks. If your child maintains 100% discipline, they can focus completely on studies and improve their academic performance.} needsImprovement{Discipline mistakes are affecting your child\'s concentration. Kindly monitor whether your child is studying properly at home or spending time on unnecessary activities. Avoiding discipline mistakes and focusing on studies are important to score better marks.} critical{Your child is getting distracted, which is leading to frequent discipline mistakes. Kindly monitor your child at home and encourage them to concentrate more on studies. Reducing discipline mistakes is very important to improve study performance. If these mistakes continue, exam marks may be seriously affected.} other{}}'**
+  String feedbackDiscipline(String grade);
+
+  /// No description provided for @attendanceFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get attendanceFeedbackTitle;
+
+  /// No description provided for @studyFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Study performance'**
+  String get studyFeedbackTitle;
+
+  /// No description provided for @testsFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test performance'**
+  String get testsFeedbackTitle;
+
+  /// No description provided for @disciplineFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discipline'**
+  String get disciplineFeedbackTitle;
+
+  /// No description provided for @gradeScaleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'How is this rated?'**
+  String get gradeScaleButton;
+
+  /// No description provided for @gradeScaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{area} feedback'**
+  String gradeScaleTitle(String area);
+
+  /// No description provided for @gradeScaleFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'BB Academy – Together, let\'s help every child succeed!'**
+  String get gradeScaleFooter;
+
+  /// No description provided for @gradeYourChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child'**
+  String get gradeYourChild;
+
+  /// No description provided for @gradeNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough records this month to rate.'**
+  String get gradeNoData;
+
+  /// No description provided for @averageMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Average marks'**
+  String get averageMarks;
+
+  /// No description provided for @goodDaysShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Well-behaved days'**
+  String get goodDaysShare;
 }
 
 class _AppLocalizationsDelegate

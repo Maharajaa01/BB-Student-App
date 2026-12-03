@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/grade/grade.dart';
+import '../../../core/grade/grade_widgets.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/style_color.dart';
 import '../../../core/widgets/common.dart';
@@ -12,13 +14,8 @@ import '../../academics/application/academics_providers.dart';
 import '../../academics/data/academics_models.dart';
 import '../../academics/presentation/academics_screen.dart';
 
-/// Score colour: 85%+ good, 60%+ fair, below that needs attention.
-StatusStyle scoreStyle(double? score) {
-  if (score == null) return StatusStyle.muted;
-  if (score >= 85) return StatusStyle.success;
-  if (score >= 60) return StatusStyle.warning;
-  return StatusStyle.danger;
-}
+/// A percentage's colour on the management's five-step scale.
+Color gradeColor(double? score) => Grade.of(score)?.color ?? StatusStyle.muted.color;
 
 class PerformancePage extends ConsumerWidget {
   const PerformancePage({super.key, required this.student});
@@ -45,25 +42,10 @@ class PerformancePage extends ConsumerWidget {
           return [EmptyState(message: l.noPerformanceThisMonth, icon: Icons.menu_book_outlined)];
         }
         return [
-          AppCard(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l.overallScore, style: context.text.labelLarge),
-                      const SizedBox(height: 4),
-                      Text(l.overallScoreHint, style: context.text.bodySmall),
-                    ],
-                  ),
-                ),
-                Text(
-                  Fmt.percent(d.overallScore),
-                  style: context.text.displaySmall?.copyWith(color: scoreStyle(d.overallScore).color),
-                ),
-              ],
-            ),
+          GradeSummaryCard(
+            area: GradeArea.study,
+            percentage: d.overallScore,
+            caption: l.overallScoreHint,
           ),
           for (final c in cards) ...[const SizedBox(height: Spacing.md), _CategoryCard(card: c)],
           if (d.days.isNotEmpty) ...[
@@ -83,7 +65,7 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = scoreStyle(card.score);
+    final color = gradeColor(card.score);
     return AppCard(
       semanticLabel: '${card.label ?? card.category}: ${Fmt.percent(card.score)}',
       child: Column(
@@ -92,11 +74,11 @@ class _CategoryCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(card.label ?? card.category ?? '', style: context.text.titleMedium)),
-              Text(Fmt.percent(card.score), style: context.text.titleLarge?.copyWith(color: style.color)),
+              Text(Fmt.percent(card.score), style: context.text.titleLarge?.copyWith(color: color)),
             ],
           ),
           const SizedBox(height: 10),
-          ProgressBar(value: (card.score ?? 0) / 100, color: style.color),
+          ProgressBar(value: (card.score ?? 0) / 100, color: color),
           const SizedBox(height: 12),
           Wrap(
             spacing: 6,

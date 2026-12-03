@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart' show ImageRenderMethodForWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +32,9 @@ class ChildAvatar extends ConsumerWidget {
         imageUrl: ApiClient.absolute(photo),
         cacheKey: 'photo:${child.id}',
         httpHeaders: {tokenHeader: token},
+        // On web the default loads through an <img> tag, which cannot send the
+        // token header, so the server refuses the photo. Fetch it instead.
+        imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
         width: size,
         height: size,
         fit: BoxFit.cover,

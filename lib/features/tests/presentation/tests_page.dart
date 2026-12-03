@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/colors.dart';
+import '../../../core/grade/grade.dart';
+import '../../../core/grade/grade_widgets.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/style_color.dart';
 import '../../../core/widgets/common.dart';
@@ -15,7 +17,7 @@ import '../../academics/application/academics_providers.dart';
 import '../../academics/data/academics_models.dart';
 import '../../academics/presentation/academics_screen.dart';
 import '../../home/presentation/home_screen.dart' show localizedTestResult;
-import '../../performance/presentation/performance_page.dart' show scoreStyle;
+import '../../performance/presentation/performance_page.dart' show gradeColor;
 
 class TestsPage extends ConsumerWidget {
   const TestsPage({super.key, required this.student});
@@ -39,15 +41,20 @@ class TestsPage extends ConsumerWidget {
         final l = context.l10n;
         if (d.tests.isEmpty) return [EmptyState(message: l.noTestsThisMonth, icon: Icons.assignment_outlined)];
         return [
-          AppCard(
-            child: MiniStatWrap(
-              children: [
-                MiniStat(value: '${d.testsTaken}', label: l.testsTaken),
-                MiniStat(value: Fmt.percent(d.passRate), label: l.passRate),
-                MiniStat(value: Fmt.percent(d.averagePercentage), label: l.average),
-                MiniStat(value: '${d.fullMarks}', label: l.fullMarks, color: BrandColors.success),
-              ],
-            ),
+          GradeSummaryCard(
+            area: GradeArea.tests,
+            percentage: d.averagePercentage,
+            caption: l.averageMarks,
+            footer: [
+              MiniStatWrap(
+                children: [
+                  MiniStat(value: '${d.testsTaken}', label: l.testsTaken),
+                  MiniStat(value: Fmt.percent(d.passRate), label: l.passRate),
+                  MiniStat(value: '${d.fullMarks}', label: l.fullMarks, color: BrandColors.success),
+                  MiniStat(value: '${d.failed}', label: l.resultFail, color: d.failed > 0 ? BrandColors.danger : null),
+                ],
+              ),
+            ],
           ),
           if (d.bySubject.isNotEmpty) ...[
             SectionHeader(l.bySubject),
@@ -81,7 +88,6 @@ class _SubjectBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final style = scoreStyle(stat.averagePercentage);
     return Semantics(
       label: '${stat.subject}: ${Fmt.percent(stat.averagePercentage)}, ${l.testsCount(stat.tests)}, ${l.failedCount(stat.failed)}',
       excludeSemantics: true,
@@ -102,7 +108,7 @@ class _SubjectBar extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          ProgressBar(value: (stat.averagePercentage ?? 0) / 100, color: style.color),
+          ProgressBar(value: (stat.averagePercentage ?? 0) / 100, color: gradeColor(stat.averagePercentage)),
         ],
       ),
     );

@@ -6,6 +6,8 @@ import 'package:table_calendar/table_calendar.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/colors.dart';
+import '../../../core/grade/grade.dart';
+import '../../../core/grade/grade_widgets.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/ist.dart';
 import '../../../core/utils/style_color.dart';
@@ -63,76 +65,31 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final style = bandStyle(data.band?.key);
-    final c = StyleColors.fromContext(context, style);
-    final pct = (data.percentage ?? 0) / 100;
-    return AppCard(
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Semantics(
-                label: l.attendancePercentSemantics(Fmt.percent(data.percentage)),
-                excludeSemantics: true,
-                child: SizedBox.square(
-                  dimension: 104,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CircularProgressIndicator(
-                        value: pct.clamp(0, 1).toDouble(),
-                        strokeWidth: 10,
-                        strokeCap: StrokeCap.round,
-                        color: c.accent,
-                        backgroundColor: context.appColors.hairline,
-                      ),
-                      Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: FittedBox(
-                            child: Text(Fmt.percent(data.percentage), style: context.text.headlineMedium),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: Spacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (data.band?.label != null) StatusChip(label: data.band!.label!, style: style),
-                    const SizedBox(height: 8),
-                    Text(l.daysPresentOf(data.attended, data.workingDays), style: context.text.bodyMedium),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        _Streak(label: l.currentStreak, value: data.currentStreak, highlight: true),
-                        _Streak(label: l.bestStreak, value: data.bestStreak),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Spacing.md),
-          const Divider(),
-          const SizedBox(height: Spacing.md),
-          MiniStatWrap(
-            children: [
-              MiniStat(value: '${data.present}', label: l.statusPresent, color: BrandColors.success),
-              MiniStat(value: '${data.absent}', label: l.statusAbsent, color: data.absent > 0 ? BrandColors.danger : null),
-              MiniStat(value: '${data.late}', label: l.statusLate, color: data.late > 0 ? BrandColors.warning : null),
-              MiniStat(value: '${data.earlyOuts}', label: l.earlyOuts),
-            ],
-          ),
-        ],
-      ),
+    return GradeSummaryCard(
+      area: GradeArea.attendance,
+      percentage: data.percentage,
+      details: [
+        Text(l.daysPresentOf(data.attended, data.workingDays), style: context.text.bodyMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            _Streak(label: l.currentStreak, value: data.currentStreak, highlight: true),
+            _Streak(label: l.bestStreak, value: data.bestStreak),
+          ],
+        ),
+      ],
+      footer: [
+        MiniStatWrap(
+          children: [
+            MiniStat(value: '${data.present}', label: l.statusPresent, color: BrandColors.success),
+            MiniStat(value: '${data.absent}', label: l.statusAbsent, color: data.absent > 0 ? BrandColors.danger : null),
+            MiniStat(value: '${data.late}', label: l.statusLate, color: data.late > 0 ? BrandColors.warning : null),
+            MiniStat(value: '${data.earlyOuts}', label: l.earlyOuts),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -160,7 +117,7 @@ class _Streak extends StatelessWidget {
           const SizedBox(width: 2),
           Text('$value', style: context.text.titleSmall),
           const SizedBox(width: 4),
-          Text(label, style: context.text.bodySmall),
+          Flexible(child: Text(label, style: context.text.bodySmall)),
         ],
       ),
     );
@@ -361,7 +318,8 @@ class _Trend extends StatelessWidget {
                         toY: (points[i].percentage ?? 0).clamp(0, 100).toDouble(),
                         width: 18,
                         borderRadius: BorderRadius.circular(6),
-                        color: i == points.length - 1 ? BrandColors.success : BrandColors.mint,
+                        color: (Grade.of(points[i].percentage)?.color ?? BrandColors.muted)
+                            .withValues(alpha: i == points.length - 1 ? 1 : 0.55),
                       ),
                     ],
                   ),

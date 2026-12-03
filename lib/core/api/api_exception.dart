@@ -65,7 +65,8 @@ class ApiException implements Exception {
       return const ApiException(ApiErrorKind.network);
     }
     final response = e.response;
-    if (response == null) return const ApiException(ApiErrorKind.network);
+    // No response and no socket error: a bug or bad data, not a lost connection.
+    if (response == null) return const ApiException(ApiErrorKind.unknown);
     return ApiException.fromResponse(response.statusCode, response.data);
   }
 
