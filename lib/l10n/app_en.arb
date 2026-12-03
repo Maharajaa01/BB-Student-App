@@ -44,6 +44,8 @@
   "updateAvailable": "A new version of the app is available.",
   "loginTitle": "Welcome",
   "loginSubtitle": "Sign in with the mobile number and password the academy gave you.",
+  "loginTagline": "Attendance, tests, fees and Reached Home for your children, in one place.",
+  "loginSecureNote": "Private to your family. Only you can see your children's details.",
   "mobileNumber": "Mobile number",
   "mobileInvalid": "Enter a valid 10 digit mobile number.",
   "password": "Password",

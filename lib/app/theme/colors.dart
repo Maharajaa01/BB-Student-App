@@ -8,6 +8,9 @@ abstract final class BrandColors {
   static const mint = Color(0xFFB8F5D0);
   static const onMint = Color(0xFF0B3D22);
 
+  /// The yellow ring of the academy logo; used only around the logo.
+  static const logoYellow = Color(0xFFF5E50F);
+
   static const success = Color(0xFF16A34A);
   static const info = Color(0xFF2563EB);
   static const warning = Color(0xFFD97706);

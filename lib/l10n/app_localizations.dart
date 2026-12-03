@@ -320,6 +320,18 @@ abstract class AppLocalizations {
   /// **'Sign in with the mobile number and password the academy gave you.'**
   String get loginSubtitle;
 
+  /// No description provided for @loginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance, tests, fees and Reached Home for your children, in one place.'**
+  String get loginTagline;
+
+  /// No description provided for @loginSecureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Private to your family. Only you can see your children\'s details.'**
+  String get loginSecureNote;
+
   /// No description provided for @mobileNumber.
   ///
   /// In en, this message translates to:

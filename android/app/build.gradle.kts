@@ -46,7 +46,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
-        resValue("string", "app_name", "BB Academy Parent")
+        resValue("string", "app_name", "BB Academy")
     }
 
     flavorDimensions += "env"
@@ -55,7 +55,7 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "BB Parent (dev)")
+            resValue("string", "app_name", "BB Academy (dev)")
         }
         create("prod") {
             dimension = "env"

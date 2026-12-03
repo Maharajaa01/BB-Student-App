@@ -23,7 +23,7 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 final secureStoreProvider = Provider<SecureStore>((ref) => SecureStore());
 
 final packageInfoProvider = Provider<PackageInfo>(
-  (ref) => PackageInfo(appName: 'BB Academy Parent', packageName: '', version: '1.0.0', buildNumber: '1'),
+  (ref) => PackageInfo(appName: 'BB Academy', packageName: '', version: '1.0.0', buildNumber: '1'),
 );
 
 final cacheStoreProvider = Provider<CacheStore>((ref) => CacheStore(ref.watch(sharedPreferencesProvider)));

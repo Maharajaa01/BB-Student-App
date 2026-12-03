@@ -1,4 +1,4 @@
-# BB Academy Parent
+# BB Academy
 
 The Flutter app (Android + iOS) for parents of BB Academy students: Reached Home
 each evening, attendance, performance, tests, behaviour, discipline, fees and
@@ -45,8 +45,8 @@ Without a key the app still works, but the home-location map is blank.
 
 | | Android `--flavor` | App id | Name |
 |---|---|---|---|
-| dev | `dev` | `com.bbacademy.parent.dev` | BB Parent (dev) |
-| prod | `prod` | `com.bbacademy.parent` | BB Academy Parent |
+| dev | `dev` | `com.bbacademy.parent.dev` | BB Academy (dev) |
+| prod | `prod` | `com.bbacademy.parent` | BB Academy |
 
 ```sh
 flutter run --flavor dev --dart-define=FLAVOR=dev --dart-define=API_BASE_URL=https://staging.example.com

@@ -55,7 +55,7 @@ class _BBParentAppState extends ConsumerState<BBParentApp> {
     final router = ref.watch(routerProvider);
     final locale = ref.watch(localeProvider);
     return MaterialApp.router(
-      title: 'BB Academy Parent',
+      title: 'BB Academy',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

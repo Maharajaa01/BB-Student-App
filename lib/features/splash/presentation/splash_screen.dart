@@ -60,7 +60,47 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 }
 
-/// "BB Academy" wordmark used on the splash, login and blocking screens.
+/// The academy's round logo with its yellow ring.
+class AcademyLogo extends StatelessWidget {
+  const AcademyLogo({super.key, this.size = 112, this.glow = true});
+
+  final double size;
+
+  /// A soft yellow halo, for use on the black brand background.
+  final bool glow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: BrandColors.black,
+        boxShadow: glow
+            ? [
+                BoxShadow(
+                  color: BrandColors.logoYellow.withValues(alpha: 0.28),
+                  blurRadius: size * 0.45,
+                  spreadRadius: size * 0.02,
+                ),
+              ]
+            : const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))],
+      ),
+      child: ClipOval(
+        child: Image.asset(
+          'assets/images/bb_logo.png',
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+        ),
+      ),
+    );
+  }
+}
+
+/// Logo plus the "BB Academy" name, used on the splash and blocking screens.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.onDark = true, this.size = 1});
 
@@ -70,53 +110,26 @@ class BrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'BB Academy Parent',
+      label: 'BB Academy',
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 76 * size,
-            height: 76 * size,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: BrandColors.mint,
-              borderRadius: BorderRadius.circular(22 * size),
-            ),
-            child: Text(
-              'BB',
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(
-                fontFamily: 'SpaceGrotesk',
-                fontWeight: FontWeight.w700,
-                fontSize: 34 * size,
-                color: BrandColors.onMint,
-                letterSpacing: -1,
-              ),
-            ),
-          ),
-          SizedBox(height: 14 * size),
+          AcademyLogo(size: 120 * size, glow: onDark),
+          SizedBox(height: 20 * size),
           Text(
             'BB Academy',
             textScaler: TextScaler.noScaling,
             style: TextStyle(
               fontFamily: 'SpaceGrotesk',
               fontWeight: FontWeight.w700,
-              fontSize: 24 * size,
+              fontSize: 28 * size,
+              letterSpacing: -0.4,
               color: onDark ? BrandColors.white : BrandColors.black,
             ),
           ),
-          Text(
-            'Parent',
-            textScaler: TextScaler.noScaling,
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontWeight: FontWeight.w500,
-              fontSize: 14 * size,
-              color: onDark ? BrandColors.mint : BrandColors.onMint,
-              letterSpacing: 2,
-            ),
-          ),
+          SizedBox(height: 6 * size),
+          Container(width: 36 * size, height: 3, color: BrandColors.logoYellow),
         ],
       ),
     );

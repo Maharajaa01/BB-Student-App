@@ -130,6 +130,14 @@ class AppLocalizationsTa extends AppLocalizations {
       'அகாடமி கொடுத்த மொபைல் எண் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.';
 
   @override
+  String get loginTagline =>
+      'வருகை, தேர்வுகள், கட்டணம், வீடு சேர்ந்தது — உங்கள் குழந்தைகளுக்கான அனைத்தும் ஒரே இடத்தில்.';
+
+  @override
+  String get loginSecureNote =>
+      'உங்கள் குடும்பத்திற்கு மட்டும். உங்கள் குழந்தைகளின் விவரங்களை நீங்கள் மட்டுமே பார்க்க முடியும்.';
+
+  @override
   String get mobileNumber => 'மொபைல் எண்';
 
   @override

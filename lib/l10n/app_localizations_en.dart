@@ -128,6 +128,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in with the mobile number and password the academy gave you.';
 
   @override
+  String get loginTagline =>
+      'Attendance, tests, fees and Reached Home for your children, in one place.';
+
+  @override
+  String get loginSecureNote =>
+      'Private to your family. Only you can see your children\'s details.';
+
+  @override
   String get mobileNumber => 'Mobile number';
 
   @override
