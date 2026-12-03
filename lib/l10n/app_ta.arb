@@ -205,6 +205,7 @@
   "noMistakesMessage": "இந்த மாதம் தவறுகள் இல்லை. தொடருங்கள்!",
   "thresholdCall": "அழைப்பு",
   "thresholdMeeting": "சந்திப்பு",
+  "thresholdAt": "{count}-இல் {label}",
   "thresholdReview": "மதிப்பாய்வு",
   "thresholdSemantics": "{value} தவறுகள். {call}-இல் அகாடமி அழைக்கும், {meeting}-இல் சந்திக்கும், {review}-இல் மதிப்பாய்வு செய்யும்.",
   "stepDone": "{step} முடிந்தது",

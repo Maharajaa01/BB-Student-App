@@ -796,13 +796,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMistakesMessage => 'No mistakes this month. Keep it up!';
 
   @override
-  String get thresholdCall => 'call';
+  String get thresholdCall => 'Call';
 
   @override
-  String get thresholdMeeting => 'meeting';
+  String get thresholdMeeting => 'Meeting';
 
   @override
-  String get thresholdReview => 'review';
+  String thresholdAt(String label, int count) {
+    return '$label at $count';
+  }
+
+  @override
+  String get thresholdReview => 'Review';
 
   @override
   String thresholdSemantics(int value, int call, int meeting, int review) {

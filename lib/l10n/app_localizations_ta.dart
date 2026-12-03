@@ -809,6 +809,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get thresholdMeeting => 'சந்திப்பு';
 
   @override
+  String thresholdAt(String label, int count) {
+    return '$count-இல் $label';
+  }
+
+  @override
   String get thresholdReview => 'மதிப்பாய்வு';
 
   @override

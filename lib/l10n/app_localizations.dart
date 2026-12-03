@@ -1319,19 +1319,25 @@ abstract class AppLocalizations {
   /// No description provided for @thresholdCall.
   ///
   /// In en, this message translates to:
-  /// **'call'**
+  /// **'Call'**
   String get thresholdCall;
 
   /// No description provided for @thresholdMeeting.
   ///
   /// In en, this message translates to:
-  /// **'meeting'**
+  /// **'Meeting'**
   String get thresholdMeeting;
+
+  /// No description provided for @thresholdAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} at {count}'**
+  String thresholdAt(String label, int count);
 
   /// No description provided for @thresholdReview.
   ///
   /// In en, this message translates to:
-  /// **'review'**
+  /// **'Review'**
   String get thresholdReview;
 
   /// No description provided for @thresholdSemantics.

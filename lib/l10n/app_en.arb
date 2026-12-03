@@ -535,9 +535,20 @@
     }
   },
   "noMistakesMessage": "No mistakes this month. Keep it up!",
-  "thresholdCall": "call",
-  "thresholdMeeting": "meeting",
-  "thresholdReview": "review",
+  "thresholdCall": "Call",
+  "thresholdMeeting": "Meeting",
+  "thresholdAt": "{label} at {count}",
+  "@thresholdAt": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thresholdReview": "Review",
   "thresholdSemantics": "{value} mistakes. The academy calls at {call}, meets you at {meeting} and reviews at {review}.",
   "@thresholdSemantics": {
     "placeholders": {

@@ -213,8 +213,8 @@ class ThresholdTrack extends StatelessWidget {
         builder: (context, c) {
           double x(int v) => (v / max).clamp(0, 1) * c.maxWidth;
           final marks = [(call, l.thresholdCall), (meeting, l.thresholdMeeting), (review, l.thresholdReview)];
-          return SizedBox(
-            height: showLabels ? 40 : 12,
+          final track = SizedBox(
+            height: showLabels ? 30 : 12,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -224,29 +224,46 @@ class ThresholdTrack extends StatelessWidget {
                   top: 2,
                   child: ProgressBar(value: value / max, color: color),
                 ),
-                for (final (v, label) in marks) ...[
+                for (final (v, _) in marks) ...[
                   Positioned(
                     left: x(v) - 1,
                     top: 0,
                     child: Container(width: 2, height: 12, color: context.colors.onSurface.withValues(alpha: 0.5)),
                   ),
+                  // Just the number under each mark: short enough never to collide.
                   if (showLabels)
                     Positioned(
-                      left: (x(v) - 30).clamp(0, c.maxWidth - 60),
-                      top: 16,
-                      width: 60,
+                      left: (x(v) - 12).clamp(0, c.maxWidth - 24),
+                      top: 14,
+                      width: 24,
                       child: Text(
-                        '$v · $label',
+                        '$v',
                         textAlign: TextAlign.center,
                         style: context.text.labelSmall?.copyWith(color: context.appColors.textSecondary),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1),
                       ),
                     ),
                 ],
               ],
             ),
+          );
+          if (!showLabels) return track;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              track,
+              Wrap(
+                spacing: Spacing.md,
+                runSpacing: 2,
+                children: [
+                  for (final (v, label) in marks)
+                    Text(
+                      l.thresholdAt(label, v),
+                      style: context.text.labelSmall?.copyWith(color: context.appColors.textSecondary),
+                    ),
+                ],
+              ),
+            ],
           );
         },
       ),
