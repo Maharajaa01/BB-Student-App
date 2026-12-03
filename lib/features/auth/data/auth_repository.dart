@@ -56,7 +56,22 @@ class AuthRepository {
     return J.of(json).integer('other_devices_signed_out') ?? 0;
   }
 
-  Future<void> logout() => _api.post(Endpoints.logout);
+  /// Staff sign in with their desk user id (or email / mobile) and password.
+  Future<StaffLoginResult> staffLogin({required String username, required String password}) async {
+    final json = await _api.post(Endpoints.staffLogin, body: {
+      'username': username.trim(),
+      'password': password,
+      'device_id': await _secure.deviceId(),
+      'device_name': await deviceName(),
+      'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+      'app_version': appVersion,
+    });
+    final result = StaffLoginResult.tryParse(J.of(json));
+    if (result == null) throw const ApiException(ApiErrorKind.unknown);
+    return result;
+  }
+
+  Future<void> logout({bool staff = false}) => _api.post(staff ? Endpoints.staffLogout : Endpoints.logout);
 
   Future<int> logoutAllDevices() async =>
       J.of(await _api.post(Endpoints.logoutAllDevices)).integer('signed_out') ?? 0;

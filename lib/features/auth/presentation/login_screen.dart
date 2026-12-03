@@ -24,9 +24,11 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _form = GlobalKey<FormState>();
   final _mobile = TextEditingController();
+  final _username = TextEditingController();
   final _password = TextEditingController();
   final _passwordFocus = FocusNode();
   bool _obscure = true;
+  bool _staff = false;
   bool _busy = false;
   String? _error;
   int _lockSeconds = 0;
@@ -35,6 +37,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void dispose() {
     _mobile.dispose();
+    _username.dispose();
     _password.dispose();
     _passwordFocus.dispose();
     _lockTimer?.cancel();
@@ -54,15 +57,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!(_form.currentState?.validate() ?? false)) return;
-    final mobile = normalizeMobile(_mobile.text)!;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final result = await ref.read(authRepositoryProvider).login(mobile: mobile, password: _password.text);
-      await ref.read(sessionProvider.notifier).signIn(result);
-      // The router moves on to Home or Change Password.
+      final auth = ref.read(authRepositoryProvider);
+      if (_staff) {
+        final result = await auth.staffLogin(username: _username.text, password: _password.text);
+        await ref.read(sessionProvider.notifier).signInStaff(result);
+      } else {
+        final mobile = normalizeMobile(_mobile.text)!;
+        final result = await auth.login(mobile: mobile, password: _password.text);
+        await ref.read(sessionProvider.notifier).signIn(result);
+      }
+      // The router moves on to Home, Change Password or the staff board.
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.kind == ApiErrorKind.rateLimited) _startLock();
@@ -77,7 +86,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l = context.l10n;
     final config = ref.watch(appConfigProvider).value;
     final notice = ref.watch(sessionProvider.select((s) => s.notice));
-    final otp = config?.isOtp ?? false;
+    // OTP is a parent sign-in mode; staff always use their desk password.
+    final otp = !_staff && (config?.isOtp ?? false);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -103,49 +113,101 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            SegmentedButton<bool>(
+                              segments: [
+                                ButtonSegment(
+                                  value: false,
+                                  icon: const Icon(Icons.family_restroom_rounded),
+                                  label: Text(l.loginAsParent),
+                                ),
+                                ButtonSegment(
+                                  value: true,
+                                  icon: const Icon(Icons.badge_outlined),
+                                  label: Text(l.loginAsStaff),
+                                ),
+                              ],
+                              selected: {_staff},
+                              showSelectedIcon: false,
+                              onSelectionChanged: _busy
+                                  ? null
+                                  : (s) => setState(() {
+                                      _staff = s.first;
+                                      _error = null;
+                                      _form.currentState?.reset();
+                                    }),
+                            ),
+                            const SizedBox(height: Spacing.lg),
                             Text(l.loginTitle, style: context.text.headlineMedium),
                             const SizedBox(height: 6),
-                            Text(l.loginSubtitle, style: context.text.bodyMedium?.copyWith(
-                              color: context.appColors.textSecondary,
-                            )),
+                            Text(
+                              _staff ? l.staffLoginSubtitle : l.loginSubtitle,
+                              style: context.text.bodyMedium?.copyWith(color: context.appColors.textSecondary),
+                            ),
                             const SizedBox(height: Spacing.lg),
                             if (notice != null && _error == null) ...[
                               _Banner(text: notice, icon: Icons.info_outline_rounded),
                               const SizedBox(height: Spacing.md),
                             ],
-                            TextFormField(
-                              controller: _mobile,
-                              keyboardType: TextInputType.phone,
-                              textInputAction: otp ? TextInputAction.done : TextInputAction.next,
-                              autofillHints: const [AutofillHints.telephoneNumberNational],
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(RegExp(r'[0-9 +]')),
-                                LengthLimitingTextInputFormatter(16),
-                              ],
-                              decoration: InputDecoration(
-                                labelText: l.mobileNumber,
-                                prefixIcon: Padding(
-                                  padding: const EdgeInsets.only(left: 14, right: 10),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(Icons.phone_iphone_rounded, size: 20, color: context.appColors.textSecondary),
-                                      const SizedBox(width: 8),
-                                      Text('+91', style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                                      Container(
-                                        width: 1,
-                                        height: 22,
-                                        margin: const EdgeInsets.only(left: 10),
-                                        color: context.appColors.hairline,
-                                      ),
-                                    ],
+                            if (_staff)
+                              TextFormField(
+                                key: const ValueKey('staff-username'),
+                                controller: _username,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                autocorrect: false,
+                                autofillHints: const [AutofillHints.username],
+                                decoration: InputDecoration(
+                                  labelText: l.staffUsername,
+                                  prefixIcon: Icon(
+                                    Icons.person_outline_rounded,
+                                    size: 20,
+                                    color: context.appColors.textSecondary,
                                   ),
                                 ),
-                                prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+                                validator: (v) => (v ?? '').trim().isEmpty ? l.staffUsernameRequired : null,
+                                onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+                              )
+                            else
+                              TextFormField(
+                                controller: _mobile,
+                                keyboardType: TextInputType.phone,
+                                textInputAction: otp ? TextInputAction.done : TextInputAction.next,
+                                autofillHints: const [AutofillHints.telephoneNumberNational],
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(RegExp(r'[0-9 +]')),
+                                  LengthLimitingTextInputFormatter(16),
+                                ],
+                                decoration: InputDecoration(
+                                  labelText: l.mobileNumber,
+                                  prefixIcon: Padding(
+                                    padding: const EdgeInsets.only(left: 14, right: 10),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.phone_iphone_rounded,
+                                          size: 20,
+                                          color: context.appColors.textSecondary,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          '+91',
+                                          style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                                        ),
+                                        Container(
+                                          width: 1,
+                                          height: 22,
+                                          margin: const EdgeInsets.only(left: 10),
+                                          color: context.appColors.hairline,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+                                ),
+                                validator: (v) => normalizeMobile(v ?? '') == null ? l.mobileInvalid : null,
+                                onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                               ),
-                              validator: (v) => normalizeMobile(v ?? '') == null ? l.mobileInvalid : null,
-                              onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
-                            ),
                             const SizedBox(height: Spacing.md),
                             if (!otp)
                               TextFormField(
@@ -156,8 +218,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 autofillHints: const [AutofillHints.password],
                                 decoration: InputDecoration(
                                   labelText: l.password,
-                                  prefixIcon: Icon(Icons.lock_outline_rounded, size: 20,
-                                      color: context.appColors.textSecondary),
+                                  prefixIcon: Icon(
+                                    Icons.lock_outline_rounded,
+                                    size: 20,
+                                    color: context.appColors.textSecondary,
+                                  ),
                                   suffixIcon: IconButton(
                                     tooltip: _obscure ? l.showPassword : l.hidePassword,
                                     onPressed: () => setState(() => _obscure = !_obscure),
@@ -188,9 +253,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   : Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Text(_lockSeconds > 0
-                                            ? l.tryAgainIn(_lockSeconds)
-                                            : (otp ? l.sendCode : l.signIn)),
+                                        Text(
+                                          _lockSeconds > 0 ? l.tryAgainIn(_lockSeconds) : (otp ? l.sendCode : l.signIn),
+                                        ),
                                         if (_lockSeconds <= 0 && !otp) ...[
                                           const SizedBox(width: 8),
                                           const Icon(Icons.arrow_forward_rounded, size: 20),
@@ -199,7 +264,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                             ),
                             const SizedBox(height: Spacing.lg),
-                            if (config?.forgotPassword != null)
+                            if (!_staff && config?.forgotPassword != null)
                               Text(
                                 config!.forgotPassword!,
                                 textAlign: TextAlign.center,
@@ -220,13 +285,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.only(top: 1),
-                                  child: Icon(Icons.verified_user_outlined, size: 16,
-                                      color: context.appColors.textSecondary),
+                                  child: Icon(
+                                    Icons.verified_user_outlined,
+                                    size: 16,
+                                    color: context.appColors.textSecondary,
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(l.loginSecureNote, style: context.text.bodySmall),
-                                ),
+                                Flexible(child: Text(l.loginSecureNote, style: context.text.bodySmall)),
                               ],
                             ),
                           ],
@@ -285,12 +351,7 @@ class _Hero extends StatelessWidget {
                     child: Text(
                       tagline,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 14,
-                        height: 1.45,
-                        color: Color(0xFFBDBDB8),
-                      ),
+                      style: const TextStyle(fontFamily: 'Inter', fontSize: 14, height: 1.45, color: Color(0xFFBDBDB8)),
                     ),
                   ),
                 ],
@@ -326,7 +387,9 @@ class _Banner extends StatelessWidget {
           children: [
             Icon(icon, size: 20, color: color),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: context.text.bodyMedium?.copyWith(color: color))),
+            Expanded(
+              child: Text(text, style: context.text.bodyMedium?.copyWith(color: color)),
+            ),
           ],
         ),
       ),

@@ -16,6 +16,7 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/shell_scaffold.dart';
 import '../features/splash/presentation/blocking_screens.dart';
 import '../features/splash/presentation/splash_screen.dart';
+import '../features/staff/presentation/staff_home_screen.dart';
 import '../features/tests/presentation/test_detail_screen.dart';
 
 abstract final class Routes {
@@ -32,6 +33,7 @@ abstract final class Routes {
   static const homeLocation = '/home-location';
   static const receipts = '/receipts';
   static const settings = '/settings';
+  static const staff = '/staff';
   static String test(String id) => '/test/${Uri.encodeComponent(id)}';
 
   /// Reachable while signed out.
@@ -55,6 +57,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       if (loc == Routes.splash || loc == Routes.update || loc == Routes.maintenance) return null;
       if (!session.signedIn) return loc == Routes.login ? null : Routes.login;
+      // Staff see only their board; parents never see it.
+      if (session.isStaff) return loc == Routes.staff ? null : Routes.staff;
+      if (loc == Routes.staff) return Routes.home;
       if (session.mustChangePassword) return loc == Routes.changePassword ? null : Routes.changePassword;
       if (loc == Routes.login || loc == Routes.changePassword) return Routes.home;
       return null;
@@ -65,6 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.changePassword, builder: (_, _) => const ChangePasswordScreen()),
       GoRoute(path: Routes.update, builder: (_, _) => const UpdateRequiredScreen()),
       GoRoute(path: Routes.maintenance, builder: (_, _) => const MaintenanceScreen()),
+      GoRoute(path: Routes.staff, builder: (_, _) => const StaffHomeScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ShellScaffold(shell: shell),
         branches: [

@@ -859,5 +859,128 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "todayOverview": "Today at a glance",
-  "needsAttention": "Needs attention"
+  "needsAttention": "Needs attention",
+  "loginAsParent": "Parent",
+  "loginAsStaff": "Staff",
+  "staffLoginSubtitle": "Sign in with your academy desk username and password.",
+  "staffUsername": "Username, email or mobile",
+  "staffUsernameRequired": "Enter your username.",
+  "staffBoardTitle": "Class & Reached Home",
+  "staffHello": "Hello, {name}",
+  "@staffHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "standardLabel": "Standard",
+  "batchLabel": "Batch",
+  "staffChooseClass": "Choose a standard and batch to start.",
+  "classNotStarted": "Class not started",
+  "classNotStartedHint": "Tap Class Started when the class begins.",
+  "classStartedButton": "Class Started",
+  "classEndedButton": "Class Ended",
+  "classInProgress": "Class is going on",
+  "classStartedAtFor": "Started at {time} · {duration}",
+  "@classStartedAtFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "classEndedTitle": "Class ended at {time}",
+  "@classEndedTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classRanFor": "Started {time} · ran {duration}",
+  "@classRanFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "classEndedHint": "Parents can now mark Reached Home.",
+  "classByStaff": "by {name}",
+  "@classByStaff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "endClassConfirmTitle": "End the class?",
+  "endClassConfirmBody": "Parents of {standard} {batch} will be asked to mark Reached Home. This cannot be undone.",
+  "@endClassConfirmBody": {
+    "placeholders": {
+      "standard": {
+        "type": "String"
+      },
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "classStartedSnack": "Class started",
+  "classEndedSnack": "Class ended. Parents can now mark Reached Home.",
+  "noClassRecorded": "No class was recorded on this day.",
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryReached": "Reached",
+  "summaryNotReached": "Not reached",
+  "summaryAverage": "Avg. time",
+  "summaryOfTotal": "of {total}",
+  "@summaryOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAll": "All",
+  "studentReachedAt": "Reached at {time}",
+  "@studentReachedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "studentTook": "took {minutes} min",
+  "@studentTook": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "studentNotReached": "Not reached yet",
+  "studentOverdue": "Not reached · overdue",
+  "studentMissed": "Not confirmed",
+  "studentWaitingClassEnd": "Waiting for class to end",
+  "noAppBadge": "No app",
+  "callParent": "Call parent",
+  "noStudentsInClass": "No students in this standard and batch.",
+  "pickDay": "Pick a day"
 }

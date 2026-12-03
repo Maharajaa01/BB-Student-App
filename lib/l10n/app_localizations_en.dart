@@ -1247,4 +1247,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needsAttention => 'Needs attention';
+
+  @override
+  String get loginAsParent => 'Parent';
+
+  @override
+  String get loginAsStaff => 'Staff';
+
+  @override
+  String get staffLoginSubtitle =>
+      'Sign in with your academy desk username and password.';
+
+  @override
+  String get staffUsername => 'Username, email or mobile';
+
+  @override
+  String get staffUsernameRequired => 'Enter your username.';
+
+  @override
+  String get staffBoardTitle => 'Class & Reached Home';
+
+  @override
+  String staffHello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get standardLabel => 'Standard';
+
+  @override
+  String get batchLabel => 'Batch';
+
+  @override
+  String get staffChooseClass => 'Choose a standard and batch to start.';
+
+  @override
+  String get classNotStarted => 'Class not started';
+
+  @override
+  String get classNotStartedHint => 'Tap Class Started when the class begins.';
+
+  @override
+  String get classStartedButton => 'Class Started';
+
+  @override
+  String get classEndedButton => 'Class Ended';
+
+  @override
+  String get classInProgress => 'Class is going on';
+
+  @override
+  String classStartedAtFor(String time, String duration) {
+    return 'Started at $time · $duration';
+  }
+
+  @override
+  String classEndedTitle(String time) {
+    return 'Class ended at $time';
+  }
+
+  @override
+  String classRanFor(String time, String duration) {
+    return 'Started $time · ran $duration';
+  }
+
+  @override
+  String get classEndedHint => 'Parents can now mark Reached Home.';
+
+  @override
+  String classByStaff(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String get endClassConfirmTitle => 'End the class?';
+
+  @override
+  String endClassConfirmBody(String standard, String batch) {
+    return 'Parents of $standard $batch will be asked to mark Reached Home. This cannot be undone.';
+  }
+
+  @override
+  String get classStartedSnack => 'Class started';
+
+  @override
+  String get classEndedSnack =>
+      'Class ended. Parents can now mark Reached Home.';
+
+  @override
+  String get noClassRecorded => 'No class was recorded on this day.';
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get summaryReached => 'Reached';
+
+  @override
+  String get summaryNotReached => 'Not reached';
+
+  @override
+  String get summaryAverage => 'Avg. time';
+
+  @override
+  String summaryOfTotal(int total) {
+    return 'of $total';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String studentReachedAt(String time) {
+    return 'Reached at $time';
+  }
+
+  @override
+  String studentTook(int minutes) {
+    return 'took $minutes min';
+  }
+
+  @override
+  String get studentNotReached => 'Not reached yet';
+
+  @override
+  String get studentOverdue => 'Not reached · overdue';
+
+  @override
+  String get studentMissed => 'Not confirmed';
+
+  @override
+  String get studentWaitingClassEnd => 'Waiting for class to end';
+
+  @override
+  String get noAppBadge => 'No app';
+
+  @override
+  String get callParent => 'Call parent';
+
+  @override
+  String get noStudentsInClass => 'No students in this standard and batch.';
+
+  @override
+  String get pickDay => 'Pick a day';
 }

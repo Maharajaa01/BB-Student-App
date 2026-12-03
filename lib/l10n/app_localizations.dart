@@ -1981,6 +1981,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs attention'**
   String get needsAttention;
+
+  /// No description provided for @loginAsParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get loginAsParent;
+
+  /// No description provided for @loginAsStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get loginAsStaff;
+
+  /// No description provided for @staffLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your academy desk username and password.'**
+  String get staffLoginSubtitle;
+
+  /// No description provided for @staffUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username, email or mobile'**
+  String get staffUsername;
+
+  /// No description provided for @staffUsernameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username.'**
+  String get staffUsernameRequired;
+
+  /// No description provided for @staffBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Class & Reached Home'**
+  String get staffBoardTitle;
+
+  /// No description provided for @staffHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String staffHello(String name);
+
+  /// No description provided for @standardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get standardLabel;
+
+  /// No description provided for @batchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch'**
+  String get batchLabel;
+
+  /// No description provided for @staffChooseClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a standard and batch to start.'**
+  String get staffChooseClass;
+
+  /// No description provided for @classNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Class not started'**
+  String get classNotStarted;
+
+  /// No description provided for @classNotStartedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Class Started when the class begins.'**
+  String get classNotStartedHint;
+
+  /// No description provided for @classStartedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Started'**
+  String get classStartedButton;
+
+  /// No description provided for @classEndedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Ended'**
+  String get classEndedButton;
+
+  /// No description provided for @classInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Class is going on'**
+  String get classInProgress;
+
+  /// No description provided for @classStartedAtFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Started at {time} · {duration}'**
+  String classStartedAtFor(String time, String duration);
+
+  /// No description provided for @classEndedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Class ended at {time}'**
+  String classEndedTitle(String time);
+
+  /// No description provided for @classRanFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {time} · ran {duration}'**
+  String classRanFor(String time, String duration);
+
+  /// No description provided for @classEndedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents can now mark Reached Home.'**
+  String get classEndedHint;
+
+  /// No description provided for @classByStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String classByStaff(String name);
+
+  /// No description provided for @endClassConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End the class?'**
+  String get endClassConfirmTitle;
+
+  /// No description provided for @endClassConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents of {standard} {batch} will be asked to mark Reached Home. This cannot be undone.'**
+  String endClassConfirmBody(String standard, String batch);
+
+  /// No description provided for @classStartedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Class started'**
+  String get classStartedSnack;
+
+  /// No description provided for @classEndedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Class ended. Parents can now mark Reached Home.'**
+  String get classEndedSnack;
+
+  /// No description provided for @noClassRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No class was recorded on this day.'**
+  String get noClassRecorded;
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @summaryReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get summaryReached;
+
+  /// No description provided for @summaryNotReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reached'**
+  String get summaryNotReached;
+
+  /// No description provided for @summaryAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. time'**
+  String get summaryAverage;
+
+  /// No description provided for @summaryOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String summaryOfTotal(int total);
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @studentReachedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached at {time}'**
+  String studentReachedAt(String time);
+
+  /// No description provided for @studentTook.
+  ///
+  /// In en, this message translates to:
+  /// **'took {minutes} min'**
+  String studentTook(int minutes);
+
+  /// No description provided for @studentNotReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reached yet'**
+  String get studentNotReached;
+
+  /// No description provided for @studentOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reached · overdue'**
+  String get studentOverdue;
+
+  /// No description provided for @studentMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed'**
+  String get studentMissed;
+
+  /// No description provided for @studentWaitingClassEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for class to end'**
+  String get studentWaitingClassEnd;
+
+  /// No description provided for @noAppBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'No app'**
+  String get noAppBadge;
+
+  /// No description provided for @callParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Call parent'**
+  String get callParent;
+
+  /// No description provided for @noStudentsInClass.
+  ///
+  /// In en, this message translates to:
+  /// **'No students in this standard and batch.'**
+  String get noStudentsInClass;
+
+  /// No description provided for @pickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get pickDay;
 }
 
 class _AppLocalizationsDelegate

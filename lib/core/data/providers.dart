@@ -39,15 +39,19 @@ final dioProvider = Provider<Dio>(createDio);
 Dio createDio(Ref ref) {
   final dio = Dio(ApiClient.baseOptions());
   final secure = ref.watch(secureStoreProvider);
+  final prefs = ref.watch(appPrefsProvider);
   dio.interceptors.add(
     AuthInterceptor(
       tokenOf: () => secure.token,
+      isStaff: () => prefs.isStaff,
       onUnauthorized: (error) {
         final message = ApiException.fromDioError(error).message;
         // Runs after the failing request returns; the session decides what to do.
         Future.microtask(() => ref.read(sessionProvider.notifier).expire(message));
       },
       onForbidden: (_) {
+        // Staff have no children list; their screens show the message.
+        if (prefs.isStaff) return;
         Future.microtask(() => ref.read(childrenProvider.notifier).refresh());
       },
     ),

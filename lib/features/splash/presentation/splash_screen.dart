@@ -41,6 +41,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     final session = ref.read(sessionProvider);
     if (!session.signedIn) return context.go(Routes.login);
+    if (session.isStaff) return context.go(Routes.staff);
 
     final launchStudent = ref.read(notificationsProvider).launchStudent;
     if (launchStudent != null) {
