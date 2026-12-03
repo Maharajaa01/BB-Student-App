@@ -31,16 +31,6 @@ Build-time values, passed with `--dart-define`:
 | `PRIVACY_POLICY_URL` | placeholder | **Needed from the academy.** |
 | `APP_STORE_URL` | placeholder id | Set once the App Store record exists. Used by the update screens. The Play link is built from the package name. |
 
-### Google Maps keys (not committed)
-
-- **Android:** add `MAPS_API_KEY=...` to `android/local.properties`, or pass
-  `-PMAPS_API_KEY=...` to Gradle. Restrict the key to the package names
-  `com.bbacademy.parent` and `com.bbacademy.parent.dev` and their SHA-1 fingerprints.
-- **iOS:** copy `ios/Flutter/Secrets.xcconfig.example` to `ios/Flutter/Secrets.xcconfig`
-  and set `MAPS_API_KEY`. Restrict the key to the bundle id `com.bbacademy.parent`.
-
-Without a key the app still works, but the home-location map is blank.
-
 ### Flavors
 
 | | Android `--flavor` | App id | Name |
@@ -86,8 +76,7 @@ for every upload.
 
 1. Open `ios/Runner.xcworkspace`, select the Runner target, and under *Signing &
    Capabilities* choose the academy's Apple team.
-2. Set the Maps key in `ios/Flutter/Secrets.xcconfig`.
-3. Build: `flutter build ipa --release --dart-define=FLAVOR=prod`, then upload with
+2. Build: `flutter build ipa --release --dart-define=FLAVOR=prod`, then upload with
    Xcode Organizer or Transporter.
 
 ## Tests
@@ -134,7 +123,6 @@ server. A failed refresh keeps the last data and shows "Last updated …".
 ## Needed from the academy before release
 
 - [ ] Production base URL confirmed (default: `https://bbacademy.dreamtechsolution.com`) and a staging URL
-- [ ] Google Maps API keys (Android + iOS)
 - [ ] Firebase project files, for push in phase 2 (`google-services.json`, `GoogleService-Info.plist`)
 - [ ] Apple Developer team, and the App Store Connect app record
 - [ ] Google Play Console account

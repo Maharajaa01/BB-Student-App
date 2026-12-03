@@ -12,16 +12,6 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-// Google Maps key: -PMAPS_API_KEY=..., or MAPS_API_KEY in android/local.properties
-// or ~/.gradle/gradle.properties. Never committed.
-val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
-val mapsApiKey: String = (project.findProperty("MAPS_API_KEY") as String?)
-    ?: localProperties.getProperty("MAPS_API_KEY")
-    ?: ""
-
 android {
     namespace = "com.bbacademy.parent"
     // androidx.core 1.19 (pulled in by plugins) needs API 37 to compile; targetSdk is unchanged.
@@ -45,7 +35,6 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["mapsApiKey"] = mapsApiKey
         resValue("string", "app_name", "BB Academy")
     }
 

@@ -43,11 +43,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Google Maps key comes from a Gradle property (see android/app/build.gradle.kts). -->
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="${mapsApiKey}" />
-
         <!-- flutter_local_notifications: fire and restore scheduled reminders. -->
         <receiver android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

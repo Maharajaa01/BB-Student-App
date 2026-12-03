@@ -578,11 +578,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationExplainerReachedHome =>
-      'Your phone\'s location is checked once, right now, against your home pin. It is never tracked in the background.';
+      'Your phone\'s location is checked once, right now, against the home location saved for your child. It is never tracked in the background.';
 
   @override
   String get locationExplainerHome =>
-      'We use your location once to place the pin on your house. You can drag it to adjust.';
+      'We use your phone\'s location once, right now, to save where your house is.';
 
   @override
   String get confirmWithoutLocation => 'Confirm without location';
@@ -600,11 +600,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationDeniedDrag =>
-      'Location permission is off. Drag the pin onto your house instead.';
+      'Location permission is off. Allow location for this app in Settings.';
 
   @override
   String get locationTimeout =>
-      'Could not get your location. Try near a window, or drag the pin.';
+      'Could not get your location. Move near a window and try again.';
 
   @override
   String get openSettings => 'Open settings';
@@ -618,25 +618,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homePin => 'Home';
-
-  @override
-  String get mapSemantics =>
-      'Map. Drag the home pin onto your house, or tap the map to move it.';
-
-  @override
   String get useMyLocation => 'Use my current location';
 
   @override
   String get placePinHint =>
-      'Tap \"Use my current location\" at home, or drag the pin onto your house.';
-
-  @override
-  String get dragPinHint => 'Drag the pin or tap the map to adjust it.';
+      'Stand inside your house and tap \"Use my current location\". Reached Home is only accepted near this point.';
 
   @override
   String get locationNotAccurate =>
-      'Location not accurate, drag the pin onto your house';
+      'Location not accurate enough. Move near a window and try again.';
 
   @override
   String accuracyMetres(int metres) {
@@ -656,6 +646,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSaved => 'Home location saved.';
+
+  @override
+  String get savedHome => 'Saved home location';
+
+  @override
+  String get homeNotSetYet => 'Not set yet';
+
+  @override
+  String get newHomeReading => 'Your current location';
+
+  @override
+  String get homeNotMappedTitle => 'Home location not set';
+
+  @override
+  String homeNotMappedBody(String name) {
+    return '$name\'s home location is not saved yet. Set it while you are at home, then tap Reached Home.';
+  }
+
+  @override
+  String get setHomeNow => 'Set home location';
+
+  @override
+  String get awayFromHomeTitle => 'Not at home yet';
+
+  @override
+  String awayFromHomeBody(String distance, String name) {
+    return 'Your phone is $distance from $name\'s saved home location. Tap Reached Home once you are home.';
+  }
 
   @override
   String get previousMonth => 'Previous month';

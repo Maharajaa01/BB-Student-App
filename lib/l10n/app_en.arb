@@ -407,14 +407,14 @@
   "notifExplainerBody": "We can remind you each evening, after tuition ends, to tap Reached Home. Nothing else is sent.",
   "turnOnReminders": "Turn on reminders",
   "locationExplainerTitle": "Use your location",
-  "locationExplainerReachedHome": "Your phone's location is checked once, right now, against your home pin. It is never tracked in the background.",
-  "locationExplainerHome": "We use your location once to place the pin on your house. You can drag it to adjust.",
+  "locationExplainerReachedHome": "Your phone's location is checked once, right now, against the home location saved for your child. It is never tracked in the background.",
+  "locationExplainerHome": "We use your phone's location once, right now, to save where your house is.",
   "confirmWithoutLocation": "Confirm without location",
   "locationNeededTitle": "Location needed",
   "locationNeededBody": "The academy asks for your phone's location to confirm Reached Home. Allow location for this app in Settings.",
   "locationServiceOff": "Location is turned off on this phone. Turn it on and try again.",
-  "locationDeniedDrag": "Location permission is off. Drag the pin onto your house instead.",
-  "locationTimeout": "Could not get your location. Try near a window, or drag the pin.",
+  "locationDeniedDrag": "Location permission is off. Allow location for this app in Settings.",
+  "locationTimeout": "Could not get your location. Move near a window and try again.",
   "openSettings": "Open settings",
   "homeLocation": "Home location",
   "homeLocationFor": "{name}'s home",
@@ -425,12 +425,9 @@
       }
     }
   },
-  "homePin": "Home",
-  "mapSemantics": "Map. Drag the home pin onto your house, or tap the map to move it.",
   "useMyLocation": "Use my current location",
-  "placePinHint": "Tap \"Use my current location\" at home, or drag the pin onto your house.",
-  "dragPinHint": "Drag the pin or tap the map to adjust it.",
-  "locationNotAccurate": "Location not accurate, drag the pin onto your house",
+  "placePinHint": "Stand inside your house and tap \"Use my current location\". Reached Home is only accepted near this point.",
+  "locationNotAccurate": "Location not accurate enough. Move near a window and try again.",
   "accuracyMetres": "Accurate to about {metres} m",
   "@accuracyMetres": {
     "placeholders": {
@@ -450,6 +447,31 @@
   },
   "saveHome": "Save home location",
   "homeSaved": "Home location saved.",
+  "savedHome": "Saved home location",
+  "homeNotSetYet": "Not set yet",
+  "newHomeReading": "Your current location",
+  "homeNotMappedTitle": "Home location not set",
+  "homeNotMappedBody": "{name}'s home location is not saved yet. Set it while you are at home, then tap Reached Home.",
+  "@homeNotMappedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setHomeNow": "Set home location",
+  "awayFromHomeTitle": "Not at home yet",
+  "awayFromHomeBody": "Your phone is {distance} from {name}'s saved home location. Tap Reached Home once you are home.",
+  "@awayFromHomeBody": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "previousMonth": "Previous month",
   "nextMonth": "Next month",
   "chooseMonth": "Month: {month}. Tap to choose another.",

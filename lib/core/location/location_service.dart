@@ -75,6 +75,10 @@ class LocationService {
     }
   }
 
+  /// Straight-line distance in metres.
+  double distanceBetween(double lat1, double lng1, double lat2, double lng2) =>
+      Geolocator.distanceBetween(lat1, lng1, lat2, lng2);
+
   Future<bool> openAppSettings() => Geolocator.openAppSettings();
 
   Future<bool> openLocationSettings() => Geolocator.openLocationSettings();

@@ -321,6 +321,8 @@ class _ConfirmedCard extends StatelessWidget {
   }
 }
 
+/// No tap wanted today (holiday, missed, unknown): the reason, and the
+/// Reached Home button shown disabled so parents always know where it is.
 class _QuietLine extends StatelessWidget {
   const _QuietLine({required this.state, required this.onHistory});
 
@@ -332,22 +334,42 @@ class _QuietLine extends StatelessWidget {
     final l = context.l10n;
     return AppCard(
       key: const ValueKey('rh-quiet'),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(
-            state.kind == ReachedHomeKind.missed ? Icons.history_toggle_off_rounded : Icons.event_busy_outlined,
-            color: context.appColors.textSecondary,
-            size: 20,
+          Row(
+            children: [
+              Icon(
+                state.kind == ReachedHomeKind.missed ? Icons.history_toggle_off_rounded : Icons.event_busy_outlined,
+                color: context.appColors.textSecondary,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  state.message ?? l.reachedHomeNothingToday,
+                  style: context.text.bodyMedium?.copyWith(color: context.appColors.textSecondary),
+                ),
+              ),
+              _HistoryLink(onTap: onHistory),
+            ],
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              state.message ?? l.reachedHomeNothingToday,
-              style: context.text.bodyMedium?.copyWith(color: context.appColors.textSecondary),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 52,
+            child: FilledButton(
+              onPressed: null,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(child: Text(l.reachedHomeButton, overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.check_rounded),
+                ],
+              ),
             ),
           ),
-          _HistoryLink(onTap: onHistory),
         ],
       ),
     );

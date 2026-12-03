@@ -971,13 +971,13 @@ abstract class AppLocalizations {
   /// No description provided for @locationExplainerReachedHome.
   ///
   /// In en, this message translates to:
-  /// **'Your phone\'s location is checked once, right now, against your home pin. It is never tracked in the background.'**
+  /// **'Your phone\'s location is checked once, right now, against the home location saved for your child. It is never tracked in the background.'**
   String get locationExplainerReachedHome;
 
   /// No description provided for @locationExplainerHome.
   ///
   /// In en, this message translates to:
-  /// **'We use your location once to place the pin on your house. You can drag it to adjust.'**
+  /// **'We use your phone\'s location once, right now, to save where your house is.'**
   String get locationExplainerHome;
 
   /// No description provided for @confirmWithoutLocation.
@@ -1007,13 +1007,13 @@ abstract class AppLocalizations {
   /// No description provided for @locationDeniedDrag.
   ///
   /// In en, this message translates to:
-  /// **'Location permission is off. Drag the pin onto your house instead.'**
+  /// **'Location permission is off. Allow location for this app in Settings.'**
   String get locationDeniedDrag;
 
   /// No description provided for @locationTimeout.
   ///
   /// In en, this message translates to:
-  /// **'Could not get your location. Try near a window, or drag the pin.'**
+  /// **'Could not get your location. Move near a window and try again.'**
   String get locationTimeout;
 
   /// No description provided for @openSettings.
@@ -1034,18 +1034,6 @@ abstract class AppLocalizations {
   /// **'{name}\'s home'**
   String homeLocationFor(String name);
 
-  /// No description provided for @homePin.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get homePin;
-
-  /// No description provided for @mapSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Map. Drag the home pin onto your house, or tap the map to move it.'**
-  String get mapSemantics;
-
   /// No description provided for @useMyLocation.
   ///
   /// In en, this message translates to:
@@ -1055,19 +1043,13 @@ abstract class AppLocalizations {
   /// No description provided for @placePinHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap \"Use my current location\" at home, or drag the pin onto your house.'**
+  /// **'Stand inside your house and tap \"Use my current location\". Reached Home is only accepted near this point.'**
   String get placePinHint;
-
-  /// No description provided for @dragPinHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag the pin or tap the map to adjust it.'**
-  String get dragPinHint;
 
   /// No description provided for @locationNotAccurate.
   ///
   /// In en, this message translates to:
-  /// **'Location not accurate, drag the pin onto your house'**
+  /// **'Location not accurate enough. Move near a window and try again.'**
   String get locationNotAccurate;
 
   /// No description provided for @accuracyMetres.
@@ -1099,6 +1081,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Home location saved.'**
   String get homeSaved;
+
+  /// No description provided for @savedHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved home location'**
+  String get savedHome;
+
+  /// No description provided for @homeNotSetYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set yet'**
+  String get homeNotSetYet;
+
+  /// No description provided for @newHomeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current location'**
+  String get newHomeReading;
+
+  /// No description provided for @homeNotMappedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home location not set'**
+  String get homeNotMappedTitle;
+
+  /// No description provided for @homeNotMappedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s home location is not saved yet. Set it while you are at home, then tap Reached Home.'**
+  String homeNotMappedBody(String name);
+
+  /// No description provided for @setHomeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Set home location'**
+  String get setHomeNow;
+
+  /// No description provided for @awayFromHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not at home yet'**
+  String get awayFromHomeTitle;
+
+  /// No description provided for @awayFromHomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is {distance} from {name}\'s saved home location. Tap Reached Home once you are home.'**
+  String awayFromHomeBody(String distance, String name);
 
   /// No description provided for @previousMonth.
   ///

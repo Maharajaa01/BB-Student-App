@@ -87,6 +87,10 @@ abstract final class Fmt {
     return v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
   }
 
+  /// 340 -> "340 m", 2450 -> "2.5 km".
+  static String distance(num metres) =>
+      metres < 1000 ? '${metres.round()} m' : '${(metres / 1000).toStringAsFixed(1)} km';
+
   /// 5 -> "5th", 1 -> "1st".
   static String ordinal(int n) {
     if (n % 100 >= 11 && n % 100 <= 13) return '${n}th';

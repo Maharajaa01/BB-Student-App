@@ -21,6 +21,11 @@ class HomeLocationRepository {
 
   final Ref _ref;
 
+  /// The latitude / longitude saved on the Student, always fresh from the server.
+  Future<HomeLocationData> fetch(String student) async => HomeLocationData.fromJson(
+        J.of(await _ref.read(apiClientProvider).get(Endpoints.homeLocation, query: {'student': student})),
+      );
+
   /// Returns the ids updated (this child plus any siblings).
   Future<List<String>> save({
     required String student,

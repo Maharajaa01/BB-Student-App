@@ -24,6 +24,18 @@ Map<String, FakeResponse Function(RequestOptions)> appRoutes({
     'home.get_dashboard': (r) => FakeResponse.json(
           fx.dashboard('${r.queryParameters['student']}', rh: rhState, homeSet: homeSet),
         ),
+    // The saved home is ~30 m from FakeLocation, inside the Reached Home radius.
+    'home_location.get_home_location': (_) => FakeResponse.json({
+          'student': fx.childCard(fx.studentA, 'Priya Raman', '8th'),
+          'home': {
+            'is_set': homeSet,
+            'latitude': homeSet ? 13.0502 : null,
+            'longitude': homeSet ? 80.2102 : null,
+          },
+          'tuition': {'latitude': 13.06, 'longitude': 80.22},
+          'siblings': <Object>[],
+          'rules': {'max_accuracy_m': 100, 'min_distance_from_tuition_m': 150},
+        }),
     'reached_home.confirm': (_) => FakeResponse.json({
           'student': fx.childCard(fx.studentA, 'Priya Raman', '8th'),
           'reached_home': fx.reachedHomeState('confirmed'),

@@ -82,6 +82,33 @@ void main() {
     expect(File('${docs.path}/receipts/Receipt-FI-2026-00123.pdf').existsSync(), isTrue);
   });
 
+  testWidgets('Reached Home is refused when the phone is away from the saved home', (tester) async {
+    final routes = appRoutes();
+    // About 10 km from FakeLocation.
+    routes['home_location.get_home_location'] = (_) => const FakeResponse.json({
+          'home': {'is_set': true, 'latitude': 13.10, 'longitude': 80.30},
+          'siblings': <Object>[],
+        });
+    final api = FakeApi(routes);
+    await pumpApp(tester, api, token: 'token', prefs: {'selected_child': fx.studentA});
+    await pumpUntil(tester, find.text('Has Priya reached home?'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Reached Home'));
+    await pumpUntil(tester, find.text('Not at home yet'));
+    expect(find.textContaining("km from Priya's saved home location"), findsOneWidget);
+    expect(api.callsTo('reached_home.confirm'), isEmpty);
+  });
+
+  testWidgets('Reached Home asks to set the home when the student has no location', (tester) async {
+    final api = FakeApi(appRoutes(homeSet: false));
+    await pumpApp(tester, api, token: 'token', prefs: {'selected_child': fx.studentA});
+    await pumpUntil(tester, find.text('Has Priya reached home?'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Reached Home'));
+    await pumpUntil(tester, find.text('Home location not set'));
+    expect(api.callsTo('reached_home.confirm'), isEmpty);
+    await tester.tap(find.text('Set home location'));
+    await pumpUntil(tester, find.text('Use my current location'));
+  });
+
   testWidgets('a 401 on any call signs the parent out to Login with the message', (tester) async {
     final routes = appRoutes();
     routes['home.get_children'] = (_) => const FakeResponse.json({

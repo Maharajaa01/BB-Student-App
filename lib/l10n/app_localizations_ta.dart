@@ -580,11 +580,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get locationExplainerReachedHome =>
-      'உங்கள் போனின் இருப்பிடம் இப்போது ஒருமுறை மட்டும் வீட்டு இருப்பிடத்துடன் ஒப்பிடப்படும். பின்னணியில் ஒருபோதும் கண்காணிக்கப்படாது.';
+      'உங்கள் குழந்தைக்கு சேமிக்கப்பட்ட வீட்டு இருப்பிடத்துடன் உங்கள் தொலைபேசியின் இருப்பிடம் இப்போது ஒருமுறை மட்டும் சரிபார்க்கப்படும். பின்னணியில் ஒருபோதும் கண்காணிக்கப்படாது.';
 
   @override
   String get locationExplainerHome =>
-      'உங்கள் வீட்டில் பின்னை வைக்க இருப்பிடம் ஒருமுறை பயன்படுத்தப்படும். அதை இழுத்து சரிசெய்யலாம்.';
+      'உங்கள் வீடு எங்கே என்பதைச் சேமிக்க, உங்கள் தொலைபேசியின் இருப்பிடம் இப்போது ஒருமுறை மட்டும் பயன்படுத்தப்படும்.';
 
   @override
   String get confirmWithoutLocation => 'இருப்பிடம் இல்லாமல் உறுதிப்படுத்து';
@@ -602,11 +602,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get locationDeniedDrag =>
-      'இருப்பிட அனுமதி இல்லை. பதிலாக பின்னை உங்கள் வீட்டின் மேல் இழுக்கவும்.';
+      'இருப்பிட அனுமதி இல்லை. அமைப்புகளில் இந்த செயலிக்கு இருப்பிடத்தை அனுமதிக்கவும்.';
 
   @override
   String get locationTimeout =>
-      'இருப்பிடம் கிடைக்கவில்லை. ஜன்னல் அருகே முயலவும் அல்லது பின்னை இழுக்கவும்.';
+      'இருப்பிடம் கிடைக்கவில்லை. ஜன்னல் அருகே சென்று மீண்டும் முயலவும்.';
 
   @override
   String get openSettings => 'அமைப்புகளைத் திற';
@@ -620,26 +620,15 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get homePin => 'வீடு';
-
-  @override
-  String get mapSemantics =>
-      'வரைபடம். வீட்டு பின்னை உங்கள் வீட்டின் மேல் இழுக்கவும் அல்லது வரைபடத்தைத் தட்டவும்.';
-
-  @override
   String get useMyLocation => 'எனது தற்போதைய இருப்பிடம்';
 
   @override
   String get placePinHint =>
-      'வீட்டில் இருக்கும்போது \"எனது தற்போதைய இருப்பிடம்\" தட்டவும், அல்லது பின்னை உங்கள் வீட்டின் மேல் இழுக்கவும்.';
-
-  @override
-  String get dragPinHint =>
-      'சரிசெய்ய பின்னை இழுக்கவும் அல்லது வரைபடத்தைத் தட்டவும்.';
+      'உங்கள் வீட்டிற்குள் இருந்து \"எனது தற்போதைய இருப்பிடம்\" தட்டவும். இந்த இடத்திற்கு அருகில் இருந்தால் மட்டுமே வீடு சேர்ந்தது ஏற்கப்படும்.';
 
   @override
   String get locationNotAccurate =>
-      'இருப்பிடம் துல்லியமாக இல்லை, பின்னை உங்கள் வீட்டின் மேல் இழுக்கவும்';
+      'இருப்பிடம் போதுமான துல்லியமாக இல்லை. ஜன்னல் அருகே சென்று மீண்டும் முயலவும்.';
 
   @override
   String accuracyMetres(int metres) {
@@ -659,6 +648,34 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get homeSaved => 'வீட்டு இருப்பிடம் சேமிக்கப்பட்டது.';
+
+  @override
+  String get savedHome => 'சேமிக்கப்பட்ட வீட்டு இருப்பிடம்';
+
+  @override
+  String get homeNotSetYet => 'இன்னும் அமைக்கப்படவில்லை';
+
+  @override
+  String get newHomeReading => 'உங்கள் தற்போதைய இருப்பிடம்';
+
+  @override
+  String get homeNotMappedTitle => 'வீட்டு இருப்பிடம் அமைக்கப்படவில்லை';
+
+  @override
+  String homeNotMappedBody(String name) {
+    return '$name அவர்களின் வீட்டு இருப்பிடம் இன்னும் சேமிக்கப்படவில்லை. வீட்டில் இருக்கும்போது அதை அமைத்து, பிறகு வீடு சேர்ந்தது தட்டவும்.';
+  }
+
+  @override
+  String get setHomeNow => 'வீட்டு இருப்பிடத்தை அமை';
+
+  @override
+  String get awayFromHomeTitle => 'இன்னும் வீட்டில் இல்லை';
+
+  @override
+  String awayFromHomeBody(String distance, String name) {
+    return 'உங்கள் தொலைபேசி $name அவர்களின் சேமிக்கப்பட்ட வீட்டு இருப்பிடத்திலிருந்து $distance தொலைவில் உள்ளது. வீடு சேர்ந்ததும் தட்டவும்.';
+  }
 
   @override
   String get previousMonth => 'முந்தைய மாதம்';

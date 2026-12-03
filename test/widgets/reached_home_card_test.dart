@@ -102,11 +102,11 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
-  testWidgets('not_applicable: a quiet line with the message', (tester) async {
+  testWidgets('not_applicable: the message and a disabled button', (tester) async {
     await pumpCard(tester, 'not_applicable');
     expect(find.byKey(const ValueKey('rh-quiet')), findsOneWidget);
     expect(find.text('Holiday today: Karthigai Deepam'), findsOneWidget);
-    expect(find.byType(FilledButton), findsNothing);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
   });
 
   testWidgets('missed: a quiet line with the message', (tester) async {

@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -58,13 +55,9 @@ class _Editor extends ConsumerStatefulWidget {
 }
 
 class _EditorState extends ConsumerState<_Editor> {
-  /// Fallback centre (Chennai) if neither a pin nor the academy is known.
-  static const _chennai = LatLng(13.0827, 80.2707);
-
-  GoogleMapController? _map;
-  late LatLng _pin;
+  /// The latest GPS reading at the house, not saved yet.
+  LatLngValue? _reading;
   double? _accuracy;
-  bool _moved = false;
   bool _locating = false;
   bool _saving = false;
   String? _error;
@@ -73,47 +66,11 @@ class _EditorState extends ConsumerState<_Editor> {
   @override
   void initState() {
     super.initState();
-    final d = widget.data;
-    final start = d.home ?? d.tuition;
-    _pin = start == null ? _chennai : LatLng(start.latitude, start.longitude);
     // Siblings with no home yet are ticked by default.
-    _alsoFor = {for (final s in d.siblings) if (s.homeSet != true) s.id};
-    if (!d.isSet) _tryDeviceLocationQuietly();
+    _alsoFor = {for (final s in widget.data.siblings) if (s.homeSet != true) s.id};
   }
 
-  @override
-  void dispose() {
-    _map?.dispose();
-    super.dispose();
-  }
-
-  /// No pin yet: centre on the phone if permission was already given (no prompt here).
-  Future<void> _tryDeviceLocationQuietly() async {
-    final location = ref.read(locationServiceProvider);
-    if (!await location.hasPermission()) return;
-    final result = await location.current(request: false, maxAge: const Duration(minutes: 5));
-    if (!mounted || !result.ok || _moved) return;
-    _setFromGps(result.position!.latitude, result.position!.longitude, result.position!.accuracy);
-  }
-
-  void _setFromGps(double lat, double lng, double accuracy) {
-    setState(() {
-      _pin = LatLng(lat, lng);
-      _accuracy = accuracy;
-      _moved = true;
-      _error = null;
-    });
-    _map?.animateCamera(CameraUpdate.newLatLngZoom(_pin, 18));
-  }
-
-  void _setManually(LatLng p) {
-    setState(() {
-      _pin = p;
-      _accuracy = null; // A dragged pin is the parent's choice, not a GPS reading.
-      _moved = true;
-      _error = null;
-    });
-  }
+  bool get _accurate => _accuracy == null || _accuracy! <= widget.data.maxAccuracyM;
 
   Future<void> _useCurrentLocation() async {
     final l = context.l10n;
@@ -144,12 +101,19 @@ class _EditorState extends ConsumerState<_Editor> {
       );
       if (go != true) return;
     }
-    setState(() => _locating = true);
+    setState(() {
+      _locating = true;
+      _error = null;
+    });
     final result = await location.current(timeout: const Duration(seconds: 12));
     if (!mounted) return;
     setState(() => _locating = false);
     if (result.ok) {
-      _setFromGps(result.position!.latitude, result.position!.longitude, result.position!.accuracy);
+      final p = result.position!;
+      setState(() {
+        _reading = LatLngValue(p.latitude, p.longitude);
+        _accuracy = p.accuracy;
+      });
       return;
     }
     final failure = result.failure!;
@@ -164,6 +128,8 @@ class _EditorState extends ConsumerState<_Editor> {
   }
 
   Future<void> _save() async {
+    final reading = _reading;
+    if (reading == null) return;
     final l = context.l10n;
     setState(() {
       _saving = true;
@@ -172,8 +138,8 @@ class _EditorState extends ConsumerState<_Editor> {
     try {
       final updated = await ref.read(homeLocationRepositoryProvider).save(
             student: widget.child.id,
-            latitude: _pin.latitude,
-            longitude: _pin.longitude,
+            latitude: reading.latitude,
+            longitude: reading.longitude,
             accuracy: _accuracy,
             alsoFor: _alsoFor.toList(),
           );
@@ -195,155 +161,128 @@ class _EditorState extends ConsumerState<_Editor> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final d = widget.data;
-    final tuition = d.tuition;
-    final inaccurate = _accuracy != null && _accuracy! > d.maxAccuracyM;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final reading = _reading;
 
-    final markers = <Marker>{
-      Marker(
-        markerId: const MarkerId('home'),
-        position: _pin,
-        draggable: true,
-        onDragEnd: _setManually,
-        infoWindow: InfoWindow(title: l.homePin),
-        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
-      ),
-      if (tuition != null)
-        Marker(
-          markerId: const MarkerId('academy'),
-          position: LatLng(tuition.latitude, tuition.longitude),
-          infoWindow: const InfoWindow(title: 'BB Academy'),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
-          alpha: 0.85,
-        ),
-    };
-
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.all(Spacing.screen),
       children: [
-        Expanded(
-          child: Stack(
+        _PointCard(
+          icon: Icons.home_rounded,
+          title: l.savedHome,
+          point: d.home,
+          empty: l.homeNotSetYet,
+          address: d.addressLine,
+        ),
+        const SizedBox(height: Spacing.md),
+        Text(l.placePinHint, style: context.text.bodyMedium),
+        const SizedBox(height: Spacing.md),
+        SizedBox(
+          height: 52,
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: BrandColors.black,
+              foregroundColor: BrandColors.white,
+            ),
+            onPressed: _locating || _saving ? null : _useCurrentLocation,
+            icon: _locating
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: BrandColors.white),
+                  )
+                : const Icon(Icons.my_location_rounded),
+            label: Text(l.useMyLocation),
+          ),
+        ),
+        if (reading != null) ...[
+          const SizedBox(height: Spacing.md),
+          _PointCard(icon: Icons.gps_fixed_rounded, title: l.newHomeReading, point: reading),
+          const SizedBox(height: Spacing.sm),
+          Row(
             children: [
-              Semantics(
-                label: l.mapSemantics,
-                child: GoogleMap(
-                  initialCameraPosition: CameraPosition(target: _pin, zoom: d.isSet ? 17.5 : 15),
-                  markers: markers,
-                  onMapCreated: (c) => _map = c,
-                  onTap: _setManually,
-                  myLocationEnabled: false,
-                  myLocationButtonEnabled: false,
-                  mapToolbarEnabled: false,
-                  zoomControlsEnabled: false,
-                  style: dark ? _darkMapStyle : null,
-                ),
+              Icon(
+                _accurate ? Icons.gps_fixed_rounded : Icons.warning_amber_rounded,
+                size: 18,
+                color: _accurate ? BrandColors.success : BrandColors.warning,
               ),
-              Positioned(
-                right: Spacing.md,
-                bottom: Spacing.md,
-                child: FloatingActionButton.extended(
-                  heroTag: 'locate',
-                  backgroundColor: BrandColors.black,
-                  foregroundColor: BrandColors.white,
-                  onPressed: _locating ? null : _useCurrentLocation,
-                  icon: _locating
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: BrandColors.white),
-                        )
-                      : const Icon(Icons.my_location_rounded),
-                  label: Text(l.useMyLocation),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  _accurate ? l.accuracyMetres((_accuracy ?? 0).round()) : l.locationNotAccurate,
+                  style: context.text.bodySmall?.copyWith(color: _accurate ? null : BrandColors.warning),
                 ),
               ),
             ],
           ),
-        ),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Spacing.screen),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(_moved || d.isSet ? l.dragPinHint : l.placePinHint, style: context.text.bodyMedium),
-                if (_accuracy != null) ...[
-                  const SizedBox(height: Spacing.sm),
-                  Row(
-                    children: [
-                      Icon(
-                        inaccurate ? Icons.warning_amber_rounded : Icons.gps_fixed_rounded,
-                        size: 18,
-                        color: inaccurate ? BrandColors.warning : BrandColors.success,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          inaccurate ? l.locationNotAccurate : l.accuracyMetres(_accuracy!.round()),
-                          style: context.text.bodySmall?.copyWith(
-                            color: inaccurate ? BrandColors.warning : null,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                if (d.addressLine.isNotEmpty) ...[
-                  const SizedBox(height: Spacing.md),
-                  AppCard(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.home_work_outlined, color: context.appColors.textSecondary),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l.addressOnFile, style: context.text.labelMedium),
-                              Text(d.addressLine, style: context.text.bodyMedium),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                for (final s in d.siblings)
-                  CheckboxListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    value: _alsoFor.contains(s.id),
-                    onChanged: (v) => setState(() => v == true ? _alsoFor.add(s.id) : _alsoFor.remove(s.id)),
-                    title: Text(l.alsoUseFor(s.firstName)),
-                  ),
-                if (_error != null) ...[
-                  const SizedBox(height: Spacing.sm),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(_error!, style: context.text.bodyMedium?.copyWith(color: context.colors.error)),
-                  ),
-                ],
-                const SizedBox(height: Spacing.md),
-                FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox.square(
-                          dimension: 22,
-                          child: CircularProgressIndicator.adaptive(strokeWidth: 2.5),
-                        )
-                      : Text(l.saveHome),
-                ),
-              ],
+          for (final s in d.siblings)
+            CheckboxListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: _alsoFor.contains(s.id),
+              onChanged: (v) => setState(() => v == true ? _alsoFor.add(s.id) : _alsoFor.remove(s.id)),
+              title: Text(l.alsoUseFor(s.firstName)),
             ),
+        ],
+        if (_error != null) ...[
+          const SizedBox(height: Spacing.sm),
+          Semantics(
+            liveRegion: true,
+            child: Text(_error!, style: context.text.bodyMedium?.copyWith(color: context.colors.error)),
           ),
+        ],
+        const SizedBox(height: Spacing.md),
+        FilledButton(
+          onPressed: _saving || reading == null || !_accurate ? null : _save,
+          child: _saving
+              ? const SizedBox.square(
+                  dimension: 22,
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2.5),
+                )
+              : Text(l.saveHome),
         ),
       ],
     );
   }
 }
 
-const _darkMapStyle = '''
-[{"elementType":"geometry","stylers":[{"color":"#1d1d1d"}]},
-{"elementType":"labels.text.fill","stylers":[{"color":"#9a9a9a"}]},
-{"elementType":"labels.text.stroke","stylers":[{"color":"#1d1d1d"}]},
-{"featureType":"road","elementType":"geometry","stylers":[{"color":"#2c2c2c"}]},
-{"featureType":"water","elementType":"geometry","stylers":[{"color":"#0e1626"}]}]
-''';
+/// A labelled latitude / longitude (and address, if known).
+class _PointCard extends StatelessWidget {
+  const _PointCard({required this.icon, required this.title, this.point, this.empty, this.address});
+
+  final IconData icon;
+  final String title;
+  final LatLngValue? point;
+  final String? empty;
+  final String? address;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = point;
+    final secondary = context.text.bodySmall?.copyWith(color: context.appColors.textSecondary);
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: context.appColors.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.text.labelLarge),
+                const SizedBox(height: 4),
+                Text(
+                  p == null ? (empty ?? '') : '${p.latitude.toStringAsFixed(6)}, ${p.longitude.toStringAsFixed(6)}',
+                  style: context.text.bodyMedium,
+                ),
+                if (address != null && address!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(address!, style: secondary),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

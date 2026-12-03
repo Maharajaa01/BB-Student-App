@@ -15,6 +15,7 @@ import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
 import '../../academics/application/academics_tab.dart';
 import '../../auth/application/app_config.dart';
+import '../../reached_home/data/reached_home_models.dart';
 import '../../reached_home/presentation/confirm_flow.dart';
 import '../../reached_home/presentation/reached_home_card.dart';
 import '../../splash/presentation/blocking_screens.dart';
@@ -75,7 +76,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       } else if (children.hasError) {
         body = [ErrorState(error: children.error, onRetry: _refresh)];
       } else {
-        body = [const ShimmerLoader(blocks: [210, 120, 120])];
+        body = [
+          const ShimmerLoader(blocks: [210, 120, 120]),
+        ];
       }
       return SafeArea(
         bottom: false,
@@ -105,18 +108,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   List<Widget> _dashboard(BuildContext context, Child child, Dashboard d) {
     final l = context.l10n;
-    final rh = d.reachedHome;
+    // Always show the Reached Home card; an older server may omit the state.
+    final rh = d.reachedHome ?? const ReachedHomeState(kind: ReachedHomeKind.unknown);
     final busy = ref.watch(confirmingProvider).contains(child.id);
     return [
-      if (rh != null)
-        ReachedHomeCard(
-          state: rh,
-          childName: child.firstName,
-          busy: busy,
-          onConfirm: () => confirmReachedHome(context, ref, child: child, state: rh),
-          onHistory: () => context.push(Routes.history),
-          onOpened: () => ref.read(dashboardProvider(child.id).notifier).refresh(),
-        ),
+      ReachedHomeCard(
+        state: rh,
+        childName: child.firstName,
+        busy: busy,
+        onConfirm: () => confirmReachedHome(context, ref, child: child, state: rh),
+        onHistory: () => context.push(Routes.history),
+        onOpened: () => ref.read(dashboardProvider(child.id).notifier).refresh(),
+      ),
       if (!d.homeLocationSet) ...[
         const SizedBox(height: Spacing.md),
         AppCard(
@@ -169,10 +172,7 @@ class _Greeting extends StatelessWidget {
       padding: const EdgeInsets.only(top: Spacing.sm),
       child: Semantics(
         header: true,
-        child: Text(
-          first.isEmpty ? greeting : l.greetingWithName(greeting, first),
-          style: context.text.headlineMedium,
-        ),
+        child: Text(first.isEmpty ? greeting : l.greetingWithName(greeting, first), style: context.text.headlineMedium),
       ),
     );
   }
