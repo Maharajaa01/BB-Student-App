@@ -11,6 +11,9 @@ extension ContextX on BuildContext {
   TextTheme get text => Theme.of(this).textTheme;
   ColorScheme get colors => Theme.of(this).colorScheme;
   AppColors get appColors => AppColors.of(this);
+  /// Design tokens; falls back to the stock palette outside the app theme.
+  AppPalette get palette =>
+      Theme.of(this).extension<AppColors>()?.palette ?? AppPalette.of(Theme.of(this).brightness);
 
   void showSnack(String message, {bool error = false}) {
     final messenger = ScaffoldMessenger.maybeOf(this);

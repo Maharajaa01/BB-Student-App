@@ -853,5 +853,11 @@
   "gradeYourChild": "Your child",
   "gradeNoData": "Not enough records this month to rate.",
   "averageMarks": "Average marks",
-  "goodDaysShare": "Well-behaved days"
+  "goodDaysShare": "Well-behaved days",
+  "appearance": "Appearance",
+  "themeSystem": "Automatic",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "todayOverview": "Today at a glance",
+  "needsAttention": "Needs attention"
 }

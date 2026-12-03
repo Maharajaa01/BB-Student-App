@@ -180,11 +180,26 @@ class _Calendar extends StatelessWidget {
             startingDayOfWeek: StartingDayOfWeek.monday,
             rowHeight: 44,
             sixWeekMonthsEnforced: false,
+            // Tall enough for large text; long (Tamil) day names shrink rather than wrap.
+            daysOfWeekHeight: MediaQuery.textScalerOf(context).scale(16) + 6,
             daysOfWeekStyle: DaysOfWeekStyle(
               weekdayStyle: context.text.labelSmall!.copyWith(color: context.appColors.textSecondary),
               weekendStyle: context.text.labelSmall!.copyWith(color: context.appColors.textSecondary),
             ),
             calendarBuilders: CalendarBuilders(
+              dowBuilder: (context, day) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      DateFormat.E(locale).format(day),
+                      maxLines: 1,
+                      style: context.text.labelSmall!.copyWith(color: context.appColors.textSecondary),
+                    ),
+                  ),
+                ),
+              ),
               defaultBuilder: (_, day, _) => dayCell(day),
               todayBuilder: (_, day, _) => dayCell(day),
               outsideBuilder: (_, day, _) => dayCell(day, outside: true),
@@ -291,19 +306,29 @@ class _Trend extends StatelessWidget {
                     showTitles: true,
                     reservedSize: 36,
                     interval: 25,
-                    getTitlesWidget: (v, _) => Text('${v.round()}%', style: context.text.labelSmall),
+                    getTitlesWidget: (v, _) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('${v.round()}%', style: context.text.labelSmall, maxLines: 1),
+                    ),
                   ),
                 ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 24,
+                    reservedSize: MediaQuery.textScalerOf(context).scale(18) + 6,
                     getTitlesWidget: (v, _) {
                       final i = v.round();
                       if (i < 0 || i >= points.length) return const SizedBox.shrink();
                       return Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(Fmt.monthShort(Ist.parseMonth(points[i].month)), style: context.text.labelSmall),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            Fmt.monthShort(Ist.parseMonth(points[i].month)),
+                            style: context.text.labelSmall,
+                            maxLines: 1,
+                          ),
+                        ),
                       );
                     },
                   ),

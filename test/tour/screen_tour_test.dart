@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:bb_academy_parent/app/app.dart';
 import 'package:bb_academy_parent/app/router.dart';
+import 'package:bb_academy_parent/design/components/app_nav_bar.dart';
 import 'package:bb_academy_parent/features/academics/application/academics_tab.dart';
 import 'package:dio/dio.dart' show RequestOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,9 @@ import '../helpers/routes.dart';
 /// each screen there for a visual check:
 ///   TOUR_DIR=/tmp/tour flutter test test/tour
 final tourDir = Platform.environment['TOUR_DIR'];
+
+/// TOUR_HEIGHT=1800 captures long screens whole.
+final tourSize = Size(390, double.tryParse(Platform.environment['TOUR_HEIGHT'] ?? '') ?? 844);
 
 Map<String, FakeResponse Function(RequestOptions)> tourRoutes() => {
       ...appRoutes(twoChildren: true),
@@ -119,6 +123,8 @@ void main() {
     testWidgets('tour ${s.name}', (tester) async {
       if (tourDir != null) autoUpdateGoldenFiles = true;
       addTearDown(() => autoUpdateGoldenFiles = false);
+      // Soft shadows as on a phone (the test default draws them as hard slabs).
+      debugDisableShadows = false;
       tester.platformDispatcher
         ..platformBrightnessTestValue = s.brightness
         ..textScaleFactorTestValue = s.textScale;
@@ -128,6 +134,7 @@ void main() {
         tester,
         FakeApi(tourRoutes()),
         token: 'test-token-123',
+        size: tourSize,
         prefs: {
           'selected_child': fx.studentA,
           'parent_name': 'Lakshmi',
@@ -135,7 +142,7 @@ void main() {
           'locale': s.locale,
         },
       );
-      await pumpUntil(tester, find.byType(NavigationBar));
+      await pumpUntil(tester, find.byType(AppNavBar));
       await settle(tester);
 
       final container = ProviderScope.containerOf(tester.element(find.byType(BBParentApp)));
@@ -180,6 +187,7 @@ void main() {
       router.pop();
 
       expect(tester.takeException(), isNull);
+      debugDisableShadows = true;
     });
   }
 

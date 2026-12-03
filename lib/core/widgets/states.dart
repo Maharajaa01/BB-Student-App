@@ -54,7 +54,7 @@ class _ShimmerLoaderState extends State<ShimmerLoader> with SingleTickerProvider
                   Container(
                     height: h,
                     margin: const EdgeInsets.only(bottom: Spacing.md),
-                    decoration: BoxDecoration(color: base, borderRadius: BorderRadius.circular(Spacing.radius)),
+                    decoration: BoxDecoration(color: base, borderRadius: BorderRadius.circular(Radii.card)),
                   ),
               ],
             ),
@@ -80,10 +80,10 @@ class EmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(color: context.appColors.mint.withValues(alpha: 0.5), shape: BoxShape.circle),
-            child: Icon(icon, size: 34, color: context.appColors.onMint),
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(color: context.palette.tint(context.palette.primary), shape: BoxShape.circle),
+            child: Icon(icon, size: 36, color: context.palette.ink(context.palette.primary)),
           ),
           const SizedBox(height: Spacing.md),
           Text(message, textAlign: TextAlign.center, style: context.text.bodyLarge),
@@ -108,10 +108,18 @@ class ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            offline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
-            size: 44,
-            color: context.appColors.textSecondary,
+          Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              color: context.palette.tint(offline ? context.palette.textSecondary : context.palette.orange),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              offline ? Icons.wifi_off_rounded : Icons.error_outline_rounded,
+              size: 36,
+              color: offline ? context.palette.textSecondary : context.palette.ink(context.palette.orange),
+            ),
           ),
           const SizedBox(height: Spacing.md),
           Text(context.errorText(error), textAlign: TextAlign.center, style: context.text.bodyLarge),

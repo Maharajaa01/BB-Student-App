@@ -13,6 +13,8 @@ import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
+import '../../../design/animations/entrance.dart';
+import '../../../design/components/surfaces.dart';
 import '../../academics/application/academics_tab.dart';
 import '../../auth/application/app_config.dart';
 import '../../reached_home/data/reached_home_models.dart';
@@ -77,17 +79,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         body = [ErrorState(error: children.error, onRetry: _refresh)];
       } else {
         body = [
-          const ShimmerLoader(blocks: [210, 120, 120]),
+          const ShimmerLoader(blocks: [230, 96, 150]),
         ];
       }
       return SafeArea(
         bottom: false,
-        child: RefreshIndicator.adaptive(
-          onRefresh: _refresh,
-          child: ListView(
-            padding: const EdgeInsets.all(Spacing.screen),
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: [...header, ...body],
+        child: _Constrained(
+          child: RefreshIndicator.adaptive(
+            onRefresh: _refresh,
+            child: ListView(
+              padding: const EdgeInsets.all(Spacing.screen),
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [...header, ...body],
+            ),
           ),
         ),
       );
@@ -96,46 +100,67 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final dashboard = ref.watch(dashboardProvider(child.id));
     return SafeArea(
       bottom: false,
-      child: CachedBody<Dashboard>(
-        value: dashboard,
-        onRefresh: _refresh,
-        header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header),
-        loading: const ShimmerLoader(blocks: [210, 120, 120]),
-        builder: (context, data) => _dashboard(context, child, data),
+      child: _Constrained(
+        child: CachedBody<Dashboard>(
+          value: dashboard,
+          onRefresh: _refresh,
+          header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header),
+          loading: const ShimmerLoader(blocks: [230, 96, 150]),
+          builder: (context, data) => [
+            // Switching child cross-fades the dashboard; its entrance plays once per child.
+            AnimatedSwitcher(
+              duration: Motion.of(context, Motion.normal),
+              child: KeyedSubtree(
+                key: ValueKey(child.id),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _dashboard(context, child, data),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   List<Widget> _dashboard(BuildContext context, Child child, Dashboard d) {
     final l = context.l10n;
+    final p = context.palette;
     // Always show the Reached Home card; an older server may omit the state.
     final rh = d.reachedHome ?? const ReachedHomeState(kind: ReachedHomeKind.unknown);
     final busy = ref.watch(confirmingProvider).contains(child.id);
     return [
-      ReachedHomeCard(
-        state: rh,
-        childName: child.firstName,
-        busy: busy,
-        onConfirm: () => confirmReachedHome(context, ref, child: child, state: rh),
-        onHistory: () => context.push(Routes.history),
-        onOpened: () => ref.read(dashboardProvider(child.id).notifier).refresh(),
+      Entrance(
+        child: ReachedHomeCard(
+          state: rh,
+          childName: child.firstName,
+          busy: busy,
+          onConfirm: () => confirmReachedHome(context, ref, child: child, state: rh),
+          onHistory: () => context.push(Routes.history),
+          onOpened: () => ref.read(dashboardProvider(child.id).notifier).refresh(),
+        ),
       ),
       if (!d.homeLocationSet) ...[
-        const SizedBox(height: Spacing.md),
-        AppCard(
-          onTap: () => context.push(Routes.homeLocation),
-          child: Row(
-            children: [
-              const Icon(Icons.add_location_alt_outlined),
-              const SizedBox(width: 12),
-              Expanded(child: Text(l.setHomeBanner(child.firstName), style: context.text.bodyMedium)),
-              const Icon(Icons.chevron_right_rounded),
-            ],
+        const SizedBox(height: 12),
+        Entrance(
+          index: 1,
+          child: AppCard(
+            onTap: () => context.push(Routes.homeLocation),
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            child: Row(
+              children: [
+                IconBadge(icon: Icons.add_location_alt_rounded, hue: p.blue),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l.setHomeBanner(child.firstName), style: context.text.bodyMedium)),
+                Icon(Icons.chevron_right_rounded, color: p.textTertiary),
+              ],
+            ),
           ),
         ),
       ],
-      const SizedBox(height: Spacing.md),
       DayRegister(
+        firstIndex: 2,
         entries: registerEntries(
           context,
           d,
@@ -152,6 +177,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
+/// Keeps content to a readable width on tablets and the web.
+class _Constrained extends StatelessWidget {
+  const _Constrained({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: Spacing.maxContentWidth),
+        child: child,
+      ),
+    );
+  }
+}
+
 void _openAcademics(BuildContext context, WidgetRef ref, AcademicsTab tab) {
   ref.read(academicsTabProvider.notifier).set(tab);
   context.go(Routes.academics);
@@ -165,14 +208,57 @@ class _Greeting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final hour = Ist.now().hour;
+    final p = context.palette;
+    final now = Ist.now();
+    final hour = now.hour;
     final first = Fmt.firstName(name);
     final greeting = hour < 12 ? l.goodMorning : (hour < 17 ? l.goodAfternoon : l.goodEvening);
+    final icon = hour < 12
+        ? Icons.wb_sunny_rounded
+        : (hour < 17 ? Icons.light_mode_rounded : Icons.nights_stay_rounded);
     return Padding(
       padding: const EdgeInsets.only(top: Spacing.sm),
-      child: Semantics(
-        header: true,
-        child: Text(first.isEmpty ? greeting : l.greetingWithName(greeting, first), style: context.text.headlineMedium),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, size: 16, color: p.yellow),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        Fmt.weekdayDate(now),
+                        style: context.text.labelMedium?.copyWith(color: p.textSecondary, letterSpacing: 0.3),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    first.isEmpty ? greeting : l.greetingWithName(greeting, first),
+                    style: context.text.headlineMedium?.copyWith(fontSize: 26),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Spacing.sm),
+          Material(
+            color: p.surface,
+            shape: CircleBorder(side: BorderSide(color: p.hairline)),
+            child: IconButton(
+              tooltip: l.settings,
+              onPressed: () => context.push(Routes.settings),
+              icon: Icon(Icons.settings_rounded, color: p.textSecondary, size: 22),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -226,10 +312,10 @@ class _UpdateBannerState extends ConsumerState<_UpdateBanner> {
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.md),
       child: AppCard(
-        padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
         child: Row(
           children: [
-            const Icon(Icons.system_update_rounded),
+            IconBadge(icon: Icons.system_update_rounded, hue: context.palette.purple, size: 36),
             const SizedBox(width: 12),
             Expanded(child: Text(l.updateAvailable, style: context.text.bodyMedium)),
             TextButton(onPressed: openStore, child: Text(l.update)),

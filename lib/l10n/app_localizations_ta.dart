@@ -1236,4 +1236,22 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get goodDaysShare => 'நல்ல நடத்தை நாட்கள்';
+
+  @override
+  String get appearance => 'தோற்றம்';
+
+  @override
+  String get themeSystem => 'தானியங்கு';
+
+  @override
+  String get themeLight => 'வெளிர்';
+
+  @override
+  String get themeDark => 'இருள்';
+
+  @override
+  String get todayOverview => 'இன்றைய சுருக்கம்';
+
+  @override
+  String get needsAttention => 'கவனிக்க வேண்டியவை';
 }

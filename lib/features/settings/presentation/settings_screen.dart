@@ -19,6 +19,7 @@ import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/change_password_form.dart';
 import '../../shell/notification_permission.dart';
 import '../application/locale.dart';
+import '../application/theme_mode.dart';
 
 final accountProvider = FutureProvider.autoDispose<AccountData>(
   (ref) => ref.watch(authRepositoryProvider).getAccount(),
@@ -81,6 +82,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             SectionHeader(l.language),
             const _LanguagePicker(),
+            SectionHeader(l.appearance),
+            const _ThemePicker(),
             SectionHeader(l.notifications),
             const _NotificationToggle(),
             SectionHeader(l.signedInDevices),
@@ -211,6 +214,28 @@ class _LanguagePicker extends ConsumerWidget {
         selected: {current},
         showSelectedIcon: false,
         onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(s.first),
+      ),
+    );
+  }
+}
+
+class _ThemePicker extends ConsumerWidget {
+  const _ThemePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<ThemeMode>(
+        segments: [
+          ButtonSegment(value: ThemeMode.system, icon: const Icon(Icons.brightness_auto_rounded), label: Text(l.themeSystem)),
+          ButtonSegment(value: ThemeMode.light, icon: const Icon(Icons.light_mode_rounded), label: Text(l.themeLight)),
+          ButtonSegment(value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_rounded), label: Text(l.themeDark)),
+        ],
+        selected: {ref.watch(themeModeProvider)},
+        showSelectedIcon: false,
+        onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
       ),
     );
   }

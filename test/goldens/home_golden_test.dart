@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:bb_academy_parent/app/app.dart';
+import 'package:flutter/rendering.dart' show debugDisableShadows;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_api.dart';
@@ -17,6 +18,8 @@ void main() {
       testWidgets(name, (tester) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        // Soft shadows as on a phone (the test default draws them as hard slabs).
+        debugDisableShadows = false;
 
         await pumpApp(
           tester,
@@ -34,6 +37,7 @@ void main() {
         if (twoChildren) expect(find.text('Arjun'), findsOneWidget);
 
         await expectLater(find.byType(BBParentApp), matchesGoldenFile('goldens/$name.png'));
+        debugDisableShadows = true;
       });
     }
   }

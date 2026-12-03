@@ -307,5 +307,11 @@
   "gradeYourChild": "உங்கள் குழந்தை",
   "gradeNoData": "இந்த மாதம் மதிப்பிடப் போதுமான பதிவுகள் இல்லை.",
   "averageMarks": "சராசரி மதிப்பெண்",
-  "goodDaysShare": "நல்ல நடத்தை நாட்கள்"
+  "goodDaysShare": "நல்ல நடத்தை நாட்கள்",
+  "appearance": "தோற்றம்",
+  "themeSystem": "தானியங்கு",
+  "themeLight": "வெளிர்",
+  "themeDark": "இருள்",
+  "todayOverview": "இன்றைய சுருக்கம்",
+  "needsAttention": "கவனிக்க வேண்டியவை"
 }

@@ -13,6 +13,7 @@ class AppPrefs {
   static const _dismissedUpdate = 'dismissed_update_version';
   static const _askedNotifications = 'asked_notification_permission';
   static const _parentName = 'parent_name';
+  static const _themeMode = 'theme_mode';
 
   String? get selectedChild => _prefs.getString(_selectedChild);
   Future<void> setSelectedChild(String? id) =>
@@ -33,6 +34,11 @@ class AppPrefs {
 
   bool get askedNotificationPermission => _prefs.getBool(_askedNotifications) ?? false;
   Future<void> setAskedNotificationPermission() => _prefs.setBool(_askedNotifications, true);
+
+  /// 'light' or 'dark'; null follows the phone. Belongs to the phone, like the language.
+  String? get themeMode => _prefs.getString(_themeMode);
+  Future<void> setThemeMode(String? mode) =>
+      mode == null ? _prefs.remove(_themeMode) : _prefs.setString(_themeMode, mode);
 
   String? get parentName => _prefs.getString(_parentName);
   Future<void> setParentName(String? name) =>

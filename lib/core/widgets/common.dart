@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../design/components/surfaces.dart';
 import '../utils/style_color.dart';
 import 'context_ext.dart';
 
-/// Hairline-bordered surface; the building block of every screen.
+/// The building block of every screen: a raised surface (see [AppSurface]).
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -25,29 +26,19 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(Spacing.radius);
-    Widget content = Padding(padding: padding, child: child);
-    if (onTap != null) {
-      content = InkWell(onTap: onTap, borderRadius: radius, child: content);
-    }
-    return Semantics(
-      label: semanticLabel,
-      button: onTap != null,
-      container: true,
-      child: Material(
-        color: color ?? context.appColors.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: borderColor ?? context.appColors.hairline),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: content,
-      ),
+    return AppSurface(
+      onTap: onTap,
+      padding: padding,
+      radius: Radii.card,
+      color: color,
+      borderColor: borderColor,
+      semanticLabel: semanticLabel,
+      child: child,
     );
   }
 }
 
-/// Tinted pill with dark text, coloured by the server's `style` key.
+// Tinted pill with dark text, coloured by the server's `style` key.
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.label, required this.style, this.icon, this.dense = false});
 
@@ -229,7 +220,8 @@ class MiniStat extends StatelessWidget {
         children: [
           Text(value, style: context.text.titleLarge?.copyWith(color: color)),
           const SizedBox(height: 2),
-          Text(label, style: context.text.bodySmall, maxLines: 2),
+          // Wraps as needed: Tamil labels and large text must never be cut.
+          Text(label, style: context.text.bodySmall),
         ],
       ),
     );

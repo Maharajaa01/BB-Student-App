@@ -1229,4 +1229,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodDaysShare => 'Well-behaved days';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'Automatic';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get todayOverview => 'Today at a glance';
+
+  @override
+  String get needsAttention => 'Needs attention';
 }
