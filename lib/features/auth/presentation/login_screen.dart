@@ -17,10 +17,6 @@ import '../application/app_config.dart';
 import '../application/session.dart';
 import '../data/auth_repository.dart';
 
-/// Who the screen is speaking to. Both sign in with the parent's mobile
-/// number and password; the choice changes the artwork and the guidance only.
-enum _Audience { parent, student }
-
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -34,16 +30,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
   final _password = TextEditingController();
   final _mobileFocus = FocusNode();
   final _passwordFocus = FocusNode();
-  late final AnimationController _shake = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 460),
-  );
+  late final AnimationController _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 460));
   bool _obscure = true;
   bool _busy = false;
   String? _error;
   int _lockSeconds = 0;
   Timer? _lockTimer;
-  _Audience _audience = _Audience.parent;
 
   @override
   void dispose() {
@@ -117,7 +109,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
     final otp = config?.isOtp ?? false;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final locked = _lockSeconds > 0;
-    final parent = _audience == _Audience.parent;
     final normal = Motion.of(context, Motion.normal);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -128,11 +119,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             children: [
-              _Hero(
-                compact: keyboardOpen,
-                audience: _audience,
-                onAudience: (a) => setState(() => _audience = a),
-              ),
+              _Hero(compact: keyboardOpen),
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Spacing.maxContentWidth),
@@ -160,19 +147,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                     children: [
                                       Row(
                                         children: [
-                                          AnimatedSwitcher(
-                                            duration: normal,
-                                            transitionBuilder: (child, a) => ScaleTransition(
-                                              scale: a,
-                                              child: FadeTransition(opacity: a, child: child),
-                                            ),
-                                            child: IconBadge(
-                                              key: ValueKey(_audience),
-                                              icon: parent ? Icons.family_restroom_rounded : Icons.school_rounded,
-                                              hue: parent ? p.blue : p.purple,
-                                              size: 44,
-                                            ),
-                                          ),
+                                          IconBadge(icon: Icons.family_restroom_rounded, hue: p.blue, size: 44),
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
@@ -183,19 +158,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                         ],
                                       ),
                                       const SizedBox(height: Spacing.sm),
-                                      AnimatedSize(
-                                        duration: normal,
-                                        curve: Motion.standard,
-                                        alignment: Alignment.topCenter,
-                                        child: AnimatedSwitcher(
-                                          duration: normal,
-                                          layoutBuilder: _topLeftStack,
-                                          child: Text(
-                                            parent ? l.loginSubtitle : l.loginStudentSubtitle,
-                                            key: ValueKey(_audience),
-                                            style: context.text.bodyMedium?.copyWith(color: p.textSecondary),
-                                          ),
-                                        ),
+                                      Text(
+                                        l.loginSubtitle,
+                                        style: context.text.bodyMedium?.copyWith(color: p.textSecondary),
                                       ),
                                       const SizedBox(height: Spacing.lg),
                                       if (notice != null && _error == null) ...[
@@ -326,7 +291,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                           ),
                         ),
                         const SizedBox(height: Spacing.lg),
-                        Entrance(index: 2, child: _Footer(forgotPassword: config?.forgotPassword, supportMobile: config?.supportMobile)),
+                        Entrance(
+                          index: 2,
+                          child: _Footer(forgotPassword: config?.forgotPassword, supportMobile: config?.supportMobile),
+                        ),
                       ],
                     ),
                   ),
@@ -342,10 +310,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
 
 /// Keeps outgoing and incoming children pinned top-left, so a text swap
 /// never jumps to the centre.
-Widget _topLeftStack(Widget? current, List<Widget> previous) => Stack(
-      alignment: Alignment.topLeft,
-      children: [...previous, ?current],
-    );
+Widget _topLeftStack(Widget? current, List<Widget> previous) =>
+    Stack(alignment: Alignment.topLeft, children: [...previous, ?current]);
 
 /// Shakes [child] side to side as [animation] runs from 0 to 1.
 class _Shake extends AnimatedWidget {
@@ -460,14 +426,12 @@ class _Footer extends StatelessWidget {
 }
 
 /// The ink-navy hero: brand mark, the parent-and-student artwork and the
-/// Parent / Student switcher. Folds to a one-line header while the keyboard
+/// tagline. One sign-in serves parents and students alike. Folds to a one-line header while the keyboard
 /// is up, so the form stays in view on small phones.
 class _Hero extends StatelessWidget {
-  const _Hero({required this.compact, required this.audience, required this.onAudience});
+  const _Hero({required this.compact});
 
   final bool compact;
-  final _Audience audience;
-  final ValueChanged<_Audience> onAudience;
 
   @override
   Widget build(BuildContext context) {
@@ -497,18 +461,11 @@ class _Hero extends StatelessWidget {
                     constraints: const BoxConstraints(maxWidth: Spacing.maxContentWidth),
                     child: AnimatedSwitcher(
                       duration: duration,
-                      layoutBuilder: (current, previous) => Stack(
-                        alignment: Alignment.topCenter,
-                        children: [...previous, ?current],
-                      ),
+                      layoutBuilder: (current, previous) =>
+                          Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
                       child: compact
                           ? _CompactHeader(key: const ValueKey('compact'), band: p.inkBand)
-                          : _FullHero(
-                              key: const ValueKey('full'),
-                              band: p.inkBand,
-                              audience: audience,
-                              onAudience: onAudience,
-                            ),
+                          : _FullHero(key: const ValueKey('full'), band: p.inkBand),
                     ),
                   ),
                 ),
@@ -555,60 +512,37 @@ class _CompactHeader extends StatelessWidget {
 }
 
 class _FullHero extends StatelessWidget {
-  const _FullHero({super.key, required this.band, required this.audience, required this.onAudience});
+  const _FullHero({super.key, required this.band});
 
   /// The band colour behind (from the page's own palette), for cut-outs in the artwork.
   final Color band;
-  final _Audience audience;
-  final ValueChanged<_Audience> onAudience;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.palette;
-    final parent = audience == _Audience.parent;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const BrandMark(size: 0.6),
         const SizedBox(height: Spacing.sm),
         ExcludeSemantics(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: parent ? 0 : 1),
-            duration: Motion.of(context, Motion.slow),
-            curve: Motion.standard,
-            builder: (context, focus, _) => CustomPaint(
-              size: const Size(240, 124),
-              painter: _FamilyArtPainter(
-                focus: focus,
-                ink: p.onInkBand,
-                accent: p.highlighter,
-                band: band,
-              ),
-            ),
+          child: CustomPaint(
+            size: const Size(240, 124),
+            painter: _FamilyArtPainter(ink: p.onInkBand, accent: p.highlighter, band: band),
           ),
         ),
         const SizedBox(height: Spacing.md),
-        _AudienceSwitch(value: audience, onChanged: onAudience, band: band),
-        const SizedBox(height: 12),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 340),
-          child: AnimatedSwitcher(
-            duration: Motion.of(context, Motion.normal),
-            layoutBuilder: (current, previous) => Stack(
-              alignment: Alignment.topCenter,
-              children: [...previous, ?current],
-            ),
-            child: Text(
-              parent ? l.loginTagline : l.loginStudentTagline,
-              key: ValueKey(audience),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: Fonts.body,
-                fontSize: 14,
-                height: 1.45,
-                color: p.onInkBand.withValues(alpha: 0.74),
-              ),
+          child: Text(
+            l.loginTagline,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: Fonts.body,
+              fontSize: 14,
+              height: 1.45,
+              color: p.onInkBand.withValues(alpha: 0.74),
             ),
           ),
         ),
@@ -617,152 +551,11 @@ class _FullHero extends StatelessWidget {
   }
 }
 
-/// Parent / Student segmented switch on the ink band.
-class _AudienceSwitch extends StatelessWidget {
-  const _AudienceSwitch({required this.value, required this.onChanged, required this.band});
-
-  final _Audience value;
-  final ValueChanged<_Audience> onChanged;
-  final Color band;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final p = context.palette;
-    final duration = Motion.of(context, Motion.normal);
-    return Semantics(
-      container: true,
-      label: l.loginAudienceLabel,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 300),
-        child: Container(
-          height: Spacing.minTouch,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: p.onInkBand.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(Radii.pill),
-            border: Border.all(color: p.onInkBand.withValues(alpha: 0.14)),
-          ),
-          child: Stack(
-            children: [
-              AnimatedAlign(
-                duration: duration,
-                curve: Motion.spring,
-                alignment: value == _Audience.parent ? Alignment.centerLeft : Alignment.centerRight,
-                child: FractionallySizedBox(
-                  widthFactor: 0.5,
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: p.onInkBand,
-                      borderRadius: BorderRadius.circular(Radii.pill),
-                    ),
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  for (final (a, icon, label) in [
-                    (_Audience.parent, Icons.family_restroom_rounded, l.loginAsParent),
-                    (_Audience.student, Icons.school_rounded, l.loginAsStudent),
-                  ])
-                    Expanded(
-                      child: _Segment(
-                        selected: value == a,
-                        icon: icon,
-                        label: label,
-                        band: band,
-                        onTap: () {
-                          if (value == a) return;
-                          HapticFeedback.selectionClick();
-                          onChanged(a);
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Segment extends StatelessWidget {
-  const _Segment({
-    required this.selected,
-    required this.icon,
-    required this.label,
-    required this.band,
-    required this.onTap,
-  });
-
-  final bool selected;
-  final IconData icon;
-  final String label;
-  final Color band;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final color = selected ? band : p.onInkBand.withValues(alpha: 0.82);
-    final duration = Motion.of(context, Motion.normal);
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      excludeSemantics: true,
-      label: label,
-      child: PressScale(
-        scale: 0.95,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(Radii.pill),
-            focusColor: p.highlighter.withValues(alpha: 0.24),
-            child: Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TweenAnimationBuilder<Color?>(
-                    tween: ColorTween(end: color),
-                    duration: duration,
-                    builder: (context, c, _) => Icon(icon, size: 18, color: c),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: AnimatedDefaultTextStyle(
-                      duration: duration,
-                      style: TextStyle(
-                        fontFamily: Fonts.body,
-                        fontSize: 14,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                        color: color,
-                      ),
-                      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// A parent with an arm round their child, the child in a mortarboard with
 /// an open book and a school bag, under the logo's rings. Drawn, not an
-/// asset, so it follows the theme. [focus] moves from the parent (0) to the
-/// student (1): the figure not in focus steps back.
+/// asset, so it follows the theme.
 class _FamilyArtPainter extends CustomPainter {
-  const _FamilyArtPainter({required this.focus, required this.ink, required this.accent, required this.band});
-
-  final double focus;
+  const _FamilyArtPainter({required this.ink, required this.accent, required this.band});
 
   /// Figures.
   final Color ink;
@@ -796,8 +589,10 @@ class _FamilyArtPainter extends CustomPainter {
       Paint()..color = ink.withValues(alpha: 0.18),
     );
 
-    final parentAlpha = 1 - 0.48 * focus;
-    final studentAlpha = 0.52 + 0.48 * focus;
+    // Both figures stand in full; the child a shade softer so the parent's
+    // arm still reads where it crosses the shoulder.
+    const parentAlpha = 1.0;
+    const studentAlpha = 0.8;
     final solid = Paint()..color = ink;
     final px = cx - 32 * u;
     final sx = cx + 30 * u;
@@ -925,8 +720,7 @@ class _FamilyArtPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FamilyArtPainter old) =>
-      old.focus != focus || old.ink != ink || old.accent != accent || old.band != band;
+  bool shouldRepaint(_FamilyArtPainter old) => old.ink != ink || old.accent != accent || old.band != band;
 }
 
 class _Banner extends StatelessWidget {

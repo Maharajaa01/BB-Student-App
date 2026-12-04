@@ -38,12 +38,35 @@ class GradeSummaryCard extends StatelessWidget {
   /// readers still hear it in the card's label.
   final bool showTitle;
 
+  /// Screens narrower than this stack the donut above the rating.
+  static const narrowBreakpoint = 420.0;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final grade = Grade.of(percentage);
     final b = Theme.of(context).brightness;
     final headline = grade == null ? null : area.headline(l, grade);
+    final narrow = MediaQuery.sizeOf(context).width < narrowBreakpoint;
+
+    Widget rating(CrossAxisAlignment align, TextAlign textAlign) => Column(
+      crossAxisAlignment: align,
+      children: [
+        if (grade != null) ...[
+          GradePill(grade: grade, label: area.label(l, grade)),
+          if (headline != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              headline,
+              textAlign: textAlign,
+              style: context.text.titleSmall?.copyWith(color: grade.text(b)),
+            ),
+          ],
+        ] else
+          Text(l.gradeNoData, textAlign: textAlign, style: context.text.bodyMedium),
+        if (details.isNotEmpty) ...[const SizedBox(height: 10), ...details],
+      ],
+    );
 
     return AppCard(
       semanticLabel: [area.title(l), Fmt.percent(percentage), if (grade != null) area.label(l, grade)].join(', '),
@@ -69,28 +92,24 @@ class GradeSummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Spacing.sm),
-          Row(
-            children: [
-              GradeDonut(percentage: percentage, size: 128),
-              const SizedBox(width: Spacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (grade != null) ...[
-                      GradePill(grade: grade, label: area.label(l, grade)),
-                      if (headline != null) ...[
-                        const SizedBox(height: 6),
-                        Text(headline, style: context.text.titleSmall?.copyWith(color: grade.text(b))),
-                      ],
-                    ] else
-                      Text(l.gradeNoData, style: context.text.bodyMedium),
-                    if (details.isNotEmpty) ...[const SizedBox(height: 10), ...details],
-                  ],
-                ),
-              ),
-            ],
-          ),
+          if (narrow)
+            // Donut on top, rating below and centred: side by side, a 128 ring
+            // leaves the pill too little room and "Attention" breaks mid-word.
+            Column(
+              children: [
+                GradeDonut(percentage: percentage, size: 128),
+                const SizedBox(height: Spacing.md),
+                rating(CrossAxisAlignment.center, TextAlign.center),
+              ],
+            )
+          else
+            Row(
+              children: [
+                GradeDonut(percentage: percentage, size: 128),
+                const SizedBox(width: Spacing.md),
+                Expanded(child: rating(CrossAxisAlignment.start, TextAlign.start)),
+              ],
+            ),
           const SizedBox(height: Spacing.md),
           GradeScaleBar(current: grade),
           if (grade != null) ...[
@@ -121,7 +140,15 @@ class GradeDonut extends StatelessWidget {
   Widget build(BuildContext context) {
     final grade = Grade.of(percentage);
     final value = (percentage ?? 0).clamp(0, 100).toDouble();
-    final ring = thickness ?? size * 0.14;
+    // The ring grows with the reader's text size (up to 130%) instead of the
+    // figure being squeezed inside a fixed circle.
+    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
+    final size = this.size * textScale;
+    final ring = (thickness ?? this.size * 0.14) * textScale;
+    // One figure size for every value, set by the ring, so "100%" is drawn as
+    // large as "40%". Sized so the widest figure ("87.5%") fits the hole with
+    // room to spare; scaleDown is only a guard and never enlarges.
+    final figureSize = size * 0.29;
     final track = context.appColors.hairline;
     final sections = <PieChartSectionData>[
       if (grade != null && value > 0)
@@ -147,13 +174,21 @@ class GradeDonut extends StatelessWidget {
             ),
             Center(
               child: Padding(
-                padding: EdgeInsets.all(ring + 8),
+                padding: EdgeInsets.all(ring + 6),
                 child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(
                     Fmt.percent(percentage),
+                    maxLines: 1,
+                    softWrap: false,
+                    // Already scaled through the ring's size.
+                    textScaler: TextScaler.noScaling,
                     style: context.text.headlineMedium?.copyWith(
+                      fontSize: figureSize,
+                      height: 1.0,
                       color: grade?.text(Theme.of(context).brightness),
                       fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
@@ -187,6 +222,7 @@ class GradePill extends StatelessWidget {
           Flexible(
             child: Text(
               label,
+              textAlign: TextAlign.center,
               style: (dense ? context.text.labelMedium : context.text.labelLarge)?.copyWith(
                 color: grade.onColor,
                 fontWeight: FontWeight.w700,

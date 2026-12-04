@@ -317,13 +317,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with the mobile number and password the academy gave you.'**
+  /// **'Parents and students sign in with the mobile number and password the academy gave you.'**
   String get loginSubtitle;
 
   /// No description provided for @loginTagline.
   ///
   /// In en, this message translates to:
-  /// **'Attendance, tests, fees and Reached Home for your children, in one place.'**
+  /// **'Attendance, tests, marks, fees and Reached Home for your family, in one place.'**
   String get loginTagline;
 
   /// No description provided for @loginSecureNote.
@@ -2053,36 +2053,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not yet'**
   String get journeyNotYet;
-
-  /// No description provided for @loginAudienceLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Who is signing in?'**
-  String get loginAudienceLabel;
-
-  /// No description provided for @loginAsParent.
-  ///
-  /// In en, this message translates to:
-  /// **'Parent'**
-  String get loginAsParent;
-
-  /// No description provided for @loginAsStudent.
-  ///
-  /// In en, this message translates to:
-  /// **'Student'**
-  String get loginAsStudent;
-
-  /// No description provided for @loginStudentTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Your attendance, tests and marks, shared with your family in one place.'**
-  String get loginStudentTagline;
-
-  /// No description provided for @loginStudentSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Students sign in with their parent\'s mobile number and password.'**
-  String get loginStudentSubtitle;
 
   /// No description provided for @feesYearPaid.
   ///

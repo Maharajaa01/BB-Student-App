@@ -125,11 +125,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSubtitle =>
-      'Sign in with the mobile number and password the academy gave you.';
+      'Parents and students sign in with the mobile number and password the academy gave you.';
 
   @override
   String get loginTagline =>
-      'Attendance, tests, fees and Reached Home for your children, in one place.';
+      'Attendance, tests, marks, fees and Reached Home for your family, in one place.';
 
   @override
   String get loginSecureNote =>
@@ -1289,23 +1289,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journeyNotYet => 'not yet';
-
-  @override
-  String get loginAudienceLabel => 'Who is signing in?';
-
-  @override
-  String get loginAsParent => 'Parent';
-
-  @override
-  String get loginAsStudent => 'Student';
-
-  @override
-  String get loginStudentTagline =>
-      'Your attendance, tests and marks, shared with your family in one place.';
-
-  @override
-  String get loginStudentSubtitle =>
-      'Students sign in with their parent\'s mobile number and password.';
 
   @override
   String get feesYearPaid => 'Year paid';

@@ -127,11 +127,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get loginSubtitle =>
-      'அகாடமி கொடுத்த மொபைல் எண் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.';
+      'பெற்றோர் மற்றும் மாணவர்கள் அகாடமி கொடுத்த மொபைல் எண் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.';
 
   @override
   String get loginTagline =>
-      'வருகை, தேர்வுகள், கட்டணம், வீடு சேர்ந்தது — உங்கள் குழந்தைகளுக்கான அனைத்தும் ஒரே இடத்தில்.';
+      'வருகை, தேர்வுகள், மதிப்பெண்கள், கட்டணம், வீடு சேர்ந்தது — உங்கள் குடும்பத்துக்கான அனைத்தும் ஒரே இடத்தில்.';
 
   @override
   String get loginSecureNote =>
@@ -1296,23 +1296,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get journeyNotYet => 'இன்னும் இல்லை';
-
-  @override
-  String get loginAudienceLabel => 'யார் உள்நுழைகிறார்கள்?';
-
-  @override
-  String get loginAsParent => 'பெற்றோர்';
-
-  @override
-  String get loginAsStudent => 'மாணவர்';
-
-  @override
-  String get loginStudentTagline =>
-      'உங்கள் வருகை, தேர்வுகள், மதிப்பெண்கள் — உங்கள் குடும்பத்துடன் ஒரே இடத்தில்.';
-
-  @override
-  String get loginStudentSubtitle =>
-      'மாணவர்கள் தங்கள் பெற்றோரின் மொபைல் எண் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.';
 
   @override
   String get feesYearPaid => 'ஆண்டில் செலுத்தியது';
