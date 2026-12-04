@@ -50,23 +50,29 @@ class SettingsScreen extends ConsumerWidget {
             SectionHeader(l.linkedChildren),
             switch (account) {
               AsyncValue(value: final a?) => AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < a.children.length; i++) ...[
-                        if (i > 0) const Divider(indent: 16, endIndent: 16),
-                        ListTile(
-                          leading: ChildAvatar(child: a.children[i]),
-                          title: Text(a.children[i].displayName),
-                          subtitle: Text(
-                            [a.children[i].classLine, a.children[i].relation].where((s) => s?.isNotEmpty ?? false).join(' · '),
-                          ),
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < a.children.length; i++) ...[
+                      if (i > 0) const Divider(indent: 16, endIndent: 16),
+                      ListTile(
+                        leading: ChildAvatar(child: a.children[i]),
+                        title: Text(a.children[i].displayName),
+                        subtitle: Text(
+                          [
+                            a.children[i].classLine,
+                            a.children[i].relation,
+                          ].where((s) => s?.isNotEmpty ?? false).join(' · '),
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-              AsyncValue(hasError: true) => ErrorState(error: account.error, onRetry: () => ref.invalidate(accountProvider)),
+              ),
+              AsyncValue(hasError: true) => ErrorState(
+                error: account.error,
+                onRetry: () => ref.invalidate(accountProvider),
+              ),
               _ => const ShimmerLoader(blocks: [72]),
             },
             SectionHeader(l.changePassword),
@@ -225,18 +231,26 @@ class _ThemePicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<ThemeMode>(
-        segments: [
-          ButtonSegment(value: ThemeMode.system, icon: const Icon(Icons.brightness_auto_rounded), label: Text(l.themeSystem)),
-          ButtonSegment(value: ThemeMode.light, icon: const Icon(Icons.light_mode_rounded), label: Text(l.themeLight)),
-          ButtonSegment(value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_rounded), label: Text(l.themeDark)),
-        ],
-        selected: {ref.watch(themeModeProvider)},
-        showSelectedIcon: false,
-        onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
-      ),
+    final mode = ref.watch(themeModeProvider);
+    // Chips that wrap: a three-way split broke "Automatic" (and the longer
+    // Tamil words) mid-word on small phones.
+    return Wrap(
+      spacing: Spacing.sm,
+      runSpacing: Spacing.sm,
+      children: [
+        for (final (value, icon, label) in [
+          (ThemeMode.system, Icons.brightness_auto_rounded, l.themeSystem),
+          (ThemeMode.light, Icons.light_mode_rounded, l.themeLight),
+          (ThemeMode.dark, Icons.dark_mode_rounded, l.themeDark),
+        ])
+          ChoiceChip(
+            avatar: Icon(icon, size: 18),
+            showCheckmark: false,
+            label: Text(label),
+            selected: mode == value,
+            onSelected: (_) => ref.read(themeModeProvider.notifier).set(value),
+          ),
+      ],
     );
   }
 }

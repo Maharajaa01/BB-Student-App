@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/colors.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/utils/version.dart';
@@ -122,7 +123,7 @@ class BrandMark extends StatelessWidget {
             'BB Academy',
             textScaler: TextScaler.noScaling,
             style: TextStyle(
-              fontFamily: 'SpaceGrotesk',
+              fontFamily: Fonts.display,
               fontWeight: FontWeight.w700,
               fontSize: 28 * size,
               letterSpacing: -0.4,

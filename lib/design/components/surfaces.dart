@@ -4,8 +4,10 @@ import '../theme/app_palette.dart';
 import '../theme/app_tokens.dart';
 import 'press_scale.dart';
 
-/// A raised card: surface colour, hairline, and a soft shadow in light mode
-/// (dark mode layers by colour instead). No blur, so it is cheap in lists.
+/// A panel on the paper: surface colour and a hairline, flat by default.
+/// Hierarchy comes from the corner radius and from the one ink hero band per
+/// screen, not from a shadow under every card. [elevated] adds a single,
+/// tight shadow for things that really float (sheets, the hero).
 class AppSurface extends StatelessWidget {
   const AppSurface({
     super.key,
@@ -16,7 +18,7 @@ class AppSurface extends StatelessWidget {
     this.color,
     this.gradient,
     this.borderColor,
-    this.elevated = true,
+    this.elevated = false,
     this.semanticLabel,
   });
 
@@ -43,7 +45,7 @@ class AppSurface extends StatelessWidget {
         color: gradient == null ? (color ?? p.surface) : null,
         gradient: gradient,
         borderRadius: shape,
-        border: Border.all(color: borderColor ?? p.hairline.withValues(alpha: p.isDark ? 1 : 0.8)),
+        border: Border.all(color: borderColor ?? p.hairline),
         boxShadow: elevated && !p.isDark ? softShadow(p) : null,
       ),
       child: ClipRRect(borderRadius: shape, child: content),
@@ -53,8 +55,7 @@ class AppSurface extends StatelessWidget {
   }
 
   static List<BoxShadow> softShadow(AppPalette p) => [
-        BoxShadow(color: p.shadow.withValues(alpha: 0.05), blurRadius: 2, offset: const Offset(0, 1)),
-        BoxShadow(color: p.shadow.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, 8)),
+        BoxShadow(color: p.shadow.withValues(alpha: 0.10), blurRadius: 14, offset: const Offset(0, 6)),
       ];
 }
 

@@ -1403,4 +1403,43 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get pickDay => 'நாளைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get quickLinks => 'குறுக்குவழிகள்';
+
+  @override
+  String callContact(String name) {
+    return '$name-ஐ அழைக்கவும்';
+  }
+
+  @override
+  String get aboutStudent => 'விவரம்';
+
+  @override
+  String heroSubtitle(String name) {
+    return 'அகாடமியில் $name-இன் இன்றைய நாள்.';
+  }
+
+  @override
+  String get heroSubtitleAll => 'அகாடமியில் உங்கள் குழந்தைகளின் இன்றைய நாள்.';
+
+  @override
+  String get exploreSections => 'ஆராயுங்கள்';
+
+  @override
+  String get journeyStarted => 'தொடக்கம்';
+
+  @override
+  String get journeyEnded => 'முடிவு';
+
+  @override
+  String get journeyHome => 'வீடு';
+
+  @override
+  String journeySemantics(String start, String end, String home) {
+    return 'வகுப்பு தொடக்கம் $start, வகுப்பு முடிவு $end, வீடு $home.';
+  }
+
+  @override
+  String get journeyNotYet => 'இன்னும் இல்லை';
 }

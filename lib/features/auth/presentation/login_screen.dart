@@ -351,7 +351,7 @@ class _Hero extends StatelessWidget {
                     child: Text(
                       tagline,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontFamily: 'Inter', fontSize: 14, height: 1.45, color: Color(0xFFBDBDB8)),
+                      style: const TextStyle(fontFamily: Fonts.body, fontSize: 14, height: 1.45, color: Color(0xFFBDBDB8)),
                     ),
                   ),
                 ],

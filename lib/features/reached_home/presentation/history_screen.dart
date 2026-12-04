@@ -31,47 +31,50 @@ class _ReachedHomeHistoryScreenState extends ConsumerState<ReachedHomeHistoryScr
       appBar: AppBar(title: Text(child == null ? l.reachedHomeHistory : l.historyFor(child.firstName))),
       body: child == null
           ? const SizedBox.shrink()
-          : Builder(builder: (context) {
-              final arg = (student: child.id, month: _month);
-              final value = ref.watch(reachedHomeHistoryProvider(arg));
-              return CachedBody<ReachedHomeHistory>(
-                value: value,
-                onRefresh: () => ref.read(reachedHomeHistoryProvider(arg).notifier).refresh(),
-                header: MonthPicker(
-                  months: MonthPicker.fallbackMonths(),
-                  selected: _month,
-                  onChanged: (m) => setState(() => _month = m),
-                ),
-                builder: (context, h) => [
-                  AppCard(
-                    child: MiniStatWrap(
-                      children: [
-                        MiniStat(value: '${h.confirmedDays}', label: l.daysConfirmed),
-                        MiniStat(
-                          value: h.averageMinutes == null ? '–' : l.minutesShort(h.averageMinutes!),
-                          label: l.averageTimeToHome,
-                        ),
-                      ],
-                    ),
+          : Builder(
+              builder: (context) {
+                final arg = (student: child.id, month: _month);
+                final value = ref.watch(reachedHomeHistoryProvider(arg));
+                return CachedBody<ReachedHomeHistory>(
+                  value: value,
+                  onRefresh: () => ref.read(reachedHomeHistoryProvider(arg).notifier).refresh(),
+                  header: MonthPicker(
+                    months: MonthPicker.fallbackMonths(),
+                    selected: _month,
+                    onChanged: (m) => setState(() => _month = m),
                   ),
-                  const SizedBox(height: Spacing.md),
-                  if (h.days.isEmpty)
-                    EmptyState(message: l.noConfirmationsThisMonth, icon: Icons.home_outlined)
-                  else
+                  builder: (context, h) => [
                     AppCard(
-                      padding: EdgeInsets.zero,
-                      child: Column(
+                      child: MiniStatWrap(
                         children: [
-                          for (var i = 0; i < h.days.length; i++) ...[
-                            if (i > 0) const Divider(indent: 16, endIndent: 16),
-                            _DayRow(day: h.days[i]),
-                          ],
+                          MiniStat(value: '${h.confirmedDays}', label: l.daysConfirmed),
+                          MiniStat(
+                            value: h.averageMinutes == null ? '–' : l.minutesShort(h.averageMinutes!),
+                            label: l.averageTimeToHome,
+                            highlight: h.averageMinutes != null,
+                          ),
                         ],
                       ),
                     ),
-                ],
-              );
-            }),
+                    const SizedBox(height: Spacing.md),
+                    if (h.days.isEmpty)
+                      EmptyState(message: l.noConfirmationsThisMonth, icon: Icons.home_outlined)
+                    else
+                      AppCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < h.days.length; i++) ...[
+                              if (i > 0) const Divider(indent: 16, endIndent: 16),
+                              _DayRow(day: h.days[i]),
+                            ],
+                          ],
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
     );
   }
 }
@@ -94,10 +97,7 @@ class _DayRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 92,
-            child: Text(Fmt.weekdayDate(day.date), style: context.text.titleSmall),
-          ),
+          SizedBox(width: 92, child: Text(Fmt.weekdayDate(day.date), style: context.text.titleSmall)),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -108,10 +108,7 @@ class _DayRow extends StatelessWidget {
                   style: context.text.bodyLarge,
                 ),
                 if (details.isNotEmpty) Text(details, style: context.text.bodySmall),
-                if (day.locationCheck != null) ...[
-                  const SizedBox(height: 6),
-                  LocationBadge(check: day.locationCheck!),
-                ],
+                if (day.locationCheck != null) ...[const SizedBox(height: 6), LocationBadge(check: day.locationCheck!)],
               ],
             ),
           ),

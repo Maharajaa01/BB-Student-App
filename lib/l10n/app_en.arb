@@ -982,5 +982,43 @@
   "noAppBadge": "No app",
   "callParent": "Call parent",
   "noStudentsInClass": "No students in this standard and batch.",
-  "pickDay": "Pick a day"
+  "pickDay": "Pick a day",
+  "quickLinks": "Shortcuts",
+  "callContact": "Call {name}",
+  "@callContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutStudent": "About",
+  "heroSubtitle": "Here is {name}'s day at the academy.",
+  "@heroSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "heroSubtitleAll": "Here is your children's day at the academy.",
+  "exploreSections": "Explore",
+  "journeyStarted": "Class started",
+  "journeyEnded": "Class ended",
+  "journeyHome": "Home",
+  "journeySemantics": "Class started {start}, class ended {end}, home {home}.",
+  "@journeySemantics": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "home": {
+        "type": "String"
+      }
+    }
+  },
+  "journeyNotYet": "not yet"
 }

@@ -9,13 +9,16 @@ import 'package:intl/date_symbol_data_local.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
-  await _load('Inter', [
-    'assets/fonts/Inter-Regular.ttf',
-    'assets/fonts/Inter-Medium.ttf',
-    'assets/fonts/Inter-SemiBold.ttf',
-    'assets/fonts/Inter-Bold.ttf',
+  await _load('AnekTamil', [
+    'assets/fonts/AnekTamil-Regular.ttf',
+    'assets/fonts/AnekTamil-Medium.ttf',
+    'assets/fonts/AnekTamil-SemiBold.ttf',
+    'assets/fonts/AnekTamil-Bold.ttf',
   ]);
-  await _load('SpaceGrotesk', ['assets/fonts/SpaceGrotesk-Medium.ttf', 'assets/fonts/SpaceGrotesk-Bold.ttf']);
+  await _load('AnekTamilCondensed', [
+    'assets/fonts/AnekTamil-CondensedSemiBold.ttf',
+    'assets/fonts/AnekTamil-CondensedBold.ttf',
+  ]);
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   if (flutterRoot != null) {
     await _load('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);

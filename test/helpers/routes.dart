@@ -198,6 +198,8 @@ Map<String, FakeResponse Function(RequestOptions)> appRoutes({
             'school': 'Kendriya Vidyalaya, Adyar',
             'address': '12, 3rd Cross Street, Gandhi Nagar',
             'area': 'Adyar',
+            'skills': 'Chess, Drawing, Carnatic music',
+            'achievements': 'District chess runner-up\nScience fair – 2nd prize',
           },
           'class': {
             'standard': '8th',

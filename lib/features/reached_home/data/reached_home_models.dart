@@ -11,14 +11,14 @@ enum ReachedHomeKind {
   unknown;
 
   static ReachedHomeKind parse(String? s) => switch (s) {
-        'pending' => ReachedHomeKind.pending,
-        'overdue' => ReachedHomeKind.overdue,
-        'not_yet' => ReachedHomeKind.notYet,
-        'confirmed' => ReachedHomeKind.confirmed,
-        'not_applicable' => ReachedHomeKind.notApplicable,
-        'missed' => ReachedHomeKind.missed,
-        _ => ReachedHomeKind.unknown,
-      };
+    'pending' => ReachedHomeKind.pending,
+    'overdue' => ReachedHomeKind.overdue,
+    'not_yet' => ReachedHomeKind.notYet,
+    'confirmed' => ReachedHomeKind.confirmed,
+    'not_applicable' => ReachedHomeKind.notApplicable,
+    'missed' => ReachedHomeKind.missed,
+    _ => ReachedHomeKind.unknown,
+  };
 
   /// States that still want a tap today.
   bool get awaitingConfirm =>
@@ -31,10 +31,10 @@ enum LocationMode {
   required;
 
   static LocationMode parse(String? s) => switch (s) {
-        'off' => LocationMode.off,
-        'required' => LocationMode.required,
-        _ => LocationMode.record,
-      };
+    'off' => LocationMode.off,
+    'required' => LocationMode.required,
+    _ => LocationMode.record,
+  };
 }
 
 class ReachedHomeState {
@@ -46,6 +46,8 @@ class ReachedHomeState {
     this.tuitionEndTime,
     this.earlyOutTime,
     this.attendanceStatus,
+    this.classStartedAt,
+    this.classEndedAt,
     this.availableFrom,
     this.remindAt,
     this.overdueAt,
@@ -63,6 +65,11 @@ class ReachedHomeState {
   final TimeOfDayValue? tuitionEndTime;
   final TimeOfDayValue? earlyOutTime;
   final String? attendanceStatus;
+
+  /// When staff tapped Class Started / Class Ended (null on older servers,
+  /// or when the academy runs on the timetable instead).
+  final DateTime? classStartedAt;
+  final DateTime? classEndedAt;
 
   /// Instants (converted from IST).
   final DateTime? availableFrom;
@@ -94,6 +101,8 @@ class ReachedHomeState {
       tuitionEndTime: j.time('tuition_end_time'),
       earlyOutTime: j.time('early_out_time'),
       attendanceStatus: j.str('attendance_status'),
+      classStartedAt: j.dateTime('class_started_at'),
+      classEndedAt: j.dateTime('class_ended_at'),
       availableFrom: j.dateTime('available_from'),
       remindAt: j.dateTime('remind_at'),
       overdueAt: j.dateTime('overdue_at'),
@@ -130,14 +139,14 @@ class ReachedHomeDay {
   final int? distanceFromHome;
 
   factory ReachedHomeDay.fromJson(J j) => ReachedHomeDay(
-        date: j.date('date'),
-        confirmedAt: j.dateTime('confirmed_at'),
-        tuitionEndTime: j.time('tuition_end_time'),
-        minutesAfterEnd: j.integer('minutes_after_end'),
-        confirmedByRelation: j.str('confirmed_by_relation'),
-        locationCheck: j.str('location_check'),
-        distanceFromHome: j.integer('distance_from_home'),
-      );
+    date: j.date('date'),
+    confirmedAt: j.dateTime('confirmed_at'),
+    tuitionEndTime: j.time('tuition_end_time'),
+    minutesAfterEnd: j.integer('minutes_after_end'),
+    confirmedByRelation: j.str('confirmed_by_relation'),
+    locationCheck: j.str('location_check'),
+    distanceFromHome: j.integer('distance_from_home'),
+  );
 }
 
 class ReachedHomeHistory {
@@ -149,9 +158,9 @@ class ReachedHomeHistory {
   final List<ReachedHomeDay> days;
 
   factory ReachedHomeHistory.fromJson(J j) => ReachedHomeHistory(
-        month: j.str('month'),
-        confirmedDays: j.integer('confirmed_days') ?? 0,
-        averageMinutes: j.integer('average_minutes_to_home'),
-        days: j.listOf('days', ReachedHomeDay.fromJson),
-      );
+    month: j.str('month'),
+    confirmedDays: j.integer('confirmed_days') ?? 0,
+    averageMinutes: j.integer('average_minutes_to_home'),
+    days: j.listOf('days', ReachedHomeDay.fromJson),
+  );
 }

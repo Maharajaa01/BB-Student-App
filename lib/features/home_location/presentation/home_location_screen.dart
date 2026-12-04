@@ -27,18 +27,17 @@ class HomeLocationScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.homeLocationFor(child.firstName))),
       body: switch (value) {
-        AsyncValue(value: final cached?) => _Editor(
-            key: ValueKey(child.id),
-            child: child,
-            data: cached.data,
-          ),
+        AsyncValue(value: final cached?) => _Editor(key: ValueKey(child.id), child: child, data: cached.data),
         AsyncValue(hasError: true) => Center(
-            child: ErrorState(
-              error: value.error,
-              onRetry: () => ref.read(homeLocationProvider(child.id).notifier).refresh(),
-            ),
+          child: ErrorState(
+            error: value.error,
+            onRetry: () => ref.read(homeLocationProvider(child.id).notifier).refresh(),
           ),
-        _ => const Padding(padding: EdgeInsets.all(Spacing.screen), child: ShimmerLoader(blocks: [320, 80])),
+        ),
+        _ => const Padding(
+          padding: EdgeInsets.all(Spacing.screen),
+          child: ShimmerLoader(blocks: [320, 80]),
+        ),
       },
     );
   }
@@ -67,7 +66,10 @@ class _EditorState extends ConsumerState<_Editor> {
   void initState() {
     super.initState();
     // Siblings with no home yet are ticked by default.
-    _alsoFor = {for (final s in widget.data.siblings) if (s.homeSet != true) s.id};
+    _alsoFor = {
+      for (final s in widget.data.siblings)
+        if (s.homeSet != true) s.id,
+    };
   }
 
   bool get _accurate => _accuracy == null || _accuracy! <= widget.data.maxAccuracyM;
@@ -136,7 +138,9 @@ class _EditorState extends ConsumerState<_Editor> {
       _error = null;
     });
     try {
-      final updated = await ref.read(homeLocationRepositoryProvider).save(
+      final updated = await ref
+          .read(homeLocationRepositoryProvider)
+          .save(
             student: widget.child.id,
             latitude: reading.latitude,
             longitude: reading.longitude,
@@ -176,13 +180,11 @@ class _EditorState extends ConsumerState<_Editor> {
         const SizedBox(height: Spacing.md),
         Text(l.placePinHint, style: context.text.bodyMedium),
         const SizedBox(height: Spacing.md),
-        SizedBox(
-          height: 52,
+        // A minimum, not a fixed height: Tamil at large text needs more.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
           child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: BrandColors.black,
-              foregroundColor: BrandColors.white,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: BrandColors.black, foregroundColor: BrandColors.white),
             onPressed: _locating || _saving ? null : _useCurrentLocation,
             icon: _locating
                 ? const SizedBox.square(
@@ -232,10 +234,7 @@ class _EditorState extends ConsumerState<_Editor> {
         FilledButton(
           onPressed: _saving || reading == null || !_accurate ? null : _save,
           child: _saving
-              ? const SizedBox.square(
-                  dimension: 22,
-                  child: CircularProgressIndicator.adaptive(strokeWidth: 2.5),
-                )
+              ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator.adaptive(strokeWidth: 2.5))
               : Text(l.saveHome),
         ),
       ],

@@ -354,5 +354,16 @@
   "noAppBadge": "ஆப் இல்லை",
   "callParent": "பெற்றோரை அழைக்கவும்",
   "noStudentsInClass": "இந்த வகுப்பு மற்றும் பேட்சில் மாணவர்கள் இல்லை.",
-  "pickDay": "நாளைத் தேர்ந்தெடுக்கவும்"
+  "pickDay": "நாளைத் தேர்ந்தெடுக்கவும்",
+  "quickLinks": "குறுக்குவழிகள்",
+  "callContact": "{name}-ஐ அழைக்கவும்",
+  "aboutStudent": "விவரம்",
+  "heroSubtitle": "அகாடமியில் {name}-இன் இன்றைய நாள்.",
+  "heroSubtitleAll": "அகாடமியில் உங்கள் குழந்தைகளின் இன்றைய நாள்.",
+  "exploreSections": "ஆராயுங்கள்",
+  "journeyStarted": "தொடக்கம்",
+  "journeyEnded": "முடிவு",
+  "journeyHome": "வீடு",
+  "journeySemantics": "வகுப்பு தொடக்கம் {start}, வகுப்பு முடிவு {end}, வீடு {home}.",
+  "journeyNotYet": "இன்னும் இல்லை"
 }

@@ -102,7 +102,7 @@ abstract final class AppTheme {
       surfaceContainerLow: p.background,
       surfaceContainer: p.surface,
       surfaceContainerHigh: dark ? p.surfaceRaised : p.surfaceSunken,
-      surfaceContainerHighest: dark ? const Color(0xFF222B3B) : const Color(0xFFE8E6E0),
+      surfaceContainerHighest: dark ? const Color(0xFF212C47) : const Color(0xFFE4E7ED),
       outline: p.hairline,
       outlineVariant: p.hairline,
       shadow: p.shadow,
@@ -120,35 +120,34 @@ abstract final class AppTheme {
     );
 
     final text = base.textTheme.apply(bodyColor: onSurface, displayColor: onSurface);
-    const tight = -0.4;
+    // A 1.25 scale (12.5 / 14 / 16 / 20 / 25 / 31). Headings and figures use
+    // the condensed cut, which reads as print rather than a web UI; Tamil
+    // needs the slightly open 1.45 leading on body text.
+    TextStyle? display(TextStyle? t, double size, {double height = 1.08, FontWeight weight = FontWeight.w700}) =>
+        t?.copyWith(fontFamily: Fonts.display, fontWeight: weight, fontSize: size, height: height, letterSpacing: 0);
     final textTheme = text.copyWith(
-      displayLarge: text.displayLarge?.copyWith(fontFamily: Fonts.display, fontWeight: FontWeight.w700),
-      displayMedium:
-          text.displayMedium?.copyWith(fontFamily: Fonts.display, fontWeight: FontWeight.w700),
-      displaySmall: text.displaySmall?.copyWith(
-          fontFamily: Fonts.display, fontWeight: FontWeight.w700, fontSize: 32, height: 1.1, letterSpacing: tight),
-      headlineLarge: text.headlineLarge?.copyWith(fontFamily: Fonts.display, fontWeight: FontWeight.w700),
-      headlineMedium: text.headlineMedium?.copyWith(
-          fontFamily: Fonts.display, fontWeight: FontWeight.w700, fontSize: 28, height: 1.15, letterSpacing: tight),
-      headlineSmall: text.headlineSmall?.copyWith(
-          fontFamily: Fonts.display, fontWeight: FontWeight.w700, fontSize: 22, letterSpacing: -0.2),
-      titleLarge: text.titleLarge?.copyWith(
-          fontFamily: Fonts.display, fontWeight: FontWeight.w700, fontSize: 20, letterSpacing: -0.2),
-      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 16),
-      titleSmall: text.titleSmall?.copyWith(fontWeight: FontWeight.w600, fontSize: 14),
-      bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, height: 1.4),
-      bodyMedium: text.bodyMedium?.copyWith(fontSize: 14, height: 1.4, color: onSurface),
-      bodySmall: text.bodySmall?.copyWith(fontSize: 12.5, height: 1.35, color: p.textSecondary),
-      labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 15),
-      labelMedium: text.labelMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 12.5),
-      labelSmall: text.labelSmall?.copyWith(fontWeight: FontWeight.w600, fontSize: 11.5),
+      displayLarge: display(text.displayLarge, 48, height: 1.0),
+      displayMedium: display(text.displayMedium, 39, height: 1.0),
+      displaySmall: display(text.displaySmall, 31, height: 1.04),
+      headlineLarge: display(text.headlineLarge, 31),
+      headlineMedium: display(text.headlineMedium, 31),
+      headlineSmall: display(text.headlineSmall, 25),
+      titleLarge: display(text.titleLarge, 22, height: 1.15),
+      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 16.5, height: 1.3),
+      titleSmall: text.titleSmall?.copyWith(fontWeight: FontWeight.w600, fontSize: 14.5, height: 1.3),
+      bodyLarge: text.bodyLarge?.copyWith(fontSize: 16, height: 1.45),
+      bodyMedium: text.bodyMedium?.copyWith(fontSize: 14.5, height: 1.45, color: onSurface),
+      bodySmall: text.bodySmall?.copyWith(fontSize: 13, height: 1.4, color: p.textSecondary),
+      labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 15.5),
+      labelMedium: text.labelMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: 13),
+      labelSmall: text.labelSmall?.copyWith(fontWeight: FontWeight.w600, fontSize: 12),
     );
 
     final cardShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Radii.md),
       side: BorderSide(color: p.hairline),
     );
-    final fieldRadius = BorderRadius.circular(14);
+    final fieldRadius = BorderRadius.circular(Radii.md);
 
     return base.copyWith(
       scaffoldBackgroundColor: p.background,

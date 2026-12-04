@@ -3,9 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/grade/grade.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
-import '../../../design/animations/entrance.dart';
-import '../../../design/components/progress_ring.dart';
 import '../../../design/components/surfaces.dart';
 import '../data/dashboard_models.dart';
 
@@ -46,36 +45,31 @@ class RegisterEntry {
   final VoidCallback? onTap;
 }
 
-/// The day at the academy: anything needing attention first, as alerts,
-/// then the rest as a grid of tiles. [entries] arrive most urgent first.
+/// The day at the academy, as ruled rows on paper: anything needing
+/// attention first (with a red-pen mark in the margin), then the rest.
+/// [entries] arrive most urgent first.
 class DayRegister extends StatelessWidget {
-  const DayRegister({super.key, required this.entries, this.firstIndex = 0});
+  const DayRegister({super.key, required this.entries, this.firstIndex = 0, this.between});
 
   final List<RegisterEntry> entries;
 
   /// Stagger position of the first item, after what sits above.
   final int firstIndex;
 
+  /// Shown after the alerts and before the rest (Home's section shortcuts).
+  final Widget? between;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final urgent = entries.where((e) => e.urgent).toList();
     final routine = entries.where((e) => !e.urgent).toList();
-    var i = firstIndex;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (urgent.isNotEmpty) ...[
-          _Heading(l.needsAttention),
-          for (final e in urgent) ...[
-            Entrance(index: i++, child: _AlertTile(entry: e)),
-            const SizedBox(height: 10),
-          ],
-        ],
-        if (routine.isNotEmpty) ...[
-          _Heading(l.todayOverview),
-          Entrance(index: i++, child: _Grid(entries: routine)),
-        ],
+        if (urgent.isNotEmpty) ...[_Heading(l.needsAttention), _Panel(entries: urgent, urgent: true)],
+        ?between,
+        if (routine.isNotEmpty) ...[_Heading(l.todayOverview), _Panel(entries: routine)],
       ],
     );
   }
@@ -89,170 +83,134 @@ class _Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, Spacing.md, 4, 10),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-      ),
+      padding: const EdgeInsets.fromLTRB(2, Spacing.lg, 2, Spacing.sm),
+      child: Semantics(header: true, child: Text(text, style: context.text.titleLarge)),
     );
   }
 }
 
-/// Two tiles per row on phones; one per row when text is large or the screen narrow.
-class _Grid extends StatelessWidget {
-  const _Grid({required this.entries});
+/// One panel, one row per entry, ruled by hairlines.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.entries, this.urgent = false});
 
   final List<RegisterEntry> entries;
+  final bool urgent;
 
   @override
   Widget build(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cols = constraints.maxWidth / scale >= 300 ? 2 : 1;
-        final rows = <Widget>[];
-        for (var r = 0; r < entries.length; r += cols) {
-          final slice = entries.sublist(r, (r + cols).clamp(0, entries.length));
-          if (rows.isNotEmpty) rows.add(const SizedBox(height: 12));
-          rows.add(
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // A tile left alone on the last row takes the full width.
-                  for (var c = 0; c < slice.length; c++) ...[
-                    if (c > 0) const SizedBox(width: 12),
-                    Expanded(child: _Tile(entry: slice[c])),
-                  ],
-                ],
-              ),
-            ),
-          );
-        }
-        return Column(children: rows);
-      },
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({required this.entry});
-
-  final RegisterEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final e = entry;
     final p = context.palette;
-    return Semantics(
-      button: e.onTap != null,
-      label: [e.label, e.figure, ?e.note].join('. '),
-      excludeSemantics: true,
-      child: AppSurface(
-        onTap: e.onTap,
-        radius: Radii.card,
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-        borderColor: e.mark?.withValues(alpha: 0.5),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconBadge(icon: e.icon, hue: e.hue, size: 38),
-                const Spacer(),
-                if (e.ratio != null)
-                  ProgressRing(
-                    value: e.ratio,
-                    color: e.ratioColor ?? e.hue,
-                    trackColor: p.tint(e.ratioColor ?? e.hue),
-                    size: 38,
-                    stroke: 5,
-                  )
-                else
-                  Icon(Icons.arrow_outward_rounded, size: 18, color: p.textTertiary),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              e.label,
-              style: context.text.labelMedium?.copyWith(color: p.textSecondary),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            _Figure(text: e.figure, color: e.figureColor),
-            if (e.note != null && e.note!.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                e.note!,
-                style: context.text.bodySmall?.copyWith(height: 1.35),
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+    return AppSurface(
+      padding: EdgeInsets.zero,
+      radius: Radii.card,
+      child: Column(
+        children: [
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) Divider(height: 1, indent: urgent ? 20 : 68, color: p.hairline),
+            _Row(entry: entries[i], urgent: urgent),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _AlertTile extends StatelessWidget {
-  const _AlertTile({required this.entry});
+class _Row extends StatelessWidget {
+  const _Row({required this.entry, required this.urgent});
 
   final RegisterEntry entry;
+  final bool urgent;
 
   @override
   Widget build(BuildContext context) {
     final e = entry;
     final p = context.palette;
     final tone = e.mark ?? e.hue;
+    final row = Padding(
+      padding: EdgeInsets.fromLTRB(urgent ? 20 : 14, 14, 10, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!urgent) ...[IconBadge(icon: e.icon, hue: e.hue, size: 40), const SizedBox(width: 14)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          if (urgent) ...[Icon(e.icon, size: 18, color: p.ink(tone)), const SizedBox(width: 8)],
+                          Flexible(
+                            child: Text(
+                              e.label,
+                              style: context.text.titleSmall,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 150),
+                      child: _Figure(
+                        text: e.figure,
+                        color: e.figureColor ?? (urgent ? p.ink(tone) : null),
+                        align: TextAlign.end,
+                      ),
+                    ),
+                  ],
+                ),
+                if (e.ratio != null) ...[
+                  const SizedBox(height: 8),
+                  ProgressBar(value: e.ratio!, color: e.ratioColor ?? e.hue, height: 5),
+                ],
+                if (e.note != null && e.note!.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(e.note!, style: context.text.bodySmall, maxLines: 4, overflow: TextOverflow.ellipsis),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 2),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.chevron_right_rounded, size: 20, color: p.textTertiary),
+          ),
+        ],
+      ),
+    );
+
     return Semantics(
       button: e.onTap != null,
       label: [e.label, e.figure, ?e.note].join('. '),
       excludeSemantics: true,
-      child: AppSurface(
+      child: InkWell(
         onTap: e.onTap,
-        radius: Radii.card,
-        padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
-        color: Color.alphaBlend(tone.withValues(alpha: p.isDark ? 0.10 : 0.06), p.surface),
-        borderColor: tone.withValues(alpha: p.isDark ? 0.45 : 0.35),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            IconBadge(icon: e.icon, hue: tone, size: 42, solid: true),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: urgent
+            // The teacher's margin mark: a red (or orange) stroke down the left edge.
+            ? Stack(
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(e.label, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  row,
+                  Positioned(
+                    left: 0,
+                    top: 12,
+                    bottom: 12,
+                    child: Container(
+                      width: 4,
+                      decoration: BoxDecoration(
+                        color: tone,
+                        borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
                       ),
-                      const SizedBox(width: 8),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 140),
-                        child: _Figure(text: e.figure, color: e.figureColor ?? p.ink(tone), align: TextAlign.end),
-                      ),
-                    ],
+                    ),
                   ),
-                  if (e.note != null && e.note!.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(e.note!, style: context.text.bodySmall?.copyWith(height: 1.35)),
-                  ],
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Icon(Icons.chevron_right_rounded, size: 20, color: p.textTertiary),
-            ),
-          ],
-        ),
+              )
+            : row,
       ),
     );
   }
@@ -276,9 +234,8 @@ class _Figure extends StatelessWidget {
         style: TextStyle(
           fontFamily: Fonts.display,
           fontWeight: FontWeight.w700,
-          fontSize: 24,
-          height: 1.15,
-          letterSpacing: -0.3,
+          fontSize: 26,
+          height: 1.0,
           color: color ?? context.palette.textPrimary,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -301,8 +258,7 @@ List<RegisterEntry> registerEntries(
 }) {
   final l = context.l10n;
   final p = context.palette;
-  String sentences(Iterable<String?> parts) =>
-      parts.where((p) => p != null && p.trim().isNotEmpty).join(' ');
+  String sentences(Iterable<String?> parts) => parts.where((p) => p != null && p.trim().isNotEmpty).join(' ');
 
   final urgent = <RegisterEntry>[];
   final routine = <RegisterEntry>[];

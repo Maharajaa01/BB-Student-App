@@ -4,6 +4,7 @@ import '../../app/theme/app_theme.dart';
 import '../../design/components/surfaces.dart';
 import '../utils/style_color.dart';
 import 'context_ext.dart';
+import '../../design/components/highlight.dart';
 
 /// The building block of every screen: a raised surface (see [AppSurface]).
 class AppCard extends StatelessWidget {
@@ -56,10 +57,7 @@ class StatusChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: dense ? 13 : 15, color: c.foreground),
-            const SizedBox(width: 4),
-          ],
+          if (icon != null) ...[Icon(icon, size: dense ? 13 : 15, color: c.foreground), const SizedBox(width: 4)],
           Flexible(
             child: Text(
               label,
@@ -88,10 +86,7 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(title, style: context.text.titleMedium),
-            ),
+            child: Semantics(header: true, child: Text(title, style: context.text.titleMedium)),
           ),
           ?trailing,
         ],
@@ -150,11 +145,7 @@ class StatCard extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: context.text.headlineMedium?.copyWith(color: valueColor),
-                maxLines: 1,
-              ),
+              child: Text(value, style: context.text.headlineMedium?.copyWith(color: valueColor), maxLines: 1),
             ),
             if (chip != null) ...[const SizedBox(height: 6), chip!],
             if (subtitle != null) ...[
@@ -203,11 +194,15 @@ class InfoRow extends StatelessWidget {
 
 /// A count with a small label, used in summary rows.
 class MiniStat extends StatelessWidget {
-  const MiniStat({super.key, required this.value, required this.label, this.color});
+  const MiniStat({super.key, required this.value, required this.label, this.color, this.highlight = false});
 
   final String value;
   final String label;
   final Color? color;
+
+  /// Mark the figure with the highlighter: the one number on the screen
+  /// a parent came for.
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +213,12 @@ class MiniStat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(value, style: context.text.titleLarge?.copyWith(color: color)),
+          if (highlight)
+            Highlight(
+              child: Text(value, style: context.text.titleLarge?.copyWith(color: context.palette.onHighlighter)),
+            )
+          else
+            Text(value, style: context.text.titleLarge?.copyWith(color: color)),
           const SizedBox(height: 2),
           // Wraps as needed: Tamil labels and large text must never be cut.
           Text(label, style: context.text.bodySmall),

@@ -2227,6 +2227,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a day'**
   String get pickDay;
+
+  /// No description provided for @quickLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get quickLinks;
+
+  /// No description provided for @callContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String callContact(String name);
+
+  /// No description provided for @aboutStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutStudent;
+
+  /// No description provided for @heroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is {name}\'s day at the academy.'**
+  String heroSubtitle(String name);
+
+  /// No description provided for @heroSubtitleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your children\'s day at the academy.'**
+  String get heroSubtitleAll;
+
+  /// No description provided for @exploreSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get exploreSections;
+
+  /// No description provided for @journeyStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Class started'**
+  String get journeyStarted;
+
+  /// No description provided for @journeyEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Class ended'**
+  String get journeyEnded;
+
+  /// No description provided for @journeyHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get journeyHome;
+
+  /// No description provided for @journeySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Class started {start}, class ended {end}, home {home}.'**
+  String journeySemantics(String start, String end, String home);
+
+  /// No description provided for @journeyNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'not yet'**
+  String get journeyNotYet;
 }
 
 class _AppLocalizationsDelegate

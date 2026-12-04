@@ -14,8 +14,10 @@ import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
 import '../../../design/animations/entrance.dart';
+import '../../../design/components/section_icons.dart';
 import '../../../design/components/surfaces.dart';
 import '../../academics/application/academics_tab.dart';
+import '../../academics/presentation/academic_sections.dart';
 import '../../auth/application/app_config.dart';
 import '../../reached_home/data/reached_home_models.dart';
 import '../../reached_home/presentation/confirm_flow.dart';
@@ -64,7 +66,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final l = context.l10n;
 
     final header = <Widget>[
-      _Greeting(name: ref.watch(parentNameProvider)),
+      _HomeHero(
+        parentName: ref.watch(parentNameProvider),
+        childName: child?.firstName,
+        manyChildren: ref.watch(childListProvider).length > 1,
+      ),
       const SizedBox(height: Spacing.md),
       const ChildSwitcher(),
       const _UpdateBanner(),
@@ -172,6 +178,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           openBehaviour: () => _openAcademics(context, ref, AcademicsTab.behaviour),
           openDiscipline: () => _openAcademics(context, ref, AcademicsTab.discipline),
         ),
+        // Every Academics section one tap away, with the same icons as there.
+        between: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, Spacing.lg, 2, Spacing.sm),
+              child: Semantics(header: true, child: Text(l.exploreSections, style: context.text.titleLarge)),
+            ),
+            SectionIconRow(
+              items: academicSections(context),
+              onTap: (i) => _openAcademics(context, ref, AcademicsTab.values[i]),
+            ),
+          ],
+        ),
       ),
     ];
   }
@@ -200,10 +220,15 @@ void _openAcademics(BuildContext context, WidgetRef ref, AcademicsTab tab) {
   context.go(Routes.academics);
 }
 
-class _Greeting extends StatelessWidget {
-  const _Greeting({required this.name});
+/// The top of Home, set as type on the paper: the date, a large greeting in
+/// the condensed display cut, and whose day this is. The ink band below is
+/// the one bold thing on the screen, so this stays quiet.
+class _HomeHero extends StatelessWidget {
+  const _HomeHero({required this.parentName, required this.childName, required this.manyChildren});
 
-  final String? name;
+  final String? parentName;
+  final String? childName;
+  final bool manyChildren;
 
   @override
   Widget build(BuildContext context) {
@@ -211,11 +236,12 @@ class _Greeting extends StatelessWidget {
     final p = context.palette;
     final now = Ist.now();
     final hour = now.hour;
-    final first = Fmt.firstName(name);
+    final first = Fmt.firstName(parentName);
     final greeting = hour < 12 ? l.goodMorning : (hour < 17 ? l.goodAfternoon : l.goodEvening);
-    final icon = hour < 12
-        ? Icons.wb_sunny_rounded
-        : (hour < 17 ? Icons.light_mode_rounded : Icons.nights_stay_rounded);
+    final subtitle = manyChildren || childName == null || childName!.isEmpty
+        ? l.heroSubtitleAll
+        : l.heroSubtitle(childName!);
+
     return Padding(
       padding: const EdgeInsets.only(top: Spacing.sm),
       child: Row(
@@ -225,38 +251,29 @@ class _Greeting extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(icon, size: 16, color: p.yellow),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        Fmt.weekdayDate(now),
-                        style: context.text.labelMedium?.copyWith(color: p.textSecondary, letterSpacing: 0.3),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
+                Text(Fmt.weekdayDate(now), style: context.text.labelLarge?.copyWith(color: p.textSecondary)),
+                const SizedBox(height: 2),
                 Semantics(
                   header: true,
                   child: Text(
                     first.isEmpty ? greeting : l.greetingWithName(greeting, first),
-                    style: context.text.headlineMedium?.copyWith(fontSize: 26),
+                    style: context.text.displaySmall,
                   ),
                 ),
+                const SizedBox(height: 6),
+                Text(subtitle, style: context.text.bodyMedium?.copyWith(color: p.textSecondary)),
               ],
             ),
           ),
           const SizedBox(width: Spacing.sm),
-          Material(
-            color: p.surface,
-            shape: CircleBorder(side: BorderSide(color: p.hairline)),
-            child: IconButton(
-              tooltip: l.settings,
-              onPressed: () => context.push(Routes.settings),
-              icon: Icon(Icons.settings_rounded, color: p.textSecondary, size: 22),
+          IconButton(
+            tooltip: l.settings,
+            onPressed: () => context.push(Routes.settings),
+            style: IconButton.styleFrom(
+              backgroundColor: p.surface,
+              side: BorderSide(color: p.hairline),
             ),
+            icon: Icon(Icons.settings_rounded, color: p.textSecondary, size: 22),
           ),
         ],
       ),

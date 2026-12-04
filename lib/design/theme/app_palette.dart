@@ -36,6 +36,10 @@ class AppPalette {
     required this.safetyDeep,
     required this.onSafety,
     required this.shadow,
+    required this.highlighter,
+    required this.onHighlighter,
+    required this.inkBand,
+    required this.onInkBand,
   });
 
   final Brightness brightness;
@@ -70,54 +74,75 @@ class AppPalette {
 
   final Color shadow;
 
+  /// The logo's yellow as a highlighter swipe behind the one figure that
+  /// matters most on a screen. Never a fill, never on text alone.
+  final Color highlighter;
+  final Color onHighlighter;
+
+  /// Ink navy: the uniform-and-fountain-pen colour of large bands (the
+  /// evening journey, the profile header).
+  final Color inkBand;
+  final Color onInkBand;
+
   bool get isDark => brightness == Brightness.dark;
 
+  // Paper, ink navy, the logo's yellow as a highlighter, and teacher's red
+  // for the few things that are really wrong.
   static const light = AppPalette(
     brightness: Brightness.light,
-    background: Color(0xFFF7F6F2),
+    background: Color(0xFFF5F6F8),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFF0EFEA),
-    hairline: Color(0xFFE6E4DE),
-    textPrimary: Color(0xFF0F1B3D),
-    textSecondary: Color(0xFF5A6378),
-    textTertiary: Color(0xFF8A92A3),
-    primary: Color(0xFF2F55E4),
+    surfaceSunken: Color(0xFFECEEF2),
+    hairline: Color(0xFFE0E3EA),
+    textPrimary: Color(0xFF16213E),
+    textSecondary: Color(0xFF545E73),
+    textTertiary: Color(0xFF8790A2),
+    primary: Color(0xFF16213E),
     onPrimary: Color(0xFFFFFFFF),
-    blue: Color(0xFF2F6FEB),
-    purple: Color(0xFF7A4CE0),
-    green: Color(0xFF17975A),
-    orange: Color(0xFFE8710A),
-    yellow: Color(0xFFE0A100),
-    red: Color(0xFFD93636),
+    blue: Color(0xFF2C64E0),
+    purple: Color(0xFF7448D8),
+    green: Color(0xFF168A55),
+    orange: Color(0xFFDD6B0B),
+    yellow: Color(0xFFD99A00),
+    red: Color(0xFFC8102E),
     safety: Color(0xFFBDF3DA),
     safetyDeep: Color(0xFF0E8F6B),
     onSafety: Color(0xFF07382A),
-    shadow: Color(0xFF1B2547),
+    shadow: Color(0xFF16213E),
+    highlighter: Color(0xFFF5E50F),
+    onHighlighter: Color(0xFF16213E),
+    inkBand: Color(0xFF16213E),
+    onInkBand: Color(0xFFFFFFFF),
   );
 
+  // Ink at night: navy-black paper, pale ink.
   static const dark = AppPalette(
     brightness: Brightness.dark,
-    background: Color(0xFF0A0D12),
-    surface: Color(0xFF121722),
-    surfaceRaised: Color(0xFF1A2230),
-    surfaceSunken: Color(0xFF0E121A),
-    hairline: Color(0xFF242D3D),
-    textPrimary: Color(0xFFF5F7FA),
-    textSecondary: Color(0xFFA2ACBA),
-    textTertiary: Color(0xFF6E7888),
-    primary: Color(0xFF8EA6FF),
-    onPrimary: Color(0xFF0A0F24),
-    blue: Color(0xFF6FA0FF),
-    purple: Color(0xFFB496FF),
-    green: Color(0xFF4FD39A),
-    orange: Color(0xFFFF9F4A),
-    yellow: Color(0xFFFFCF4D),
-    red: Color(0xFFFF6B6B),
+    background: Color(0xFF0B1020),
+    surface: Color(0xFF121A2E),
+    surfaceRaised: Color(0xFF19233C),
+    surfaceSunken: Color(0xFF0E1426),
+    hairline: Color(0xFF253049),
+    textPrimary: Color(0xFFF2F4FA),
+    textSecondary: Color(0xFFA5AEC2),
+    textTertiary: Color(0xFF6F7990),
+    primary: Color(0xFFDCE3F7),
+    onPrimary: Color(0xFF0B1020),
+    blue: Color(0xFF7AA4FF),
+    purple: Color(0xFFB79BFF),
+    green: Color(0xFF52D29B),
+    orange: Color(0xFFFF9E4D),
+    yellow: Color(0xFFFFCD45),
+    red: Color(0xFFFF5D73),
     safety: Color(0xFF72E5BD),
     safetyDeep: Color(0xFF55B9D9),
     onSafety: Color(0xFF032A20),
     shadow: Color(0xFF000000),
+    highlighter: Color(0xFFF5E50F),
+    onHighlighter: Color(0xFF16213E),
+    inkBand: Color(0xFF1A2647),
+    onInkBand: Color(0xFFFFFFFF),
   );
 
   static AppPalette of(Brightness b) => b == Brightness.dark ? dark : light;

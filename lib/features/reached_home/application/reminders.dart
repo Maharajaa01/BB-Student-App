@@ -14,19 +14,12 @@ class ReminderScheduler {
 
   final Ref _ref;
 
-  Future<void> sync({
-    required String student,
-    required String? childName,
-    required ReachedHomeState state,
-  }) async {
+  Future<void> sync({required String student, required String? childName, required ReachedHomeState state}) async {
     final notifications = _ref.read(notificationsProvider);
     final enabled = _ref.read(appPrefsProvider).notificationsOn;
     final remindAt = state.remindAt;
 
-    final wanted = enabled &&
-        state.kind.awaitingConfirm &&
-        remindAt != null &&
-        remindAt.isAfter(DateTime.now());
+    final wanted = enabled && state.kind.awaitingConfirm && remindAt != null && remindAt.isAfter(DateTime.now());
 
     if (!wanted) {
       await notifications.cancelReachedHome(student, state.dateKey);

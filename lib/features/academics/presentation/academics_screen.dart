@@ -5,6 +5,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/ist.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/context_ext.dart';
+import '../../../design/components/section_icons.dart';
 import '../../attendance/presentation/attendance_page.dart';
 import '../../behaviour/presentation/behaviour_page.dart';
 import '../../discipline/presentation/discipline_page.dart';
@@ -12,6 +13,7 @@ import '../../home/application/children.dart';
 import '../../performance/presentation/performance_page.dart';
 import '../../tests/presentation/tests_page.dart';
 import '../application/academics_tab.dart';
+import 'academic_sections.dart';
 
 /// The month shown on the Academics pages; shared so switching tab or child keeps it.
 final academicsMonthProvider = NotifierProvider<AcademicsMonth, String>(AcademicsMonth.new);
@@ -61,7 +63,7 @@ class _AcademicsScreenState extends ConsumerState<AcademicsScreen> with SingleTi
       if (_tabs.index != tab.index) _tabs.animateTo(tab.index);
     });
     final child = ref.watch(selectedChildProvider);
-    final labels = [l.attendance, l.performance, l.tests, l.behaviour, l.discipline];
+    final sections = academicSections(context);
 
     return SafeArea(
       bottom: false,
@@ -76,20 +78,20 @@ class _AcademicsScreenState extends ConsumerState<AcademicsScreen> with SingleTi
                 Semantics(header: true, child: Text(l.tabAcademics, style: context.text.headlineMedium)),
                 const SizedBox(height: Spacing.md),
                 const ChildSwitcher(),
+                const SizedBox(height: Spacing.md),
+                // Follows the pages while they are swiped: the page nearest
+                // the swipe position is the highlighted one.
+                ListenableBuilder(
+                  listenable: _tabs.animation!,
+                  builder: (context, _) => SectionIconRow(
+                    items: sections,
+                    selected: _tabs.animation!.value.round().clamp(0, sections.length - 1),
+                    onTap: _tabs.animateTo,
+                  ),
+                ),
+                const SizedBox(height: Spacing.xs),
               ],
             ),
-          ),
-          TabBar(
-            controller: _tabs,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
-            labelStyle: context.text.labelLarge,
-            unselectedLabelColor: context.appColors.textSecondary,
-            labelColor: context.colors.onSurface,
-            indicatorColor: context.colors.onSurface,
-            dividerColor: context.appColors.hairline,
-            tabs: [for (final label in labels) Tab(text: label)],
           ),
           Expanded(
             child: child == null

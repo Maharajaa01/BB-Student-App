@@ -7,10 +7,10 @@ import '../data/reached_home_models.dart';
 
 final reachedHomeHistoryProvider = AsyncNotifierProvider.autoDispose
     .family<EndpointNotifier<ReachedHomeHistory>, Cached<ReachedHomeHistory>, StudentMonth>(
-  (arg) => EndpointNotifier(
-    Endpoints.reachedHomeHistory,
-    ReachedHomeHistory.fromJson,
-    student: arg.student,
-    month: arg.month,
-  ),
-);
+      (arg) => EndpointNotifier(
+        Endpoints.reachedHomeHistory,
+        ReachedHomeHistory.fromJson,
+        student: arg.student,
+        month: arg.month,
+      ),
+    );

@@ -1392,4 +1392,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickDay => 'Pick a day';
+
+  @override
+  String get quickLinks => 'Shortcuts';
+
+  @override
+  String callContact(String name) {
+    return 'Call $name';
+  }
+
+  @override
+  String get aboutStudent => 'About';
+
+  @override
+  String heroSubtitle(String name) {
+    return 'Here is $name\'s day at the academy.';
+  }
+
+  @override
+  String get heroSubtitleAll => 'Here is your children\'s day at the academy.';
+
+  @override
+  String get exploreSections => 'Explore';
+
+  @override
+  String get journeyStarted => 'Class started';
+
+  @override
+  String get journeyEnded => 'Class ended';
+
+  @override
+  String get journeyHome => 'Home';
+
+  @override
+  String journeySemantics(String start, String end, String home) {
+    return 'Class started $start, class ended $end, home $home.';
+  }
+
+  @override
+  String get journeyNotYet => 'not yet';
 }

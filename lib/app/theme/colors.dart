@@ -14,20 +14,20 @@ abstract final class BrandColors {
   static const logoYellow = Color(0xFFF5E50F);
 
   // Status colours: the light palette's hues (AppPalette.light).
-  static const success = Color(0xFF17975A);
-  static const info = Color(0xFF2F6FEB);
-  static const warning = Color(0xFFE8710A);
-  static const danger = Color(0xFFD93636);
+  static const success = Color(0xFF168A55);
+  static const info = Color(0xFF2C64E0);
+  static const warning = Color(0xFFDD6B0B);
+  static const danger = Color(0xFFC8102E);
   static const muted = Color(0xFF9CA3AF);
 
   // Neutrals (AppPalette.light / AppPalette.dark).
   static const surfaceLight = Color(0xFFFFFFFF);
-  static const backgroundLight = Color(0xFFF7F6F2);
-  static const hairlineLight = Color(0xFFE6E4DE);
-  static const textSecondaryLight = Color(0xFF5A6378);
+  static const backgroundLight = Color(0xFFF5F6F8);
+  static const hairlineLight = Color(0xFFE0E3EA);
+  static const textSecondaryLight = Color(0xFF545E73);
 
-  static const surfaceDark = Color(0xFF121722);
-  static const backgroundDark = Color(0xFF0A0D12);
-  static const hairlineDark = Color(0xFF242D3D);
-  static const textSecondaryDark = Color(0xFFA2ACBA);
+  static const surfaceDark = Color(0xFF121A2E);
+  static const backgroundDark = Color(0xFF0B1020);
+  static const hairlineDark = Color(0xFF253049);
+  static const textSecondaryDark = Color(0xFFA5AEC2);
 }

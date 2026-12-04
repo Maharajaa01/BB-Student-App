@@ -11,6 +11,7 @@ import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
+import '../../../design/components/highlight.dart';
 import '../../home/application/children.dart';
 import '../application/fees_providers.dart';
 import '../data/fees_models.dart';
@@ -53,14 +54,15 @@ class FeesScreen extends ConsumerWidget {
   List<Widget> _content(BuildContext context, FeesData d) {
     final l = context.l10n;
     final groups = {
-      for (final g in FeeGroup.values) g: [for (final m in d.months) if (m.group == g) m],
+      for (final g in FeeGroup.values)
+        g: [
+          for (final m in d.months)
+            if (m.group == g) m,
+        ],
     };
     return [
       _SummaryCard(data: d),
-      if (d.yearlyPlan != null) ...[
-        const SizedBox(height: Spacing.md),
-        _YearlyPlanCard(plan: d.yearlyPlan!),
-      ],
+      if (d.yearlyPlan != null) ...[const SizedBox(height: Spacing.md), _YearlyPlanCard(plan: d.yearlyPlan!)],
       for (final (group, title) in [
         (FeeGroup.due, l.feesGroupDue),
         (FeeGroup.paid, l.feesGroupPaid),
@@ -119,15 +121,22 @@ class _SummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           if (due)
-            Text(Fmt.money(data.dueNow), style: context.text.displaySmall?.copyWith(color: BrandColors.danger))
+            // The figure a parent opens Fees for, under the highlighter. The
+            // overdue chip below carries the urgency, so the amount stays ink.
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Highlight(
+                child: Text(
+                  Fmt.money(data.dueNow),
+                  style: context.text.displaySmall?.copyWith(color: context.palette.onHighlighter),
+                ),
+              ),
+            )
           else
             Row(
               children: [
                 Flexible(
-                  child: Text(
-                    l.allPaid,
-                    style: context.text.displaySmall?.copyWith(color: BrandColors.success),
-                  ),
+                  child: Text(l.allPaid, style: context.text.displaySmall?.copyWith(color: BrandColors.success)),
                 ),
                 const SizedBox(width: 8),
                 const Icon(Icons.check_circle_rounded, color: BrandColors.success, size: 28),
@@ -183,8 +192,7 @@ class _YearlyPlanCard extends StatelessWidget {
           Text(l.yearlyPlan, style: context.text.titleMedium),
           InfoRow(label: l.planAmount, value: Fmt.money(plan.amount)),
           InfoRow(label: l.pending, value: Fmt.money(plan.pending)),
-          for (final p in plan.payments)
-            InfoRow(label: Fmt.date(p.date), value: Fmt.money(p.amount)),
+          for (final p in plan.payments) InfoRow(label: Fmt.date(p.date), value: Fmt.money(p.amount)),
         ],
       ),
     );
@@ -216,8 +224,10 @@ class _MonthRow extends StatelessWidget {
     final l = context.l10n;
     final outstanding = month.outstanding ?? 0;
     final lines = [
-      if (month.paidOn != null) l.paidOn(Fmt.date(month.paidOn))
-      else if (month.dueDate != null) l.dueOn(Fmt.date(month.dueDate)),
+      if (month.paidOn != null)
+        l.paidOn(Fmt.date(month.paidOn))
+      else if (month.dueDate != null)
+        l.dueOn(Fmt.date(month.dueDate)),
       if ((month.paid ?? 0) > 0 && outstanding > 0) l.paidAmount(Fmt.money(month.paid)),
       if ((month.discount ?? 0) > 0) l.discountAmount(Fmt.money(month.discount)),
     ];
@@ -250,7 +260,9 @@ class _MonthRow extends StatelessWidget {
             children: [
               Text(
                 Fmt.money(outstanding > 0 ? outstanding : month.amount),
-                style: context.text.titleMedium?.copyWith(color: outstanding > 0 && month.isDue ? BrandColors.danger : null),
+                style: context.text.titleMedium?.copyWith(
+                  color: outstanding > 0 && month.isDue ? BrandColors.danger : null,
+                ),
               ),
               if (outstanding > 0 && (month.amount ?? 0) != outstanding)
                 Text(l.ofAmount(Fmt.money(month.amount)), style: context.text.bodySmall),

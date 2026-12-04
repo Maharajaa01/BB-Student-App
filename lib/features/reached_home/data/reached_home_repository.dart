@@ -6,15 +6,15 @@ import '../../../core/api/endpoints.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/utils/json.dart';
 
-final reachedHomeRepositoryProvider =
-    Provider<ReachedHomeRepository>((ref) => ReachedHomeRepository(ref.watch(apiClientProvider)));
+final reachedHomeRepositoryProvider = Provider<ReachedHomeRepository>(
+  (ref) => ReachedHomeRepository(ref.watch(apiClientProvider)),
+);
 
 class ReachedHomeRepository {
-  ReachedHomeRepository(this._api, {this.retryDelays = const [
-    Duration(seconds: 1),
-    Duration(seconds: 2),
-    Duration(seconds: 4),
-  ]});
+  ReachedHomeRepository(
+    this._api, {
+    this.retryDelays = const [Duration(seconds: 1), Duration(seconds: 2), Duration(seconds: 4)],
+  });
 
   final ApiClient _api;
 
@@ -27,11 +27,10 @@ class ReachedHomeRepository {
     var attempt = 0;
     while (true) {
       try {
-        final json = await _api.post(Endpoints.reachedHomeConfirm, body: {
-          'student': student,
-          'latitude': latitude,
-          'longitude': longitude,
-        });
+        final json = await _api.post(
+          Endpoints.reachedHomeConfirm,
+          body: {'student': student, 'latitude': latitude, 'longitude': longitude},
+        );
         return J.of(json).obj('reached_home').raw;
       } on ApiException catch (e) {
         final retryable = e.kind == ApiErrorKind.network || e.kind == ApiErrorKind.server;

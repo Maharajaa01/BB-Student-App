@@ -204,8 +204,10 @@ List<String> auditPaint(WidgetTester tester, Size screen, {Finder? scope}) {
     final plain = ro.text.toPlainText().trim();
     if (plain.isEmpty) continue;
     final icon = ro.text.style?.fontFamily == 'MaterialIcons';
-    // Large faint watermark icons sit behind content on purpose.
-    if (icon && rect.height >= 80) continue;
+    // Large faint watermark icons sit behind content on purpose. Judged by
+    // their full size: one half scrolled off screen is still a watermark.
+    final fullHeight = MatrixUtils.transformRect(ro.getTransformTo(null), ro.paintBounds).height;
+    if (icon && fullHeight >= 80) continue;
     final label = icon ? 'icon U+${plain.runes.first.toRadixString(16)}' : '"${_short(plain)}"';
     shown.add((p: ro, rect: rect, label: label, icon: icon));
     if (!icon) {

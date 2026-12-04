@@ -88,7 +88,9 @@ Future<void> confirmReachedHome(
         .confirm(student: child.id, latitude: lat, longitude: lng);
 
     await ref.read(dashboardProvider(child.id).notifier).applyReachedHome(reachedHome);
-    await ref.read(notificationsProvider).cancelReachedHome(child.id, ReachedHomeState.fromJsonMap(reachedHome).dateKey);
+    await ref
+        .read(notificationsProvider)
+        .cancelReachedHome(child.id, ReachedHomeState.fromJsonMap(reachedHome).dateKey);
     ref.read(childrenProvider.notifier).refresh().ignore();
     if (context.mounted) context.showSnack(l.confirmedSnack(child.firstName));
   } on ApiException catch (e) {
@@ -132,10 +134,7 @@ Future<bool> _explainLocation(BuildContext context) async {
             const SizedBox(height: Spacing.lg),
             FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l.continueLabel)),
             const SizedBox(height: Spacing.sm),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l.cancel),
-            ),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.cancel)),
           ],
         ),
       ),
