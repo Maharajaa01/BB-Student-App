@@ -20,24 +20,6 @@ flutter analyze
 flutter test              # unit, widget, golden and flow tests (74)
 ```
 
-## Staff sign-in
-
-The Login screen has a **Parent / Staff** switch. Staff sign in with their desk
-(Frappe User) username, email or mobile and their desk password. The account must
-have one of these roles: Teacher, Receptionist, Attendance Manager or System Manager.
-Site config `parent_app.staff_roles` can change that list. The token is sent in
-`X-Staff-Token` (`mobile_api/staff.py`).
-
-The staff screen: choose a standard and batch, tap **Class Started** and then
-**Class Ended**. Once a class is ended, its parents can tap Reached Home. The board
-shows each student as reached (with the time and how many minutes after class
-ended), not reached, overdue or absent. It has a call button for each parent and
-refreshes every 30 s. Earlier days can be opened from the calendar icon.
-
-Server-side, Reached Home now opens when staff end the class (`Class Session`), not
-from the Batch Timing timetable. To go back to the timetable rule, set
-`parent_app.reached_home_gate = "timing"`.
-
 ## Configuration
 
 Build-time values, passed with `--dart-define`:
@@ -119,8 +101,7 @@ lib/
   app/        theme, router, app root
   core/       api client + error parsing, storage, cache, notifications, location, widgets
   features/   auth, splash, shell, home, reached_home, home_location, academics,
-              attendance, performance, tests, behaviour, discipline, fees, profile, settings,
-              staff (class start/end + Reached Home board)
+              attendance, performance, tests, behaviour, discipline, fees, profile, settings
   l10n/       app_en.arb, app_ta.arb (+ generated code)
 ```
 

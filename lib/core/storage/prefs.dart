@@ -14,27 +14,11 @@ class AppPrefs {
   static const _askedNotifications = 'asked_notification_permission';
   static const _parentName = 'parent_name';
   static const _themeMode = 'theme_mode';
+  // Left by the removed staff sign-in; still cleared on sign-out.
   static const _role = 'session_role';
   static const _staffName = 'staff_name';
   static const _staffStandard = 'staff_standard';
   static const _staffBatch = 'staff_batch';
-
-  /// Who is signed in: a parent (default) or staff.
-  bool get isStaff => _prefs.getString(_role) == 'staff';
-  Future<void> setStaff(bool staff) =>
-      staff ? _prefs.setString(_role, 'staff') : _prefs.remove(_role);
-
-  String? get staffName => _prefs.getString(_staffName);
-  Future<void> setStaffName(String? name) =>
-      name == null ? _prefs.remove(_staffName) : _prefs.setString(_staffName, name);
-
-  /// The standard + batch staff last opened, so the board reopens on it.
-  String? get staffStandard => _prefs.getString(_staffStandard);
-  String? get staffBatch => _prefs.getString(_staffBatch);
-  Future<void> setStaffClass(String standard, String batch) async {
-    await _prefs.setString(_staffStandard, standard);
-    await _prefs.setString(_staffBatch, batch);
-  }
 
   String? get selectedChild => _prefs.getString(_selectedChild);
   Future<void> setSelectedChild(String? id) =>

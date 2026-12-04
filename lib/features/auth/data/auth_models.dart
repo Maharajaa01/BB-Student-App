@@ -83,21 +83,6 @@ class LoginResult {
   }
 }
 
-class StaffLoginResult {
-  const StaffLoginResult({required this.token, this.user, this.fullName});
-
-  final String token;
-  final String? user;
-  final String? fullName;
-
-  static StaffLoginResult? tryParse(J j) {
-    final token = j.str('token');
-    if (token == null) return null;
-    final staff = j.obj('staff');
-    return StaffLoginResult(token: token, user: staff.str('user'), fullName: staff.str('full_name'));
-  }
-}
-
 class DeviceSession {
   const DeviceSession({
     this.id,

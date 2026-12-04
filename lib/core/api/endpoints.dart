@@ -39,14 +39,7 @@ abstract final class Endpoints {
   static const updateDevice = 'account.update_device';
   static const logoutAllDevices = 'account.logout_all_devices';
 
-  // staff.py (staff sign in with their desk password; token in X-Staff-Token)
-  static const staffLogin = 'staff.login';
-  static const staffLogout = 'staff.logout';
-  static const staffOptions = 'staff.get_options';
-  static const staffBoard = 'staff.get_board';
-  static const staffStartClass = 'staff.start_class';
-  static const staffEndClass = 'staff.end_class';
 
   /// Called without the token.
-  static const public = {appConfig, login, staffLogin};
+  static const public = {appConfig, login};
 }

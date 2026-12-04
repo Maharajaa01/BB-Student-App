@@ -5,23 +5,17 @@ import '../config.dart';
 import 'endpoints.dart';
 
 const tokenHeader = 'X-Parent-Token';
-const staffTokenHeader = 'X-Staff-Token';
 
-/// Adds the session token to every signed-in call (`X-Parent-Token`, or
-/// `X-Staff-Token` for staff), and reports 401 / 403 so the app can sign out
-/// or refresh the children list.
+/// Adds the session token to every signed-in call (`X-Parent-Token`), and
+/// reports 401 / 403 so the app can sign out or refresh the children list.
 class AuthInterceptor extends Interceptor {
   AuthInterceptor({
     required this.tokenOf,
     required this.onUnauthorized,
     required this.onForbidden,
-    this.isStaff,
   });
 
   final String? Function() tokenOf;
-
-  /// True when the signed-in account is staff.
-  final bool Function()? isStaff;
   final void Function(DioException error) onUnauthorized;
   final void Function(DioException error) onForbidden;
 
@@ -35,7 +29,7 @@ class AuthInterceptor extends Interceptor {
     if (!isPublic(options)) {
       final token = tokenOf();
       if (token != null && token.isNotEmpty) {
-        options.headers[(isStaff?.call() ?? false) ? staffTokenHeader : tokenHeader] = token;
+        options.headers[tokenHeader] = token;
       }
     }
     handler.next(options);

@@ -19,7 +19,6 @@ class SessionState {
     this.mustChangePassword = false,
     this.notice,
     this.justSignedIn = false,
-    this.isStaff = false,
   });
 
   final SessionStatus status;
@@ -31,9 +30,6 @@ class SessionState {
   /// True right after a password sign-in (drives the notification explainer).
   final bool justSignedIn;
 
-  /// Signed in to the staff side (class start/end and the Reached Home board).
-  final bool isStaff;
-
   bool get signedIn => status == SessionStatus.signedIn;
 }
 
@@ -44,9 +40,6 @@ class SessionController extends Notifier<SessionState> {
   SessionState build() {
     final token = ref.read(secureStoreProvider).token;
     if (token == null || token.isEmpty) return const SessionState(status: SessionStatus.signedOut);
-    if (ref.read(appPrefsProvider).isStaff) {
-      return const SessionState(status: SessionStatus.signedIn, isStaff: true);
-    }
     return SessionState(
       status: SessionStatus.signedIn,
       mustChangePassword: ref.read(appPrefsProvider).mustChangePassword,
@@ -76,17 +69,6 @@ class SessionController extends Notifier<SessionState> {
     );
   }
 
-  Future<void> signInStaff(StaffLoginResult result) async {
-    final prefs = ref.read(appPrefsProvider);
-    await ref.read(cacheStoreProvider).clear();
-    await prefs.clearSession();
-    await ref.read(notificationsProvider).cancelAll();
-    await prefs.setStaff(true);
-    await prefs.setStaffName(result.fullName);
-    await ref.read(secureStoreProvider).saveToken(result.token);
-    state = const SessionState(status: SessionStatus.signedIn, isStaff: true);
-  }
-
   Future<void> passwordChanged() async {
     await ref.read(appPrefsProvider).setMustChangePassword(false);
     state = SessionState(status: SessionStatus.signedIn, justSignedIn: state.justSignedIn);
@@ -97,7 +79,6 @@ class SessionController extends Notifier<SessionState> {
       state = SessionState(
         status: state.status,
         mustChangePassword: state.mustChangePassword,
-        isStaff: state.isStaff,
       );
     }
   }
@@ -112,7 +93,7 @@ class SessionController extends Notifier<SessionState> {
   /// Sign out from Settings. Ends the server session if it can.
   Future<void> signOut() async {
     try {
-      await ref.read(authRepositoryProvider).logout(staff: state.isStaff);
+      await ref.read(authRepositoryProvider).logout();
     } catch (_) {
       // Offline or already expired: still sign out here.
     }
