@@ -233,7 +233,7 @@ class _HomeHero extends ConsumerWidget {
     final subtitle = children.length > 1 || childName == null || childName.isEmpty
         ? l.heroSubtitleAll
         : l.heroSubtitle(childName);
-    final colors = _heroColors(p.isDark);
+    final colors = p.inkGradient;
     const onHero = Colors.white;
     final shape = BorderRadius.circular(Radii.hero);
 
@@ -332,12 +332,6 @@ class _HomeHero extends ConsumerWidget {
     );
   }
 }
-
-/// Fountain-pen ink: navy where the nib starts, royal blue as it spreads,
-/// a brighter blue where it pools. A shade deeper at night.
-List<Color> _heroColors(bool dark) => dark
-    ? const [Color(0xFF0F1850), Color(0xFF1C3398), Color(0xFF2B49C0)]
-    : const [Color(0xFF15206A), Color(0xFF2747C8), Color(0xFF3E63E6)];
 
 /// Frosted white on the hero: chips, the date, the single-child card.
 class _Glass extends StatelessWidget {

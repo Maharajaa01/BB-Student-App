@@ -190,12 +190,17 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Same ink as the bottom bar's selected pill, so wide screens match phones.
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: p.surface,
-        indicatorColor: p.tint(p.primary),
-        selectedIconTheme: IconThemeData(color: p.ink(p.primary)),
+        indicatorColor: p.royalInk,
+        indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.pill)),
+        selectedIconTheme: const IconThemeData(color: Colors.white),
         unselectedIconTheme: IconThemeData(color: p.textSecondary),
-        selectedLabelTextStyle: textTheme.labelMedium?.copyWith(color: p.ink(p.primary), fontWeight: FontWeight.w700),
+        selectedLabelTextStyle: textTheme.labelMedium?.copyWith(
+          color: p.isDark ? p.blue : p.royalInk,
+          fontWeight: FontWeight.w700,
+        ),
         unselectedLabelTextStyle: textTheme.labelMedium?.copyWith(color: p.textSecondary),
       ),
       filledButtonTheme: FilledButtonThemeData(

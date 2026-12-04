@@ -145,6 +145,16 @@ class AppPalette {
     onInkBand: Color(0xFFFFFFFF),
   );
 
+  /// Fountain-pen ink: navy where the nib starts, royal blue as it spreads,
+  /// a brighter blue where it pools. A shade deeper at night. The Home hero
+  /// and the selected tab are written in it.
+  List<Color> get inkGradient => isDark
+      ? const [Color(0xFF0F1850), Color(0xFF1C3398), Color(0xFF2B49C0)]
+      : const [Color(0xFF15206A), Color(0xFF2747C8), Color(0xFF3E63E6)];
+
+  /// The royal blue at the heart of [inkGradient], for solid ink fills.
+  Color get royalInk => inkGradient[1];
+
   static AppPalette of(Brightness b) => b == Brightness.dark ? dark : light;
 
   /// Soft fill behind an icon or a chip in [hue].

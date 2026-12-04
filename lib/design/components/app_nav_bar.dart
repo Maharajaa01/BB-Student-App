@@ -11,8 +11,10 @@ class AppNavItem {
   final String label;
 }
 
-/// The bottom tab bar. Labels always stay on one line (long or large text
-/// shrinks to fit), so icons never shift out of line.
+/// The bottom tab bar, on paper: the selected tab sits in a pill of the
+/// Home hero's fountain-pen ink that slides from tab to tab. Labels always
+/// stay on one line (long or large text shrinks to fit), so icons never
+/// shift out of line. Four tabs fit at 320 px.
 class AppNavBar extends StatelessWidget {
   const AppNavBar({super.key, required this.items, required this.selectedIndex, required this.onSelected});
 
@@ -20,32 +22,102 @@ class AppNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
+  /// Height of the bar above the safe area.
+  static const height = 68.0;
+
+  static const _pillWidth = 60.0;
+  static const _pillHeight = 34.0;
+  static const _pillTop = 8.0;
+
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(Theme.of(context).brightness);
+    final duration = Motion.of(context, Motion.slow);
     return DecoratedBox(
+      // Lifts the bar off the scrolling page without a heavy edge.
       decoration: BoxDecoration(
-        color: p.surface,
-        border: Border(top: BorderSide(color: p.hairline)),
+        boxShadow: [
+          BoxShadow(
+            color: p.shadow.withValues(alpha: p.isDark ? 0.35 : 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 68,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: _NavButton(
-                    item: items[i],
-                    selected: i == selectedIndex,
-                    onTap: () => onSelected(i),
-                    palette: p,
-                  ),
-                ),
-            ],
+      child: Material(
+        color: p.surface,
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.hairline))),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: height,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final tab = constraints.maxWidth / items.length;
+                  final pill = _pillWidth.clamp(0.0, tab - 8);
+                  return Stack(
+                    children: [
+                      AnimatedPositionedDirectional(
+                        duration: duration,
+                        curve: Motion.emphasized,
+                        start: tab * selectedIndex + (tab - pill) / 2,
+                        top: _pillTop,
+                        width: pill,
+                        height: _pillHeight,
+                        child: _InkPill(palette: p),
+                      ),
+                      Row(
+                        children: [
+                          for (var i = 0; i < items.length; i++)
+                            Expanded(
+                              child: _NavButton(
+                                item: items[i],
+                                selected: i == selectedIndex,
+                                onTap: () => onSelected(i),
+                                palette: p,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The selected tab's backdrop: the hero's ink gradient, with a soft pool of
+/// the same blue beneath it.
+class _InkPill extends StatelessWidget {
+  const _InkPill({required this.palette});
+
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.pill),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: p.inkGradient,
+          stops: const [0, 0.55, 1],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: p.royalInk.withValues(alpha: p.isDark ? 0.45 : 0.32),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
     );
   }
@@ -62,8 +134,10 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = palette;
-    final color = selected ? p.ink(p.primary) : p.textSecondary;
     final duration = Motion.of(context, Motion.normal);
+    // Royal-blue ink on paper; the paler blue at night, where deep ink would sink.
+    final labelColor = selected ? (p.isDark ? p.blue : p.royalInk) : p.textSecondary;
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
     return Semantics(
       button: true,
       selected: selected,
@@ -73,51 +147,51 @@ class _NavButton extends StatelessWidget {
         onTap: onTap,
         containedInkWell: true,
         highlightShape: BoxShape.rectangle,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: duration,
-              curve: Motion.standard,
-              width: selected ? 60 : 44,
-              height: 32,
-              decoration: BoxDecoration(
-                color: selected ? p.tint(p.primary) : Colors.transparent,
-                borderRadius: BorderRadius.circular(Radii.pill),
-              ),
-              child: AnimatedSwitcher(
-                duration: duration,
-                child: Icon(
-                  selected ? item.selectedIcon : item.icon,
-                  key: ValueKey(selected),
-                  color: color,
-                  size: 24,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: SizedBox(
-                height: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15).scale(17),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: AnimatedDefaultTextStyle(
+        child: Padding(
+          padding: const EdgeInsets.only(top: AppNavBar._pillTop),
+          child: Column(
+            children: [
+              SizedBox(
+                height: AppNavBar._pillHeight,
+                child: Center(
+                  child: AnimatedSwitcher(
                     duration: duration,
-                    style: Theme.of(context).textTheme.labelMedium!.copyWith(
-                          color: color,
-                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                        ),
-                    child: Text(
-                      item.label,
-                      maxLines: 1,
-                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
+                    switchInCurve: Motion.spring,
+                    transitionBuilder: (child, animation) => ScaleTransition(
+                      scale: Tween(begin: 0.7, end: 1.0).animate(animation),
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
+                    child: Icon(
+                      selected ? item.selectedIcon : item.icon,
+                      key: ValueKey(selected),
+                      color: selected ? Colors.white : p.textSecondary,
+                      size: 24,
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: SizedBox(
+                  height: scaler.scale(17),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: AnimatedDefaultTextStyle(
+                      duration: duration,
+                      curve: Motion.standard,
+                      style: Theme.of(context).textTheme.labelMedium!.copyWith(
+                            color: labelColor,
+                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            letterSpacing: selected ? 0.1 : 0,
+                          ),
+                      child: Text(item.label, maxLines: 1, softWrap: false, textScaler: scaler),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
