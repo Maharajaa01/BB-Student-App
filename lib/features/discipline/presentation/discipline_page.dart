@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/ist.dart';
 import '../../../core/utils/style_color.dart';
@@ -11,6 +10,10 @@ import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
 import '../../academics/application/academics_providers.dart';
 import '../../academics/data/academics_models.dart';
+import '../../../design/components/surfaces.dart';
+import '../../academics/application/academics_tab.dart';
+import '../../academics/presentation/academic_sections.dart';
+import '../../../design/animations/entrance.dart';
 
 class DisciplinePage extends ConsumerWidget {
   const DisciplinePage({super.key, required this.student});
@@ -23,10 +26,12 @@ class DisciplinePage extends ConsumerWidget {
     return CachedBody<DisciplineData>(
       value: value,
       onRefresh: () => ref.read(disciplineProvider(student).notifier).refresh(),
+      header: const AcademicsSectionTitle(tab: AcademicsTab.discipline),
       builder: (context, d) {
         final l = context.l10n;
+        final p = context.palette;
         final past = d.pastMonths;
-        return [
+        return staggered([
           const SizedBox(height: Spacing.sm),
           _MonthCard(month: d.thisMonth, data: d, title: l.thisMonth, big: true),
           if (past.isNotEmpty) ...[
@@ -45,11 +50,12 @@ class DisciplinePage extends ConsumerWidget {
                   for (var i = 0; i < d.latePermissions.length; i++) ...[
                     if (i > 0) const Divider(indent: 16, endIndent: 16),
                     ListTile(
-                      leading: const Icon(Icons.schedule_rounded),
+                      leading: IconBadge(icon: Icons.schedule_rounded, hue: p.orange, size: 36),
                       title: Text(
-                        [Fmt.date(d.latePermissions[i].date), Fmt.time(d.latePermissions[i].time)]
-                            .where((s) => s.isNotEmpty)
-                            .join(' · '),
+                        [
+                          Fmt.date(d.latePermissions[i].date),
+                          Fmt.time(d.latePermissions[i].time),
+                        ].where((s) => s.isNotEmpty).join(' · '),
                       ),
                       subtitle: d.latePermissions[i].reason == null ? null : Text(d.latePermissions[i].reason!),
                     ),
@@ -67,7 +73,7 @@ class DisciplinePage extends ConsumerWidget {
                   for (var i = 0; i < d.disciplinePermissions.length; i++) ...[
                     if (i > 0) const Divider(indent: 16, endIndent: 16),
                     ListTile(
-                      leading: const Icon(Icons.event_available_rounded),
+                      leading: IconBadge(icon: Icons.event_available_rounded, hue: p.blue, size: 36),
                       title: Text(_range(d.disciplinePermissions[i])),
                       subtitle: d.disciplinePermissions[i].remarks == null
                           ? null
@@ -80,7 +86,7 @@ class DisciplinePage extends ConsumerWidget {
           ],
           const SizedBox(height: Spacing.md),
           Text(l.disciplineFooter, style: context.text.bodySmall, textAlign: TextAlign.center),
-        ];
+        ]);
       },
     );
   }
@@ -162,7 +168,7 @@ class _MonthCard extends StatelessWidget {
                     Icon(
                       f.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                       size: 20,
-                      color: f.done ? BrandColors.success : context.appColors.textSecondary,
+                      color: f.done ? context.palette.green : context.palette.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -228,7 +234,7 @@ class ThresholdTrack extends StatelessWidget {
                   Positioned(
                     left: x(v) - 1,
                     top: 0,
-                    child: Container(width: 2, height: 12, color: context.colors.onSurface.withValues(alpha: 0.5)),
+                    child: Container(width: 2, height: 12, color: context.palette.textPrimary.withValues(alpha: 0.5)),
                   ),
                   // Just the number under each mark: short enough never to collide.
                   if (showLabels)
@@ -239,7 +245,7 @@ class ThresholdTrack extends StatelessWidget {
                       child: Text(
                         '$v',
                         textAlign: TextAlign.center,
-                        style: context.text.labelSmall?.copyWith(color: context.appColors.textSecondary),
+                        style: context.text.labelSmall?.copyWith(color: context.palette.textSecondary),
                         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1),
                       ),
                     ),
@@ -259,7 +265,7 @@ class ThresholdTrack extends StatelessWidget {
                   for (final (v, label) in marks)
                     Text(
                       l.thresholdAt(label, v),
-                      style: context.text.labelSmall?.copyWith(color: context.appColors.textSecondary),
+                      style: context.text.labelSmall?.copyWith(color: context.palette.textSecondary),
                     ),
                 ],
               ),

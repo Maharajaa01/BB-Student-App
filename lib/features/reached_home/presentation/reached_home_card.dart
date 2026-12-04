@@ -4,7 +4,6 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/ist.dart';
 import '../../../core/utils/style_color.dart';
@@ -242,10 +241,10 @@ class _AskCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.priority_high_rounded, size: 16, color: Colors.white),
+                  Icon(Icons.priority_high_rounded, size: 16, color: p.onInkBand),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text(l.pastUsualTime, style: context.text.labelLarge?.copyWith(color: Colors.white)),
+                    child: Text(l.pastUsualTime, style: context.text.labelLarge?.copyWith(color: p.onInkBand)),
                   ),
                 ],
               ),
@@ -619,8 +618,8 @@ class _SuccessCheck extends StatelessWidget {
                 child: Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: p.isDark ? p.green : BrandColors.success, shape: BoxShape.circle),
-                  child: Icon(Icons.check_rounded, color: p.isDark ? p.onSafety : Colors.white, size: 26),
+                  decoration: BoxDecoration(color: p.green, shape: BoxShape.circle),
+                  child: Icon(Icons.check_rounded, color: p.isDark ? p.onSafety : p.onInkBand, size: 26),
                 ),
               ),
             ],

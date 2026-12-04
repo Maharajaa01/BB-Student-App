@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/colors.dart';
 import '../../../core/grade/grade.dart';
 import '../../../core/grade/grade_widgets.dart';
 import '../../../core/utils/formatters.dart';
@@ -18,6 +17,9 @@ import '../../../core/widgets/states.dart';
 import '../../academics/application/academics_providers.dart';
 import '../../academics/data/academics_models.dart';
 import '../../academics/presentation/academics_screen.dart';
+import '../../academics/application/academics_tab.dart';
+import '../../academics/presentation/academic_sections.dart';
+import '../../../design/animations/entrance.dart';
 import '../../home/presentation/home_screen.dart' show localizedAttendanceStatus;
 
 class AttendancePage extends ConsumerWidget {
@@ -33,25 +35,28 @@ class AttendancePage extends ConsumerWidget {
     return CachedBody<AttendanceData>(
       value: value,
       onRefresh: () => ref.read(attendanceProvider(arg).notifier).refresh(),
-      header: MonthPicker(
-        months: value.value?.data.months ?? const [],
-        selected: month,
-        onChanged: ref.read(academicsMonthProvider.notifier).set,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AcademicsSectionTitle(tab: AcademicsTab.attendance),
+          MonthPicker(
+            months: value.value?.data.months ?? const [],
+            selected: month,
+            onChanged: ref.read(academicsMonthProvider.notifier).set,
+          ),
+        ],
       ),
       builder: (context, d) {
         final l = context.l10n;
         if (d.workingDays == 0 && d.days.isEmpty) {
-          return [EmptyState(message: l.noAttendanceThisMonth, icon: Icons.event_note_outlined)];
+          return [EmptyState(message: l.noAttendanceThisMonth, icon: Icons.event_note_rounded)];
         }
-        return [
+        return staggered([
           _Summary(data: d),
           const SizedBox(height: Spacing.md),
           _Calendar(data: d, month: month),
-          if (d.trend.length > 1) ...[
-            SectionHeader(l.attendanceTrend),
-            _Trend(points: d.trend),
-          ],
-        ];
+          if (d.trend.length > 1) ...[SectionHeader(l.attendanceTrend), _Trend(points: d.trend)],
+        ]);
       },
     );
   }
@@ -65,8 +70,10 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final p = context.palette;
     return GradeSummaryCard(
       area: GradeArea.attendance,
+      showTitle: false,
       percentage: data.percentage,
       details: [
         Text(l.daysPresentOf(data.attended, data.workingDays), style: context.text.bodyMedium),
@@ -83,9 +90,9 @@ class _Summary extends StatelessWidget {
       footer: [
         MiniStatWrap(
           children: [
-            MiniStat(value: '${data.present}', label: l.statusPresent, color: BrandColors.success),
-            MiniStat(value: '${data.absent}', label: l.statusAbsent, color: data.absent > 0 ? BrandColors.danger : null),
-            MiniStat(value: '${data.late}', label: l.statusLate, color: data.late > 0 ? BrandColors.warning : null),
+            MiniStat(value: '${data.present}', label: l.statusPresent, color: p.green),
+            MiniStat(value: '${data.absent}', label: l.statusAbsent, color: data.absent > 0 ? p.red : null),
+            MiniStat(value: '${data.late}', label: l.statusLate, color: data.late > 0 ? p.orange : null),
             MiniStat(value: '${data.earlyOuts}', label: l.earlyOuts),
           ],
         ),
@@ -112,7 +119,7 @@ class _Streak extends StatelessWidget {
           Icon(
             Icons.local_fire_department_rounded,
             size: 18,
-            color: highlight && value > 0 ? BrandColors.warning : context.appColors.textSecondary,
+            color: highlight && value > 0 ? context.palette.orange : context.palette.textSecondary,
           ),
           const SizedBox(width: 2),
           Text('$value', style: context.text.titleSmall),
@@ -134,14 +141,17 @@ class _Calendar extends StatelessWidget {
   Widget build(BuildContext context) {
     final first = Ist.parseMonth(month) ?? Ist.today();
     final last = DateTime(first.year, first.month + 1, 0);
-    final byDay = {for (final d in data.days) if (d.date != null) Ist.dateKey(d.date!): d};
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final byDay = {
+      for (final d in data.days)
+        if (d.date != null) Ist.dateKey(d.date!): d,
+    };
+    final p = context.palette;
     final locale = (Intl.defaultLocale ?? 'en').startsWith('ta') ? 'ta' : 'en_US';
 
     Widget dayCell(DateTime day, {bool outside = false}) {
       final rec = byDay[Ist.dateKey(day)];
       final style = rec == null ? null : StatusStyle.parse(rec.style);
-      final colors = style == null ? null : StyleColors.of(style, dark ? Brightness.dark : Brightness.light);
+      final colors = style == null ? null : StyleColors.ofPalette(style, p);
       final today = Ist.dateKey(day) == Ist.dateKey(Ist.today());
       return Semantics(
         label: '${Fmt.date(day)}${rec?.status == null ? '' : ', ${localizedAttendanceStatus(context, rec!.status!)}'}',
@@ -153,12 +163,12 @@ class _Calendar extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors?.background,
             borderRadius: BorderRadius.circular(10),
-            border: today ? Border.all(color: context.colors.onSurface, width: 1.5) : null,
+            border: today ? Border.all(color: p.textPrimary, width: 1.5) : null,
           ),
           child: Text(
             '${day.day}',
             style: context.text.bodyMedium?.copyWith(
-              color: outside ? context.appColors.hairline : (colors?.foreground ?? context.colors.onSurface),
+              color: outside ? p.hairline : (colors?.foreground ?? p.textPrimary),
               fontWeight: rec != null ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
@@ -183,8 +193,8 @@ class _Calendar extends StatelessWidget {
             // Tall enough for large text; long (Tamil) day names shrink rather than wrap.
             daysOfWeekHeight: MediaQuery.textScalerOf(context).scale(16) + 6,
             daysOfWeekStyle: DaysOfWeekStyle(
-              weekdayStyle: context.text.labelSmall!.copyWith(color: context.appColors.textSecondary),
-              weekendStyle: context.text.labelSmall!.copyWith(color: context.appColors.textSecondary),
+              weekdayStyle: context.text.labelSmall!.copyWith(color: p.textSecondary),
+              weekendStyle: context.text.labelSmall!.copyWith(color: p.textSecondary),
             ),
             calendarBuilders: CalendarBuilders(
               dowBuilder: (context, day) => Center(
@@ -195,7 +205,7 @@ class _Calendar extends StatelessWidget {
                     child: Text(
                       DateFormat.E(locale).format(day),
                       maxLines: 1,
-                      style: context.text.labelSmall!.copyWith(color: context.appColors.textSecondary),
+                      style: context.text.labelSmall!.copyWith(color: p.textSecondary),
                     ),
                   ),
                 ),
@@ -229,7 +239,7 @@ class _Calendar extends StatelessWidget {
                     Container(
                       width: 10,
                       height: 10,
-                      decoration: BoxDecoration(color: style.color, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: style.hueIn(p), shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 4),
                     Text(label, style: context.text.bodySmall),
@@ -295,7 +305,7 @@ class _Trend extends StatelessWidget {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: 25,
-                getDrawingHorizontalLine: (_) => FlLine(color: context.appColors.hairline, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => FlLine(color: context.palette.hairline, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -343,8 +353,9 @@ class _Trend extends StatelessWidget {
                         toY: (points[i].percentage ?? 0).clamp(0, 100).toDouble(),
                         width: 18,
                         borderRadius: BorderRadius.circular(6),
-                        color: (Grade.of(points[i].percentage)?.color ?? BrandColors.muted)
-                            .withValues(alpha: i == points.length - 1 ? 1 : 0.55),
+                        color: (Grade.of(points[i].percentage)?.color ?? context.palette.textTertiary).withValues(
+                          alpha: i == points.length - 1 ? 1 : 0.55,
+                        ),
                       ),
                     ],
                   ),

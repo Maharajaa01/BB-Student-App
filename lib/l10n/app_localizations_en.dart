@@ -1289,4 +1289,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journeyNotYet => 'not yet';
+
+  @override
+  String get loginAudienceLabel => 'Who is signing in?';
+
+  @override
+  String get loginAsParent => 'Parent';
+
+  @override
+  String get loginAsStudent => 'Student';
+
+  @override
+  String get loginStudentTagline =>
+      'Your attendance, tests and marks, shared with your family in one place.';
+
+  @override
+  String get loginStudentSubtitle =>
+      'Students sign in with their parent\'s mobile number and password.';
+
+  @override
+  String get feesYearPaid => 'Year paid';
+
+  @override
+  String feesYearPaidSemantics(String percent) {
+    return '$percent of this year\'s fees paid';
+  }
+
+  @override
+  String get feesAllPaidNote => 'Nothing to pay right now. Thank you!';
+
+  @override
+  String get gpsSettling => 'Improving accuracy…';
+
+  @override
+  String get gpsAccuracyLabel => 'GPS accuracy';
 }

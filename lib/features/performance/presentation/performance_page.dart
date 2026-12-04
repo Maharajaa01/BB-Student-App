@@ -13,9 +13,13 @@ import '../../../core/widgets/states.dart';
 import '../../academics/application/academics_providers.dart';
 import '../../academics/data/academics_models.dart';
 import '../../academics/presentation/academics_screen.dart';
+import '../../academics/application/academics_tab.dart';
+import '../../academics/presentation/academic_sections.dart';
+import '../../../design/animations/entrance.dart';
 
-/// A percentage's colour on the management's five-step scale.
-Color gradeColor(double? score) => Grade.of(score)?.color ?? StatusStyle.muted.color;
+/// A percentage's colour on the management's five-step scale; the theme's
+/// muted ink when there is no score.
+Color gradeColor(BuildContext context, double? score) => Grade.of(score)?.color ?? StatusStyle.muted.resolve(context);
 
 class PerformancePage extends ConsumerWidget {
   const PerformancePage({super.key, required this.student});
@@ -30,29 +34,28 @@ class PerformancePage extends ConsumerWidget {
     return CachedBody<PerformanceData>(
       value: value,
       onRefresh: () => ref.read(performanceProvider(arg).notifier).refresh(),
-      header: MonthPicker(
-        months: value.value?.data.months ?? const [],
-        selected: month,
-        onChanged: ref.read(academicsMonthProvider.notifier).set,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AcademicsSectionTitle(tab: AcademicsTab.performance),
+          MonthPicker(
+            months: value.value?.data.months ?? const [],
+            selected: month,
+            onChanged: ref.read(academicsMonthProvider.notifier).set,
+          ),
+        ],
       ),
       builder: (context, d) {
         final l = context.l10n;
         final cards = d.cards.where((c) => c.entries > 0).toList();
         if (cards.isEmpty && d.days.isEmpty) {
-          return [EmptyState(message: l.noPerformanceThisMonth, icon: Icons.menu_book_outlined)];
+          return [EmptyState(message: l.noPerformanceThisMonth, icon: Icons.menu_book_rounded)];
         }
-        return [
-          GradeSummaryCard(
-            area: GradeArea.study,
-            percentage: d.overallScore,
-            caption: l.overallScoreHint,
-          ),
+        return staggered([
+          GradeSummaryCard(area: GradeArea.study, percentage: d.overallScore, caption: l.overallScoreHint),
           for (final c in cards) ...[const SizedBox(height: Spacing.md), _CategoryCard(card: c)],
-          if (d.days.isNotEmpty) ...[
-            SectionHeader(l.dayByDay),
-            for (final day in d.days) _DayGroup(day: day),
-          ],
-        ];
+          if (d.days.isNotEmpty) ...[SectionHeader(l.dayByDay), for (final day in d.days) _DayGroup(day: day)],
+        ]);
       },
     );
   }
@@ -65,7 +68,7 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = gradeColor(card.score);
+    final color = gradeColor(context, card.score);
     return AppCard(
       semanticLabel: '${card.label ?? card.category}: ${Fmt.percent(card.score)}',
       child: Column(
@@ -85,11 +88,7 @@ class _CategoryCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               for (final r in card.results)
-                StatusChip(
-                  label: '${r.result ?? ''} · ${r.count}',
-                  style: StatusStyle.parse(r.style),
-                  dense: true,
-                ),
+                StatusChip(label: '${r.result ?? ''} · ${r.count}', style: StatusStyle.parse(r.style), dense: true),
             ],
           ),
         ],

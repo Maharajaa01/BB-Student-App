@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/colors.dart';
 import '../../../core/grade/grade.dart';
 import '../../../core/grade/grade_widgets.dart';
 import '../../../core/utils/formatters.dart';
@@ -16,6 +15,9 @@ import '../../../core/widgets/states.dart';
 import '../../academics/application/academics_providers.dart';
 import '../../academics/data/academics_models.dart';
 import '../../academics/presentation/academics_screen.dart';
+import '../../academics/application/academics_tab.dart';
+import '../../academics/presentation/academic_sections.dart';
+import '../../../design/animations/entrance.dart';
 import '../../home/presentation/home_screen.dart' show localizedTestResult;
 import '../../performance/presentation/performance_page.dart' show gradeColor;
 
@@ -32,17 +34,25 @@ class TestsPage extends ConsumerWidget {
     return CachedBody<TestsData>(
       value: value,
       onRefresh: () => ref.read(testsProvider(arg).notifier).refresh(),
-      header: MonthPicker(
-        months: value.value?.data.months ?? const [],
-        selected: month,
-        onChanged: ref.read(academicsMonthProvider.notifier).set,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AcademicsSectionTitle(tab: AcademicsTab.tests),
+          MonthPicker(
+            months: value.value?.data.months ?? const [],
+            selected: month,
+            onChanged: ref.read(academicsMonthProvider.notifier).set,
+          ),
+        ],
       ),
       builder: (context, d) {
         final l = context.l10n;
-        if (d.tests.isEmpty) return [EmptyState(message: l.noTestsThisMonth, icon: Icons.assignment_outlined)];
-        return [
+        final p = context.palette;
+        if (d.tests.isEmpty) return [EmptyState(message: l.noTestsThisMonth, icon: Icons.assignment_rounded)];
+        return staggered([
           GradeSummaryCard(
             area: GradeArea.tests,
+            showTitle: false,
             percentage: d.averagePercentage,
             caption: l.averageMarks,
             footer: [
@@ -50,8 +60,8 @@ class TestsPage extends ConsumerWidget {
                 children: [
                   MiniStat(value: '${d.testsTaken}', label: l.testsTaken),
                   MiniStat(value: Fmt.percent(d.passRate), label: l.passRate),
-                  MiniStat(value: '${d.fullMarks}', label: l.fullMarks, color: BrandColors.success),
-                  MiniStat(value: '${d.failed}', label: l.resultFail, color: d.failed > 0 ? BrandColors.danger : null),
+                  MiniStat(value: '${d.fullMarks}', label: l.fullMarks, color: p.green),
+                  MiniStat(value: '${d.failed}', label: l.resultFail, color: d.failed > 0 ? p.red : null),
                 ],
               ),
             ],
@@ -74,7 +84,7 @@ class TestsPage extends ConsumerWidget {
             TestTile(test: t, onTap: t.testId == null ? null : () => context.push(Routes.test(t.testId!))),
             const SizedBox(height: Spacing.sm),
           ],
-        ];
+        ]);
       },
     );
   }
@@ -89,7 +99,8 @@ class _SubjectBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Semantics(
-      label: '${stat.subject}: ${Fmt.percent(stat.averagePercentage)}, ${l.testsCount(stat.tests)}, ${l.failedCount(stat.failed)}',
+      label:
+          '${stat.subject}: ${Fmt.percent(stat.averagePercentage)}, ${l.testsCount(stat.tests)}, ${l.failedCount(stat.failed)}',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +111,7 @@ class _SubjectBar extends StatelessWidget {
               if (stat.failed > 0) ...[
                 Text(
                   l.failedCount(stat.failed),
-                  style: context.text.labelMedium?.copyWith(color: BrandColors.danger),
+                  style: context.text.labelMedium?.copyWith(color: context.palette.ink(context.palette.red)),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -108,7 +119,7 @@ class _SubjectBar extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          ProgressBar(value: (stat.averagePercentage ?? 0) / 100, color: gradeColor(stat.averagePercentage)),
+          ProgressBar(value: (stat.averagePercentage ?? 0) / 100, color: gradeColor(context, stat.averagePercentage)),
         ],
       ),
     );
@@ -127,7 +138,7 @@ class TestTile extends StatelessWidget {
     final muted = test.notTaken;
     final style = test.style != null ? StatusStyle.parse(test.style) : testResultStyle(test.result);
     final hasMarks = test.marksObtained != null && test.totalMarks != null;
-    final fg = muted ? context.appColors.textSecondary : null;
+    final fg = muted ? context.palette.textSecondary : null;
     return Opacity(
       opacity: muted ? 0.7 : 1,
       child: AppCard(

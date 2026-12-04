@@ -1296,4 +1296,39 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get journeyNotYet => 'இன்னும் இல்லை';
+
+  @override
+  String get loginAudienceLabel => 'யார் உள்நுழைகிறார்கள்?';
+
+  @override
+  String get loginAsParent => 'பெற்றோர்';
+
+  @override
+  String get loginAsStudent => 'மாணவர்';
+
+  @override
+  String get loginStudentTagline =>
+      'உங்கள் வருகை, தேர்வுகள், மதிப்பெண்கள் — உங்கள் குடும்பத்துடன் ஒரே இடத்தில்.';
+
+  @override
+  String get loginStudentSubtitle =>
+      'மாணவர்கள் தங்கள் பெற்றோரின் மொபைல் எண் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.';
+
+  @override
+  String get feesYearPaid => 'ஆண்டில் செலுத்தியது';
+
+  @override
+  String feesYearPaidSemantics(String percent) {
+    return 'இந்த ஆண்டுக் கட்டணத்தில் $percent செலுத்தப்பட்டது';
+  }
+
+  @override
+  String get feesAllPaidNote =>
+      'இப்போது செலுத்த வேண்டியது எதுவும் இல்லை. நன்றி!';
+
+  @override
+  String get gpsSettling => 'துல்லியம் மேம்படுகிறது…';
+
+  @override
+  String get gpsAccuracyLabel => 'GPS துல்லியம்';
 }

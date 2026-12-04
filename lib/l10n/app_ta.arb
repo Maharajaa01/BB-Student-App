@@ -325,5 +325,15 @@
   "journeyEnded": "முடிவு",
   "journeyHome": "வீடு",
   "journeySemantics": "வகுப்பு தொடக்கம் {start}, வகுப்பு முடிவு {end}, வீடு {home}.",
-  "journeyNotYet": "இன்னும் இல்லை"
+  "journeyNotYet": "இன்னும் இல்லை",
+  "loginAudienceLabel": "யார் உள்நுழைகிறார்கள்?",
+  "loginAsParent": "பெற்றோர்",
+  "loginAsStudent": "மாணவர்",
+  "loginStudentTagline": "உங்கள் வருகை, தேர்வுகள், மதிப்பெண்கள் — உங்கள் குடும்பத்துடன் ஒரே இடத்தில்.",
+  "loginStudentSubtitle": "மாணவர்கள் தங்கள் பெற்றோரின் மொபைல் எண் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.",
+  "feesYearPaid": "ஆண்டில் செலுத்தியது",
+  "feesYearPaidSemantics": "இந்த ஆண்டுக் கட்டணத்தில் {percent} செலுத்தப்பட்டது",
+  "feesAllPaidNote": "இப்போது செலுத்த வேண்டியது எதுவும் இல்லை. நன்றி!",
+  "gpsSettling": "துல்லியம் மேம்படுகிறது…",
+  "gpsAccuracyLabel": "GPS துல்லியம்"
 }

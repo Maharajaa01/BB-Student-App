@@ -28,7 +28,10 @@ class _EntranceState extends State<Entrance> with SingleTickerProviderStateMixin
     final total = delay + Motion.slow;
     final start = delay.inMicroseconds / total.inMicroseconds;
     _c = AnimationController(vsync: this, duration: total)..forward();
-    _curve = CurvedAnimation(parent: _c!, curve: Interval(start, 1, curve: Motion.standard));
+    _curve = CurvedAnimation(
+      parent: _c!,
+      curve: Interval(start, 1, curve: Motion.standard),
+    );
   }
 
   late Animation<double> _curve;
@@ -54,6 +57,16 @@ class _EntranceState extends State<Entrance> with SingleTickerProviderStateMixin
       },
     );
   }
+}
+
+/// Wraps each of [children] in an [Entrance], one stagger step apart from
+/// [first]. Plain spacers ([SizedBox]) pass through and take no step.
+List<Widget> staggered(List<Widget> children, {int first = 0}) {
+  var index = first;
+  return [
+    for (final child in children)
+      if (child is SizedBox) child else Entrance(index: index++, child: child),
+  ];
 }
 
 /// A number that counts up to [value] when first shown and eases to new values.

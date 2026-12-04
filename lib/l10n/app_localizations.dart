@@ -2053,6 +2053,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not yet'**
   String get journeyNotYet;
+
+  /// No description provided for @loginAudienceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is signing in?'**
+  String get loginAudienceLabel;
+
+  /// No description provided for @loginAsParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get loginAsParent;
+
+  /// No description provided for @loginAsStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get loginAsStudent;
+
+  /// No description provided for @loginStudentTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your attendance, tests and marks, shared with your family in one place.'**
+  String get loginStudentTagline;
+
+  /// No description provided for @loginStudentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Students sign in with their parent\'s mobile number and password.'**
+  String get loginStudentSubtitle;
+
+  /// No description provided for @feesYearPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Year paid'**
+  String get feesYearPaid;
+
+  /// No description provided for @feesYearPaidSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of this year\'s fees paid'**
+  String feesYearPaidSemantics(String percent);
+
+  /// No description provided for @feesAllPaidNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pay right now. Thank you!'**
+  String get feesAllPaidNote;
+
+  /// No description provided for @gpsSettling.
+  ///
+  /// In en, this message translates to:
+  /// **'Improving accuracy…'**
+  String get gpsSettling;
+
+  /// No description provided for @gpsAccuracyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS accuracy'**
+  String get gpsAccuracyLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -1,12 +1,13 @@
-import 'package:bb_academy_parent/app/theme/colors.dart';
 import 'package:bb_academy_parent/core/utils/formatters.dart';
 import 'package:bb_academy_parent/core/utils/ist.dart';
 import 'package:bb_academy_parent/core/utils/json.dart';
 import 'package:bb_academy_parent/core/utils/style_color.dart';
 import 'package:bb_academy_parent/core/utils/version.dart';
+import 'package:bb_academy_parent/design/theme/app_palette.dart';
 import 'package:bb_academy_parent/features/auth/data/auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart' show Brightness;
 
 void main() {
   group('version comparison', () {
@@ -40,11 +41,17 @@ void main() {
 
   group('style -> colour', () {
     test('maps every server style key', () {
-      expect(StatusStyle.parse('success').color, BrandColors.success);
-      expect(StatusStyle.parse('info').color, BrandColors.info);
-      expect(StatusStyle.parse('warning').color, BrandColors.warning);
-      expect(StatusStyle.parse('danger').color, BrandColors.danger);
-      expect(StatusStyle.parse('muted').color, BrandColors.muted);
+      expect(StatusStyle.parse('success').color, AppPalette.light.green);
+      expect(StatusStyle.parse('info').color, AppPalette.light.blue);
+      expect(StatusStyle.parse('warning').color, AppPalette.light.orange);
+      expect(StatusStyle.parse('danger').color, AppPalette.light.red);
+      expect(StatusStyle.parse('muted').color, AppPalette.light.textTertiary);
+    });
+
+    test('follows the dark palette', () {
+      expect(StatusStyle.success.hueIn(AppPalette.dark), AppPalette.dark.green);
+      expect(StatusStyle.danger.hueIn(AppPalette.dark), AppPalette.dark.red);
+      expect(StyleColors.of(StatusStyle.info, Brightness.dark).accent, AppPalette.dark.blue);
     });
 
     test('unknown or missing keys are muted', () {

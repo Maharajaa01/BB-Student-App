@@ -14,6 +14,7 @@ import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
 import '../../../design/animations/entrance.dart';
+import '../../../design/components/press_scale.dart';
 import '../../../design/components/section_icons.dart';
 import '../../../design/components/surfaces.dart';
 import '../../academics/application/academics_tab.dart';
@@ -66,13 +67,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final l = context.l10n;
 
     final header = <Widget>[
-      _HomeHero(
-        parentName: ref.watch(parentNameProvider),
-        childName: child?.firstName,
-        manyChildren: ref.watch(childListProvider).length > 1,
+      Entrance(
+        child: _HomeHero(
+          parentName: ref.watch(parentNameProvider),
+          childName: child?.firstName,
+          manyChildren: ref.watch(childListProvider).length > 1,
+        ),
       ),
       const SizedBox(height: Spacing.md),
-      const ChildSwitcher(),
+      const Entrance(index: 1, child: ChildSwitcher()),
       const _UpdateBanner(),
     ];
 
@@ -80,7 +83,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Children not loaded yet, failed, or none on this number.
       final List<Widget> body;
       if (children.hasValue) {
-        body = [EmptyState(message: l.noChildren, icon: Icons.family_restroom_rounded)];
+        body = [
+          Entrance(
+            index: 2,
+            child: EmptyState(message: l.noChildren, icon: Icons.family_restroom_rounded),
+          ),
+        ];
       } else if (children.hasError) {
         body = [ErrorState(error: children.error, onRetry: _refresh)];
       } else {
@@ -266,14 +274,18 @@ class _HomeHero extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Spacing.sm),
-          IconButton(
-            tooltip: l.settings,
-            onPressed: () => context.push(Routes.settings),
-            style: IconButton.styleFrom(
-              backgroundColor: p.surface,
-              side: BorderSide(color: p.hairline),
+          PressScale(
+            scale: 0.9,
+            child: IconButton(
+              tooltip: l.settings,
+              onPressed: () => context.push(Routes.settings),
+              style: IconButton.styleFrom(
+                backgroundColor: p.surface,
+                side: BorderSide(color: p.hairline),
+                focusColor: p.tint(p.primary),
+              ),
+              icon: Icon(Icons.settings_rounded, color: p.textSecondary, size: 22),
             ),
-            icon: Icon(Icons.settings_rounded, color: p.textSecondary, size: 22),
           ),
         ],
       ),
@@ -328,23 +340,26 @@ class _UpdateBannerState extends ConsumerState<_UpdateBanner> {
     final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.md),
-      child: AppCard(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-        child: Row(
-          children: [
-            IconBadge(icon: Icons.system_update_rounded, hue: context.palette.purple, size: 36),
-            const SizedBox(width: 12),
-            Expanded(child: Text(l.updateAvailable, style: context.text.bodyMedium)),
-            TextButton(onPressed: openStore, child: Text(l.update)),
-            IconButton(
-              tooltip: l.dismiss,
-              icon: const Icon(Icons.close_rounded),
-              onPressed: () {
-                prefs.setDismissedUpdateVersion(latest);
-                setState(() => _hidden = true);
-              },
-            ),
-          ],
+      child: Entrance(
+        index: 1,
+        child: AppCard(
+          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+          child: Row(
+            children: [
+              IconBadge(icon: Icons.system_update_rounded, hue: context.palette.purple, size: 36),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l.updateAvailable, style: context.text.bodyMedium)),
+              TextButton(onPressed: openStore, child: Text(l.update)),
+              IconButton(
+                tooltip: l.dismiss,
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () {
+                  prefs.setDismissedUpdateVersion(latest);
+                  setState(() => _hidden = true);
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

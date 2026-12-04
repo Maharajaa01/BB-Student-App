@@ -1,8 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/colors.dart';
+import '../../design/theme/app_palette.dart';
+import '../widgets/context_ext.dart';
 
 /// The `style` key every API response carries, in one place.
+///
+/// Colours come from [AppPalette], so every chip, dot and bar follows the
+/// Light / Dark / System theme. Management grade colours
+/// (`core/grade/grade.dart`) are separate and never recoloured here.
 enum StatusStyle {
   success,
   info,
@@ -18,13 +23,21 @@ enum StatusStyle {
         _ => StatusStyle.muted,
       };
 
-  Color get color => switch (this) {
-        StatusStyle.success => BrandColors.success,
-        StatusStyle.info => BrandColors.info,
-        StatusStyle.warning => BrandColors.warning,
-        StatusStyle.danger => BrandColors.danger,
-        StatusStyle.muted => BrandColors.muted,
+  /// This style's hue in [p].
+  Color hueIn(AppPalette p) => switch (this) {
+        StatusStyle.success => p.green,
+        StatusStyle.info => p.blue,
+        StatusStyle.warning => p.orange,
+        StatusStyle.danger => p.red,
+        StatusStyle.muted => p.textTertiary,
       };
+
+  /// This style's hue for the theme in force at [context].
+  Color resolve(BuildContext context) => hueIn(context.palette);
+
+  /// The hue in the light palette, for code with no [BuildContext].
+  /// Widgets should prefer [resolve] so dark mode gets its own tuned hue.
+  Color get color => hueIn(AppPalette.light);
 }
 
 /// Foreground and tinted background for a chip of [style].
@@ -37,9 +50,11 @@ class StyleColors {
   /// The full-strength colour (bars, rings, dots).
   final Color accent;
 
-  factory StyleColors.of(StatusStyle style, Brightness brightness) {
-    final accent = style.color;
-    if (brightness == Brightness.dark) {
+  /// Colours for [style] in palette [p]: text darkened (light) or lightened
+  /// (dark) for contrast, on a soft tint of the same hue.
+  factory StyleColors.ofPalette(StatusStyle style, AppPalette p) {
+    final accent = style.hueIn(p);
+    if (p.isDark) {
       return StyleColors(
         Color.lerp(accent, Colors.white, 0.45)!,
         accent.withValues(alpha: 0.22),
@@ -53,8 +68,11 @@ class StyleColors {
     );
   }
 
+  factory StyleColors.of(StatusStyle style, Brightness brightness) =>
+      StyleColors.ofPalette(style, AppPalette.of(brightness));
+
   factory StyleColors.fromContext(BuildContext context, StatusStyle style) =>
-      StyleColors.of(style, Theme.of(context).brightness);
+      StyleColors.ofPalette(style, context.palette);
 }
 
 /// Attendance band keys -> style.

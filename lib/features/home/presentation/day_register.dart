@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/grade/grade.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
+import '../../../design/animations/entrance.dart';
+import '../../../design/components/progress_ring.dart';
 import '../../../design/components/surfaces.dart';
 import '../data/dashboard_models.dart';
 
@@ -35,11 +36,14 @@ class RegisterEntry {
   /// Needs the parent's attention: shown first, as an alert.
   final bool urgent;
 
-  /// Status colour when something about this entry needs attention.
+  /// Status colour when something about this entry needs attention: the
+  /// margin stroke of an urgent row. The icon keeps the area's [hue], so a
+  /// fee alert (green icon, red stroke) never looks like a discipline alert
+  /// (orange icon, orange stroke).
   final Color? mark;
   final Color? figureColor;
 
-  /// 0–1, drawn as a ring (e.g. days attended).
+  /// 0–1, drawn as a [ProgressRing] round the icon (e.g. days attended).
   final double? ratio;
   final Color? ratioColor;
   final VoidCallback? onTap;
@@ -64,12 +68,21 @@ class DayRegister extends StatelessWidget {
     final l = context.l10n;
     final urgent = entries.where((e) => e.urgent).toList();
     final routine = entries.where((e) => !e.urgent).toList();
+    // Stagger: each heading, then its rows one after another.
+    var next = firstIndex;
+    int take([int n = 1]) => (next += n) - n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (urgent.isNotEmpty) ...[_Heading(l.needsAttention), _Panel(entries: urgent, urgent: true)],
-        ?between,
-        if (routine.isNotEmpty) ...[_Heading(l.todayOverview), _Panel(entries: routine)],
+        if (urgent.isNotEmpty) ...[
+          Entrance(index: take(), child: _Heading(l.needsAttention)),
+          _Panel(entries: urgent, urgent: true, firstIndex: take(urgent.length)),
+        ],
+        if (between != null) Entrance(index: take(), child: between!),
+        if (routine.isNotEmpty) ...[
+          Entrance(index: take(), child: _Heading(l.todayOverview)),
+          _Panel(entries: routine, firstIndex: take(routine.length)),
+        ],
       ],
     );
   }
@@ -91,10 +104,13 @@ class _Heading extends StatelessWidget {
 
 /// One panel, one row per entry, ruled by hairlines.
 class _Panel extends StatelessWidget {
-  const _Panel({required this.entries, this.urgent = false});
+  const _Panel({required this.entries, required this.firstIndex, this.urgent = false});
 
   final List<RegisterEntry> entries;
   final bool urgent;
+
+  /// Stagger position of the first row.
+  final int firstIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +122,11 @@ class _Panel extends StatelessWidget {
         children: [
           for (var i = 0; i < entries.length; i++) ...[
             if (i > 0) Divider(height: 1, indent: urgent ? 20 : 68, color: p.hairline),
-            _Row(entry: entries[i], urgent: urgent),
+            Entrance(
+              index: firstIndex + i,
+              offset: 8,
+              child: _Row(entry: entries[i], urgent: urgent),
+            ),
           ],
         ],
       ),
@@ -130,7 +150,7 @@ class _Row extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!urgent) ...[IconBadge(icon: e.icon, hue: e.hue, size: 40), const SizedBox(width: 14)],
+          if (!urgent) ...[_Leading(entry: e), const SizedBox(width: 14)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,7 +162,7 @@ class _Row extends StatelessWidget {
                     Expanded(
                       child: Row(
                         children: [
-                          if (urgent) ...[Icon(e.icon, size: 18, color: p.ink(tone)), const SizedBox(width: 8)],
+                          if (urgent) ...[Icon(e.icon, size: 18, color: p.ink(e.hue)), const SizedBox(width: 8)],
                           Flexible(
                             child: Text(
                               e.label,
@@ -165,10 +185,6 @@ class _Row extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (e.ratio != null) ...[
-                  const SizedBox(height: 8),
-                  ProgressBar(value: e.ratio!, color: e.ratioColor ?? e.hue, height: 5),
-                ],
                 if (e.note != null && e.note!.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(e.note!, style: context.text.bodySmall, maxLines: 4, overflow: TextOverflow.ellipsis),
@@ -191,8 +207,9 @@ class _Row extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: e.onTap,
+        focusColor: p.tint(e.hue),
         child: urgent
-            // The teacher's margin mark: a red (or orange) stroke down the left edge.
+            // The teacher's margin mark: a stroke in the alert's colour down the left edge.
             ? Stack(
                 children: [
                   row,
@@ -212,6 +229,31 @@ class _Row extends StatelessWidget {
               )
             : row,
       ),
+    );
+  }
+}
+
+/// The row's icon: a ring filling to [RegisterEntry.ratio] round the icon
+/// when there is one, the plain badge otherwise. Both are 40 wide, so the
+/// rules between rows line up.
+class _Leading extends StatelessWidget {
+  const _Leading({required this.entry});
+
+  final RegisterEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = entry;
+    final p = context.palette;
+    final ratio = e.ratio;
+    if (ratio == null) return IconBadge(icon: e.icon, hue: e.hue, size: 40);
+    return ProgressRing(
+      value: ratio,
+      size: 40,
+      stroke: 4,
+      color: e.ratioColor ?? e.hue,
+      trackColor: p.tint(e.hue),
+      child: Icon(e.icon, size: 18, color: p.ink(e.hue)),
     );
   }
 }
@@ -272,7 +314,8 @@ List<RegisterEntry> registerEntries(
       label: due ? l.feesDue : l.tabFees,
       figure: due ? Fmt.money(fees.dueNow) : l.allPaid,
       icon: Icons.account_balance_wallet_rounded,
-      hue: p.orange,
+      // Fees are green, Discipline orange: the two alerts never share a colour.
+      hue: p.green,
       urgent: due,
       figureColor: due ? p.ink(p.red) : p.ink(p.green),
       mark: due ? p.red : null,

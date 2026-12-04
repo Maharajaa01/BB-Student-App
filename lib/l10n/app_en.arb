@@ -898,5 +898,16 @@
       }
     }
   },
-  "journeyNotYet": "not yet"
+  "journeyNotYet": "not yet",
+  "loginAudienceLabel": "Who is signing in?",
+  "loginAsParent": "Parent",
+  "loginAsStudent": "Student",
+  "loginStudentTagline": "Your attendance, tests and marks, shared with your family in one place.",
+  "loginStudentSubtitle": "Students sign in with their parent's mobile number and password.",
+  "feesYearPaid": "Year paid",
+  "feesYearPaidSemantics": "{percent} of this year's fees paid",
+  "@feesYearPaidSemantics": {"placeholders": {"percent": {"type": "String"}}},
+  "feesAllPaidNote": "Nothing to pay right now. Thank you!",
+  "gpsSettling": "Improving accuracy…",
+  "gpsAccuracyLabel": "GPS accuracy"
 }

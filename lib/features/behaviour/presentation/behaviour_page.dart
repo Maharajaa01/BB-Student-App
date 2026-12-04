@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/colors.dart';
 import '../../../core/grade/grade.dart';
 import '../../../core/grade/grade_widgets.dart';
 import '../../../core/utils/formatters.dart';
@@ -14,6 +13,9 @@ import '../../../core/widgets/states.dart';
 import '../../academics/application/academics_providers.dart';
 import '../../academics/data/academics_models.dart';
 import '../../academics/presentation/academics_screen.dart';
+import '../../academics/application/academics_tab.dart';
+import '../../academics/presentation/academic_sections.dart';
+import '../../../design/animations/entrance.dart';
 
 class BehaviourPage extends ConsumerWidget {
   const BehaviourPage({super.key, required this.student});
@@ -28,27 +30,35 @@ class BehaviourPage extends ConsumerWidget {
     return CachedBody<BehaviourData>(
       value: value,
       onRefresh: () => ref.read(behaviourProvider(arg).notifier).refresh(),
-      header: MonthPicker(
-        months: value.value?.data.months ?? const [],
-        selected: month,
-        onChanged: ref.read(academicsMonthProvider.notifier).set,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AcademicsSectionTitle(tab: AcademicsTab.behaviour),
+          MonthPicker(
+            months: value.value?.data.months ?? const [],
+            selected: month,
+            onChanged: ref.read(academicsMonthProvider.notifier).set,
+          ),
+        ],
       ),
       builder: (context, d) {
         final l = context.l10n;
+        final p = context.palette;
         if (d.gradedDays == 0 && d.incidents.isEmpty) {
-          return [EmptyState(message: l.noBehaviourGraded, icon: Icons.emoji_emotions_outlined)];
+          return [EmptyState(message: l.noBehaviourGraded, icon: Icons.emoji_emotions_rounded)];
         }
-        return [
+        return staggered([
           GradeSummaryCard(
             area: GradeArea.discipline,
+            showTitle: false,
             percentage: d.goodPercentage,
             caption: l.goodDaysShare,
             footer: [
               MiniStatWrap(
                 children: [
-                  MiniStat(value: '${d.goodDays}', label: l.good, color: BrandColors.success),
-                  MiniStat(value: '${d.disciplineDays}', label: l.disciplineRemark, color: BrandColors.warning),
-                  MiniStat(value: '${d.criticalDays}', label: l.critical, color: BrandColors.danger),
+                  MiniStat(value: '${d.goodDays}', label: l.good, color: p.green),
+                  MiniStat(value: '${d.disciplineDays}', label: l.disciplineRemark, color: p.orange),
+                  MiniStat(value: '${d.criticalDays}', label: l.critical, color: p.red),
                 ],
               ),
             ],
@@ -68,11 +78,8 @@ class BehaviourPage extends ConsumerWidget {
           if (d.incidents.isEmpty)
             EmptyState(message: l.noBehaviourRemarks, icon: Icons.celebration_rounded)
           else
-            for (final i in d.incidents) ...[
-              _IncidentCard(incident: i),
-              const SizedBox(height: Spacing.sm),
-            ],
-        ];
+            for (final i in d.incidents) ...[_IncidentCard(incident: i), const SizedBox(height: Spacing.sm)],
+        ]);
       },
     );
   }
@@ -101,9 +108,7 @@ class _IncidentCard extends StatelessWidget {
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: [
-                for (final r in incident.reasons) StatusChip(label: r, style: StatusStyle.muted, dense: true),
-              ],
+              children: [for (final r in incident.reasons) StatusChip(label: r, style: StatusStyle.muted, dense: true)],
             ),
           ],
           if (incident.remarks != null) ...[

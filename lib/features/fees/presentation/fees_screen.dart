@@ -1,17 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../app/theme/colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/style_color.dart';
 import '../../../core/widgets/child_widgets.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
+import '../../../design/animations/entrance.dart';
 import '../../../design/components/highlight.dart';
+import '../../../design/components/progress_ring.dart';
+import '../../../design/components/surfaces.dart';
 import '../../home/application/children.dart';
 import '../application/fees_providers.dart';
 import '../data/fees_models.dart';
@@ -23,30 +27,54 @@ class FeesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final p = context.palette;
     final child = ref.watch(selectedChildProvider);
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: Spacing.sm),
-        Semantics(header: true, child: Text(l.tabFees, style: context.text.headlineMedium)),
+        Entrance(
+          child: Row(
+            children: [
+              IconBadge(icon: Icons.account_balance_wallet_rounded, hue: p.green, size: 40),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(header: true, child: Text(l.tabFees, style: context.text.headlineMedium)),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: Spacing.md),
-        const ChildSwitcher(),
+        const Entrance(index: 1, child: ChildSwitcher()),
       ],
     );
     if (child == null) {
       return SafeArea(
         bottom: false,
-        child: ListView(padding: const EdgeInsets.all(Spacing.screen), children: [header]),
+        child: _Constrained(
+          child: ListView(padding: const EdgeInsets.all(Spacing.screen), children: [header]),
+        ),
       );
     }
     return SafeArea(
       bottom: false,
-      child: CachedBody<FeesData>(
-        value: ref.watch(feesProvider(child.id)),
-        onRefresh: () => ref.read(feesProvider(child.id).notifier).refresh(),
-        header: header,
-        loading: const ShimmerLoader(blocks: [200, 64, 64, 64]),
-        builder: (context, d) => _content(context, d),
+      child: _Constrained(
+        child: CachedBody<FeesData>(
+          value: ref.watch(feesProvider(child.id)),
+          onRefresh: () => ref.read(feesProvider(child.id).notifier).refresh(),
+          header: header,
+          loading: const ShimmerLoader(blocks: [200, 64, 64, 64]),
+          builder: (context, d) => [
+            // Switching child cross-fades the fees; their entrance plays once per child.
+            AnimatedSwitcher(
+              duration: Motion.of(context, Motion.normal),
+              child: KeyedSubtree(
+                key: ValueKey(child.id),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _content(context, d)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -60,7 +88,7 @@ class FeesScreen extends ConsumerWidget {
             if (m.group == g) m,
         ],
     };
-    return [
+    final items = <Widget>[
       _SummaryCard(data: d),
       if (d.yearlyPlan != null) ...[const SizedBox(height: Spacing.md), _YearlyPlanCard(plan: d.yearlyPlan!)],
       for (final (group, title) in [
@@ -84,7 +112,7 @@ class FeesScreen extends ConsumerWidget {
         ],
       if (d.months.isEmpty) ...[
         const SizedBox(height: Spacing.md),
-        EmptyState(message: l.noFeeMonths, icon: Icons.receipt_long_outlined),
+        EmptyState(message: l.noFeeMonths, icon: Icons.receipt_long_rounded),
       ],
       SectionHeader(
         l.receipts,
@@ -93,11 +121,48 @@ class FeesScreen extends ConsumerWidget {
             : TextButton(onPressed: () => context.push(Routes.receipts), child: Text(l.seeAll)),
       ),
       if (d.recentReceipts.isEmpty)
-        EmptyState(message: l.noReceipts, icon: Icons.receipt_long_outlined)
+        EmptyState(message: l.noReceipts, icon: Icons.receipt_long_rounded)
       else
         for (final r in d.recentReceipts) ...[ReceiptTile(receipt: r), const SizedBox(height: Spacing.sm)],
     ];
+    // Spacers take no stagger step; everything else fades in after the header.
+    var index = 2;
+    return [
+      for (final item in items)
+        if (item is SizedBox) item else Entrance(index: index++, child: item),
+    ];
   }
+}
+
+/// Keeps content to a readable width on tablets and the web.
+class _Constrained extends StatelessWidget {
+  const _Constrained({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: Spacing.maxContentWidth),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Share of the year's fees settled, 0–1, or null when it cannot be told.
+/// The yearly plan's amounts when there is one, otherwise the months settled.
+double? yearPaidRatio(FeesData d) {
+  final plan = d.yearlyPlan;
+  final amount = plan?.amount;
+  if (plan != null && amount != null && amount > 0 && plan.pending != null) {
+    return ((amount - plan.pending!) / amount).clamp(0.0, 1.0);
+  }
+  if (d.months.isEmpty) return null;
+  final settled = d.months.where((m) => feeStatusStyle(m.status) == StatusStyle.success).length;
+  return settled / d.months.length;
 }
 
 class _SummaryCard extends StatelessWidget {
@@ -108,40 +173,65 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final p = context.palette;
     final due = data.dueNow > 0;
+    final ratio = yearPaidRatio(data);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(l.dueNow, style: context.text.labelLarge)),
-              if (data.scholarship) StatusChip(label: l.scholarship, style: StatusStyle.info, dense: true),
-            ],
-          ),
-          const SizedBox(height: 4),
-          if (due)
-            // The figure a parent opens Fees for, under the highlighter. The
-            // overdue chip below carries the urgency, so the amount stays ink.
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Highlight(
-                child: Text(
-                  Fmt.money(data.dueNow),
-                  style: context.text.displaySmall?.copyWith(color: context.palette.onHighlighter),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(l.dueNow, style: context.text.labelLarge)),
+                        if (data.scholarship) StatusChip(label: l.scholarship, style: StatusStyle.info, dense: true),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    AnimatedSwitcher(
+                      duration: Motion.of(context, Motion.normal),
+                      layoutBuilder: (current, previous) =>
+                          Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
+                      child: due
+                          // The figure a parent opens Fees for, under the highlighter
+                          // (the screen's one highlight). The overdue chip below
+                          // carries the urgency, so the amount stays ink.
+                          ? Padding(
+                              key: const ValueKey('due'),
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Highlight(
+                                child: Text(
+                                  Fmt.money(data.dueNow),
+                                  style: context.text.displaySmall?.copyWith(color: p.onHighlighter),
+                                ),
+                              ),
+                            )
+                          : Column(
+                              key: const ValueKey('paid'),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l.allPaid, style: context.text.displaySmall?.copyWith(color: p.ink(p.green))),
+                                const SizedBox(height: 2),
+                                Text(
+                                  l.feesAllPaidNote,
+                                  style: context.text.bodySmall?.copyWith(color: p.textSecondary),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ],
                 ),
               ),
-            )
-          else
-            Row(
-              children: [
-                Flexible(
-                  child: Text(l.allPaid, style: context.text.displaySmall?.copyWith(color: BrandColors.success)),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.check_circle_rounded, color: BrandColors.success, size: 28),
-              ],
-            ),
+              const SizedBox(width: Spacing.sm),
+              if (!due) const _PaidStamp() else if (ratio != null) _YearRing(ratio: ratio),
+            ],
+          ),
           if (data.overdueMonths > 0) ...[
             const SizedBox(height: 8),
             StatusChip(label: l.monthsOverdue(data.overdueMonths), style: StatusStyle.danger),
@@ -150,12 +240,13 @@ class _SummaryCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.storefront_outlined, size: 18, color: context.appColors.textSecondary),
+                Icon(Icons.storefront_rounded, size: 18, color: p.textSecondary),
                 const SizedBox(width: 6),
                 Expanded(child: Text(l.payAtOffice, style: context.text.bodySmall)),
               ],
             ),
           ],
+          if (!due && ratio != null) ...[const SizedBox(height: Spacing.md), _YearBar(ratio: ratio)],
           const SizedBox(height: Spacing.md),
           const Divider(),
           if (data.nextDue != null)
@@ -177,6 +268,189 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
+/// The year's fees settled, as a ring with the percentage inside.
+class _YearRing extends StatelessWidget {
+  const _YearRing({required this.ratio});
+
+  final double ratio;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final percent = Fmt.percent((ratio * 100).roundToDouble());
+    return Semantics(
+      label: l.feesYearPaidSemantics(percent),
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          ProgressRing(
+            value: ratio,
+            size: 64,
+            stroke: 6,
+            color: p.green,
+            trackColor: p.tint(p.green),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(
+                  percent,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: Fonts.display,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    color: p.ink(p.green),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 84),
+            child: Text(
+              l.feesYearPaid,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.labelSmall?.copyWith(color: p.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// With nothing due the stamp takes the ring's place; the year's share
+/// moves below as a bar.
+class _YearBar extends StatelessWidget {
+  const _YearBar({required this.ratio});
+
+  final double ratio;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final percent = Fmt.percent((ratio * 100).roundToDouble());
+    return Semantics(
+      label: l.feesYearPaidSemantics(percent),
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(l.feesYearPaid, style: context.text.labelMedium)),
+              Text(percent, style: context.text.labelMedium?.copyWith(color: p.ink(p.green))),
+            ],
+          ),
+          const SizedBox(height: 6),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: ratio),
+            duration: Motion.of(context, Motion.reveal),
+            curve: Motion.emphasized,
+            builder: (context, v, _) => ProgressBar(value: v, color: p.green, height: 6),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A rubber "paid" stamp that lands with a little bounce: a double ring,
+/// a tick and a few flecks of ink, all in the Fees green.
+class _PaidStamp extends StatelessWidget {
+  const _PaidStamp();
+
+  static const _size = 76.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final stamp = CustomPaint(
+      size: const Size.square(_size),
+      painter: _StampPainter(ink: p.green, fleck: p.highlighter),
+    );
+    return ExcludeSemantics(
+      child: !Motion.enabled(context)
+          ? stamp
+          : TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: Motion.slow * 2,
+              curve: Motion.spring,
+              builder: (context, t, child) => Opacity(
+                opacity: t.clamp(0.0, 1.0),
+                child: Transform.scale(scale: 1.4 - 0.4 * t, child: child),
+              ),
+              child: stamp,
+            ),
+    );
+  }
+}
+
+class _StampPainter extends CustomPainter {
+  const _StampPainter({required this.ink, required this.fleck});
+
+  final Color ink;
+  final Color fleck;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(-0.2);
+
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = ink.withValues(alpha: 0.9);
+    canvas.drawCircle(Offset.zero, r - 6, stroke..strokeWidth = 3);
+    canvas.drawCircle(Offset.zero, r - 12, stroke..strokeWidth = 1.2);
+    canvas.drawCircle(Offset.zero, r - 14, Paint()..color = ink.withValues(alpha: 0.1));
+
+    // Dots round the band between the rings, like a stamp's border.
+    final dots = Paint()..color = ink.withValues(alpha: 0.55);
+    for (var i = 0; i < 16; i++) {
+      final a = i * math.pi * 2 / 16;
+      canvas.drawCircle(Offset(math.cos(a), math.sin(a)) * (r - 9), 0.9, dots);
+    }
+
+    // The tick.
+    final s = r * 0.42;
+    canvas.drawPath(
+      Path()
+        ..moveTo(-s * 0.95, s * 0.05)
+        ..lineTo(-s * 0.25, s * 0.7)
+        ..lineTo(s * 1.0, -s * 0.65),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = ink,
+    );
+    canvas.restore();
+
+    // A few flecks thrown off the stamp.
+    for (final (dx, dy, rad, color) in [
+      (0.92, 0.12, 2.6, fleck),
+      (0.06, 0.2, 2.0, ink.withValues(alpha: 0.6)),
+      (0.84, 0.9, 1.8, ink.withValues(alpha: 0.6)),
+      (0.14, 0.88, 2.4, fleck),
+    ]) {
+      canvas.drawCircle(Offset(size.width * dx, size.height * dy), rad, Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StampPainter old) => old.ink != ink || old.fleck != fleck;
+}
+
 class _YearlyPlanCard extends StatelessWidget {
   const _YearlyPlanCard({required this.plan});
 
@@ -185,14 +459,21 @@ class _YearlyPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final p = context.palette;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l.yearlyPlan, style: context.text.titleMedium),
+          Row(
+            children: [
+              IconBadge(icon: Icons.event_repeat_rounded, hue: p.green, size: 32),
+              const SizedBox(width: 10),
+              Expanded(child: Text(l.yearlyPlan, style: context.text.titleMedium)),
+            ],
+          ),
           InfoRow(label: l.planAmount, value: Fmt.money(plan.amount)),
           InfoRow(label: l.pending, value: Fmt.money(plan.pending)),
-          for (final p in plan.payments) InfoRow(label: Fmt.date(p.date), value: Fmt.money(p.amount)),
+          for (final pay in plan.payments) InfoRow(label: Fmt.date(pay.date), value: Fmt.money(pay.amount)),
         ],
       ),
     );
@@ -222,6 +503,7 @@ class _MonthRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final p = context.palette;
     final outstanding = month.outstanding ?? 0;
     final lines = [
       if (month.paidOn != null)
@@ -260,9 +542,7 @@ class _MonthRow extends StatelessWidget {
             children: [
               Text(
                 Fmt.money(outstanding > 0 ? outstanding : month.amount),
-                style: context.text.titleMedium?.copyWith(
-                  color: outstanding > 0 && month.isDue ? BrandColors.danger : null,
-                ),
+                style: context.text.titleMedium?.copyWith(color: outstanding > 0 && month.isDue ? p.ink(p.red) : null),
               ),
               if (outstanding > 0 && (month.amount ?? 0) != outstanding)
                 Text(l.ofAmount(Fmt.money(month.amount)), style: context.text.bodySmall),

@@ -20,8 +20,8 @@ class ShimmerLoader extends StatefulWidget {
 }
 
 class _ShimmerLoaderState extends State<ShimmerLoader> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1300))..repeat();
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300))
+    ..repeat();
 
   @override
   void dispose() {
@@ -65,8 +65,10 @@ class _ShimmerLoaderState extends State<ShimmerLoader> with SingleTickerProvider
   }
 }
 
+/// Nothing to show: an open exercise book with the section's icon on the
+/// page, and a line saying why. Drawn, not an asset, so it follows the theme.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.message, this.icon = Icons.inbox_outlined, this.action});
+  const EmptyState({super.key, required this.message, this.icon = Icons.inbox_rounded, this.action});
 
   final String message;
   final IconData icon;
@@ -74,16 +76,31 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Spacing.xl, horizontal: Spacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 76,
-            height: 76,
-            decoration: BoxDecoration(color: context.palette.tint(context.palette.primary), shape: BoxShape.circle),
-            child: Icon(icon, size: 36, color: context.palette.ink(context.palette.primary)),
+          ExcludeSemantics(
+            child: SizedBox(
+              width: 132,
+              height: 96,
+              child: CustomPaint(
+                painter: _NotebookPainter(
+                  cover: p.primary,
+                  page: p.surface,
+                  rule: p.blue.withValues(alpha: p.isDark ? 0.28 : 0.22),
+                  margin: p.red.withValues(alpha: 0.45),
+                  edge: p.hairline,
+                  shadow: p.shadow.withValues(alpha: p.isDark ? 0.4 : 0.08),
+                ),
+                child: Align(
+                  alignment: const Alignment(0.42, 0.05),
+                  child: Icon(icon, size: 30, color: p.ink(p.primary).withValues(alpha: 0.75)),
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: Spacing.md),
           Text(message, textAlign: TextAlign.center, style: context.text.bodyLarge),
@@ -92,6 +109,94 @@ class EmptyState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// An open, ruled exercise book seen from above: two pages on a cover, a red
+/// margin line on the left page and blue rules on both.
+class _NotebookPainter extends CustomPainter {
+  const _NotebookPainter({
+    required this.cover,
+    required this.page,
+    required this.rule,
+    required this.margin,
+    required this.edge,
+    required this.shadow,
+  });
+
+  final Color cover;
+  final Color page;
+  final Color rule;
+  final Color margin;
+  final Color edge;
+  final Color shadow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final mid = w / 2;
+
+    // Shadow and cover.
+    canvas.drawRRect(RRect.fromLTRBR(4, 8, w - 4, h, const Radius.circular(10)), Paint()..color = shadow);
+    canvas.drawRRect(RRect.fromLTRBR(2, 4, w - 2, h - 4, const Radius.circular(9)), Paint()..color = cover);
+
+    // Pages, each a little lifted at the outer corner.
+    final pagePaint = Paint()..color = page;
+    final edgePaint = Paint()
+      ..color = edge
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final left = Path()
+      ..moveTo(mid, 6)
+      ..quadraticBezierTo(mid * 0.55, 0, 8, 4)
+      ..lineTo(8, h - 10)
+      ..quadraticBezierTo(mid * 0.55, h - 14, mid, h - 8)
+      ..close();
+    final right = Path()
+      ..moveTo(mid, 6)
+      ..quadraticBezierTo(mid * 1.45, 0, w - 8, 4)
+      ..lineTo(w - 8, h - 10)
+      ..quadraticBezierTo(mid * 1.45, h - 14, mid, h - 8)
+      ..close();
+    for (final page in [left, right]) {
+      canvas.drawPath(page, pagePaint);
+      canvas.drawPath(page, edgePaint);
+    }
+
+    // Rules, then the red margin on the left page.
+    final rules = Paint()
+      ..color = rule
+      ..strokeWidth = 1;
+    for (var y = 20.0; y < h - 14; y += 10) {
+      canvas.drawLine(Offset(14, y), Offset(mid - 5, y + 1), rules);
+      canvas.drawLine(Offset(mid + 5, y + 1), Offset(w - 14, y), rules);
+    }
+    canvas.drawLine(
+      const Offset(22, 8),
+      Offset(22, h - 12),
+      Paint()
+        ..color = margin
+        ..strokeWidth = 1.2,
+    );
+
+    // The fold.
+    canvas.drawLine(
+      Offset(mid, 6),
+      Offset(mid, h - 8),
+      Paint()
+        ..color = edge
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_NotebookPainter old) =>
+      old.cover != cover ||
+      old.page != page ||
+      old.rule != rule ||
+      old.margin != margin ||
+      old.edge != edge ||
+      old.shadow != shadow;
 }
 
 class ErrorState extends StatelessWidget {

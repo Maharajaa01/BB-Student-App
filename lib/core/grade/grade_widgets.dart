@@ -18,6 +18,7 @@ class GradeSummaryCard extends StatelessWidget {
     this.caption,
     this.details = const [],
     this.footer = const [],
+    this.showTitle = true,
   });
 
   final GradeArea area;
@@ -32,6 +33,11 @@ class GradeSummaryCard extends StatelessWidget {
   /// Shown at the bottom of the card, under a divider (mini stats).
   final List<Widget> footer;
 
+  /// Off where the page already names the area right above the card (the
+  /// Academics section headers), so the name isn't said twice. Screen
+  /// readers still hear it in the card's label.
+  final bool showTitle;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -40,11 +46,7 @@ class GradeSummaryCard extends StatelessWidget {
     final headline = grade == null ? null : area.headline(l, grade);
 
     return AppCard(
-      semanticLabel: [
-        area.title(l),
-        Fmt.percent(percentage),
-        if (grade != null) area.label(l, grade),
-      ].join(', '),
+      semanticLabel: [area.title(l), Fmt.percent(percentage), if (grade != null) area.label(l, grade)].join(', '),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -54,7 +56,7 @@ class GradeSummaryCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(area.title(l), style: context.text.titleMedium),
+                    if (showTitle) Text(area.title(l), style: context.text.titleMedium),
                     if (caption != null) Text(caption!, style: context.text.bodySmall),
                   ],
                 ),
@@ -185,8 +187,10 @@ class GradePill extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: (dense ? context.text.labelMedium : context.text.labelLarge)
-                  ?.copyWith(color: grade.onColor, fontWeight: FontWeight.w700),
+              style: (dense ? context.text.labelMedium : context.text.labelLarge)?.copyWith(
+                color: grade.onColor,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -218,7 +222,9 @@ class GradeScaleBar extends StatelessWidget {
         children: [
           for (var i = 0; i < steps.length; i++) ...[
             if (i > 0) const SizedBox(width: 4),
-            Expanded(child: _Step(grade: steps[i], label: _short[steps[i]]!, active: steps[i] == current)),
+            Expanded(
+              child: _Step(grade: steps[i], label: _short[steps[i]]!, active: steps[i] == current),
+            ),
           ],
         ],
       ),
@@ -237,10 +243,7 @@ class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
-          height: 16,
-          child: active ? Icon(Icons.arrow_drop_down_rounded, size: 22, color: grade.color) : null,
-        ),
+        SizedBox(height: 16, child: active ? Icon(Icons.arrow_drop_down_rounded, size: 22, color: grade.color) : null),
         AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           height: active ? 12 : 8,
@@ -305,12 +308,7 @@ Future<void> showGradeScale(BuildContext context, {required GradeArea area, Grad
       return ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            Spacing.lg,
-            0,
-            Spacing.lg,
-            Spacing.lg + MediaQuery.paddingOf(ctx).bottom,
-          ),
+          padding: EdgeInsets.fromLTRB(Spacing.lg, 0, Spacing.lg, Spacing.lg + MediaQuery.paddingOf(ctx).bottom),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -322,7 +320,10 @@ Future<void> showGradeScale(BuildContext context, {required GradeArea area, Grad
                   decoration: BoxDecoration(
                     color: g == current ? g.tint(b) : null,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: g == current ? g.color : g.color.withValues(alpha: 0.4), width: g == current ? 2 : 1),
+                    border: Border.all(
+                      color: g == current ? g.color : g.color.withValues(alpha: 0.4),
+                      width: g == current ? 2 : 1,
+                    ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,7 +338,11 @@ Future<void> showGradeScale(BuildContext context, {required GradeArea area, Grad
                           child: Text(
                             l.gradeRange(g.name).replaceAll(' to ', '\nto\n'),
                             textAlign: TextAlign.center,
-                            style: ctx.text.titleSmall?.copyWith(color: g.onColor, fontWeight: FontWeight.w800, height: 1.1),
+                            style: ctx.text.titleSmall?.copyWith(
+                              color: g.onColor,
+                              fontWeight: FontWeight.w800,
+                              height: 1.1,
+                            ),
                           ),
                         ),
                       ),
@@ -355,7 +360,10 @@ Future<void> showGradeScale(BuildContext context, {required GradeArea area, Grad
                                 if (g == current)
                                   Text(
                                     '◀ ${l.gradeYourChild}',
-                                    style: ctx.text.labelMedium?.copyWith(color: g.text(b), fontWeight: FontWeight.w700),
+                                    style: ctx.text.labelMedium?.copyWith(
+                                      color: g.text(b),
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                               ],
                             ),
