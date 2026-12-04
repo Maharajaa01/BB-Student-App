@@ -1323,4 +1323,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gpsAccuracyLabel => 'GPS accuracy';
+
+  @override
+  String feesNextDueNote(String date) {
+    return 'Nothing to pay now. Next due on $date.';
+  }
+
+  @override
+  String get rhStatusWaiting => 'Waiting for you';
+
+  @override
+  String get rhStatusOverdue => 'Running late';
+
+  @override
+  String get rhStatusLocked => 'Opens after class';
+
+  @override
+  String get rhStatusSafe => 'Home safe';
+
+  @override
+  String get rhStatusQuiet => 'No check today';
 }

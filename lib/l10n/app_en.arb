@@ -909,5 +909,12 @@
   "@feesYearPaidSemantics": {"placeholders": {"percent": {"type": "String"}}},
   "feesAllPaidNote": "Nothing to pay right now. Thank you!",
   "gpsSettling": "Improving accuracy…",
-  "gpsAccuracyLabel": "GPS accuracy"
+  "gpsAccuracyLabel": "GPS accuracy",
+  "feesNextDueNote": "Nothing to pay now. Next due on {date}.",
+  "@feesNextDueNote": {"placeholders": {"date": {"type": "String"}}},
+  "rhStatusWaiting": "Waiting for you",
+  "rhStatusOverdue": "Running late",
+  "rhStatusLocked": "Opens after class",
+  "rhStatusSafe": "Home safe",
+  "rhStatusQuiet": "No check today"
 }

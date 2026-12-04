@@ -335,5 +335,11 @@
   "feesYearPaidSemantics": "இந்த ஆண்டுக் கட்டணத்தில் {percent} செலுத்தப்பட்டது",
   "feesAllPaidNote": "இப்போது செலுத்த வேண்டியது எதுவும் இல்லை. நன்றி!",
   "gpsSettling": "துல்லியம் மேம்படுகிறது…",
-  "gpsAccuracyLabel": "GPS துல்லியம்"
+  "gpsAccuracyLabel": "GPS துல்லியம்",
+  "feesNextDueNote": "இப்போது செலுத்த எதுவும் இல்லை. அடுத்த தவணை {date}.",
+  "rhStatusWaiting": "உங்களுக்காகக் காத்திருக்கிறது",
+  "rhStatusOverdue": "தாமதமாகிறது",
+  "rhStatusLocked": "வகுப்புக்குப் பின் திறக்கும்",
+  "rhStatusSafe": "பாதுகாப்பாக வீட்டில்",
+  "rhStatusQuiet": "இன்று சரிபார்ப்பு இல்லை"
 }

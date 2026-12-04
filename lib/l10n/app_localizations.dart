@@ -2113,6 +2113,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GPS accuracy'**
   String get gpsAccuracyLabel;
+
+  /// No description provided for @feesNextDueNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to pay now. Next due on {date}.'**
+  String feesNextDueNote(String date);
+
+  /// No description provided for @rhStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get rhStatusWaiting;
+
+  /// No description provided for @rhStatusOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Running late'**
+  String get rhStatusOverdue;
+
+  /// No description provided for @rhStatusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens after class'**
+  String get rhStatusLocked;
+
+  /// No description provided for @rhStatusSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Home safe'**
+  String get rhStatusSafe;
+
+  /// No description provided for @rhStatusQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'No check today'**
+  String get rhStatusQuiet;
 }
 
 class _AppLocalizationsDelegate

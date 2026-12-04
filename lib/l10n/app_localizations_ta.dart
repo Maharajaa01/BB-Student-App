@@ -1331,4 +1331,24 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get gpsAccuracyLabel => 'GPS துல்லியம்';
+
+  @override
+  String feesNextDueNote(String date) {
+    return 'இப்போது செலுத்த எதுவும் இல்லை. அடுத்த தவணை $date.';
+  }
+
+  @override
+  String get rhStatusWaiting => 'உங்களுக்காகக் காத்திருக்கிறது';
+
+  @override
+  String get rhStatusOverdue => 'தாமதமாகிறது';
+
+  @override
+  String get rhStatusLocked => 'வகுப்புக்குப் பின் திறக்கும்';
+
+  @override
+  String get rhStatusSafe => 'பாதுகாப்பாக வீட்டில்';
+
+  @override
+  String get rhStatusQuiet => 'இன்று சரிபார்ப்பு இல்லை';
 }

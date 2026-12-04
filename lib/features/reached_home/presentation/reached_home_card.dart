@@ -106,79 +106,316 @@ class _ReachedHomeCardState extends State<ReachedHomeCard> {
       ReachedHomeKind.missed ||
       ReachedHomeKind.unknown => _QuietLine(state: s, onHistory: widget.onHistory),
     };
-    // Pending -> confirmed cross-fades instead of jumping.
+    // Pending -> confirmed cross-fades and settles in with a small zoom.
     return AnimatedSwitcher(
       duration: Motion.of(context, Motion.slow),
       switchInCurve: Motion.standard,
       switchOutCurve: Curves.easeIn,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(scale: Tween<double>(begin: 0.96, end: 1).animate(animation), child: child),
+      ),
       layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
       child: card,
     );
   }
 }
 
-/// Top line of the band: shield, "Reached Home", History.
-class _Header extends StatelessWidget {
-  const _Header({required this.color, required this.onHistory});
+/// How a live state looks: its sky (a deep gradient white text reads on),
+/// the accent its status glows in, and the words for that status.
+class _Tone {
+  const _Tone({
+    required this.colors,
+    required this.accent,
+    required this.icon,
+    required this.status,
+    this.pulse = false,
+  });
 
-  final Color color;
+  final List<Color> colors;
+  final Color accent;
+  final IconData icon;
+  final String status;
+
+  /// The status dot breathes while the family is waiting.
+  final bool pulse;
+
+  /// The middle of the gradient: what unpassed journey stops are filled with.
+  Color get mid => colors[colors.length ~/ 2];
+
+  // Deep enough in both themes for white text (WCAG AA) and the mint button.
+  static _Tone of(BuildContext context, ReachedHomeKind kind) {
+    final l = context.l10n;
+    return switch (kind) {
+      ReachedHomeKind.overdue => _Tone(
+        colors: const [Color(0xFF1E1235), Color(0xFF3F1238), Color(0xFF64142F)],
+        accent: _overdueAccent,
+        icon: Icons.notification_important_rounded,
+        status: l.rhStatusOverdue,
+        pulse: true,
+      ),
+      ReachedHomeKind.notYet => _Tone(
+        colors: const [Color(0xFF16213E), Color(0xFF22306A), Color(0xFF2F3F8F)],
+        accent: const Color(0xFFAFC2FF),
+        icon: Icons.lock_clock_rounded,
+        status: l.rhStatusLocked,
+      ),
+      ReachedHomeKind.confirmed => _Tone(
+        colors: const [Color(0xFF04463A), Color(0xFF07614D), Color(0xFF0B7A5E)],
+        accent: _mint,
+        icon: Icons.verified_user_rounded,
+        status: l.rhStatusSafe,
+      ),
+      _ => _Tone(
+        colors: const [Color(0xFF083D4A), Color(0xFF0B5E57), Color(0xFF0F7A64)],
+        accent: _mint,
+        icon: Icons.shield_rounded,
+        status: l.rhStatusWaiting,
+        pulse: true,
+      ),
+    };
+  }
+}
+
+const _mint = Color(0xFF7CF0C6);
+
+/// Coral rather than the paper's red: it has to stand out on a dark sky.
+const _overdueAccent = Color(0xFFFF7A8E);
+
+/// Top line of the band: the state's icon, "Reached Home" with its status
+/// under it, and History.
+class _Header extends StatelessWidget {
+  const _Header({required this.tone, required this.onHistory});
+
+  final _Tone tone;
   final VoidCallback onHistory;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Row(
       children: [
-        Icon(Icons.shield_rounded, color: color, size: 18),
-        const SizedBox(width: 8),
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: tone.accent.withValues(alpha: 0.16),
+            border: Border.all(color: tone.accent.withValues(alpha: 0.45)),
+          ),
+          child: Icon(tone.icon, color: tone.accent, size: 20),
+        ),
+        const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            context.l10n.reachedHomeLabel,
-            style: context.text.labelLarge?.copyWith(color: color),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l10n.reachedHomeLabel,
+                style: context.text.labelLarge?.copyWith(color: p.onInkBand.withValues(alpha: 0.78)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Row(
+                children: [
+                  _StatusDot(color: tone.accent, pulse: tone.pulse),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: AnimatedSwitcher(
+                      duration: Motion.of(context, Motion.normal),
+                      child: Text(
+                        tone.status,
+                        key: ValueKey(tone.status),
+                        style: context.text.labelMedium?.copyWith(color: tone.accent, fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-        _HistoryLink(onTap: onHistory, color: color),
+        _HistoryLink(onTap: onHistory, color: p.onInkBand.withValues(alpha: 0.86)),
       ],
     );
   }
 }
 
-/// The evening as one ink band: what is happening, the journey from class to
-/// home, and the one action. Every live state (waiting, not yet, home) uses it.
-class _Band extends StatelessWidget {
-  const _Band({super.key, required this.state, required this.onHistory, required this.children, this.alarm = false});
+/// A small status light that breathes while waiting (steady under reduced motion).
+class _StatusDot extends StatefulWidget {
+  const _StatusDot({required this.color, required this.pulse});
 
-  final ReachedHomeState state;
+  final Color color;
+  final bool pulse;
+
+  @override
+  State<_StatusDot> createState() => _StatusDotState();
+}
+
+class _StatusDotState extends State<_StatusDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _StatusDot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _sync();
+  }
+
+  void _sync() {
+    if (widget.pulse && Motion.enabled(context)) {
+      if (!_c.isAnimating) _c.repeat();
+    } else {
+      _c
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 12,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = Curves.easeOut.transform(_c.value);
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              if (_c.isAnimating)
+                Container(
+                  width: 6 + 6 * t,
+                  height: 6 + 6 * t,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.color.withValues(alpha: 0.5 * (1 - t)),
+                  ),
+                ),
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The evening as one vivid band: what is happening, the journey from class
+/// to home, and the one action. Every live state (waiting, late, not yet,
+/// home) uses it, each in its own sky.
+class _Band extends StatelessWidget {
+  const _Band({super.key, required this.tone, required this.onHistory, required this.children, this.alarm = false});
+
+  final _Tone tone;
   final VoidCallback onHistory;
   final List<Widget> children;
 
-  /// Overdue: a red edge, so the band reads as urgent even at a glance.
+  /// Overdue: a glowing coral edge, so the band reads as urgent at a glance.
   final bool alarm;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final shape = BorderRadius.circular(Radii.hero);
     return Container(
       decoration: BoxDecoration(
-        color: p.inkBand,
-        borderRadius: BorderRadius.circular(Radii.hero),
-        border: alarm ? Border.all(color: p.red, width: 2) : null,
-        boxShadow: p.isDark ? null : AppSurface.softShadow(p),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 6, 8, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Header(color: p.onInkBand.withValues(alpha: 0.78), onHistory: onHistory),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: tone.colors),
+        borderRadius: shape,
+        border: alarm ? Border.all(color: _overdueAccent, width: 2) : null,
+        boxShadow: [
+          BoxShadow(
+            color: (alarm ? _overdueAccent : tone.colors.last).withValues(alpha: p.isDark ? 0.28 : 0.34),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: CustomPaint(
+          painter: _BandArtPainter(accent: tone.accent),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 8, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Header(tone: tone, onHistory: onHistory),
+                const SizedBox(height: 14),
+                Padding(
+                  padding: const EdgeInsets.only(left: 2, right: 10),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
+}
+
+/// Signal ripples spreading from a little house in the band's corner: the
+/// "safe at home" mark, faint enough to sit behind text.
+class _BandArtPainter extends CustomPainter {
+  const _BandArtPainter({required this.accent});
+
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width - 36, size.height * 0.34);
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    for (var i = 1; i <= 4; i++) {
+      canvas.drawCircle(centre, 26.0 * i, ring..color = Colors.white.withValues(alpha: 0.075 - i * 0.012));
+    }
+    // A soft glow in the accent, low left, so the gradient does not feel flat.
+    canvas.drawCircle(
+      Offset(size.width * 0.08, size.height * 1.02),
+      size.width * 0.42,
+      Paint()
+        ..shader = RadialGradient(colors: [accent.withValues(alpha: 0.16), accent.withValues(alpha: 0)]).createShader(
+          Rect.fromCircle(center: Offset(size.width * 0.08, size.height * 1.02), radius: size.width * 0.42),
+        ),
+    );
+    // The house: roof and walls, with a lit door.
+    const w = 26.0;
+    final base = centre + const Offset(0, 10);
+    final house = Path()
+      ..moveTo(base.dx - w / 2, base.dy)
+      ..lineTo(base.dx - w / 2, base.dy - w * 0.55)
+      ..lineTo(base.dx, base.dy - w * 1.0)
+      ..lineTo(base.dx + w / 2, base.dy - w * 0.55)
+      ..lineTo(base.dx + w / 2, base.dy)
+      ..close();
+    canvas.drawPath(house, Paint()..color = Colors.white.withValues(alpha: 0.07));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(base.dx - 4, base.dy - 11, 8, 11), const Radius.circular(2)),
+      Paint()..color = accent.withValues(alpha: 0.30),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BandArtPainter old) => old.accent != accent;
 }
 
 /// Main line of the band, in the condensed display cut.
@@ -214,12 +451,13 @@ class _AskCard extends StatelessWidget {
     final l = context.l10n;
     final p = context.palette;
     final overdue = state.kind == ReachedHomeKind.overdue;
+    final tone = _Tone.of(context, state.kind);
     final ended = state.endedAt;
-    final soft = p.onInkBand.withValues(alpha: 0.72);
+    final soft = p.onInkBand.withValues(alpha: 0.76);
 
     return _Band(
       key: ValueKey(overdue ? 'rh-overdue' : 'rh-pending'),
-      state: state,
+      tone: tone,
       onHistory: onHistory,
       alarm: overdue,
       children: [
@@ -237,14 +475,17 @@ class _AskCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(color: p.red, borderRadius: BorderRadius.circular(Radii.pill)),
+              decoration: BoxDecoration(color: _overdueAccent, borderRadius: BorderRadius.circular(Radii.pill)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.priority_high_rounded, size: 16, color: p.onInkBand),
+                  const Icon(Icons.priority_high_rounded, size: 16, color: Color(0xFF3A0716)),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text(l.pastUsualTime, style: context.text.labelLarge?.copyWith(color: p.onInkBand)),
+                    child: Text(
+                      l.pastUsualTime,
+                      style: context.text.labelLarge?.copyWith(color: const Color(0xFF3A0716)),
+                    ),
                   ),
                 ],
               ),
@@ -252,42 +493,51 @@ class _AskCard extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 22),
-        JourneyTrack(state: state),
+        JourneyTrack(state: state, surface: tone.mid),
         const SizedBox(height: 22),
         SizedBox(
           height: 60,
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: p.safety,
-              foregroundColor: p.onSafety,
-              disabledBackgroundColor: p.safety.withValues(alpha: 0.55),
-              disabledForegroundColor: p.onSafety,
-              textStyle: context.text.titleLarge?.copyWith(fontSize: 21),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg)),
+          child: DecoratedBox(
+            // The one action glows, so it is the first thing the eye lands on.
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Radii.lg),
+              boxShadow: busy || !state.canConfirm
+                  ? null
+                  : [BoxShadow(color: _mint.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
             ),
-            onPressed: busy || !state.canConfirm
-                ? null
-                : () {
-                    HapticFeedback.mediumImpact();
-                    onConfirm();
-                  },
-            child: AnimatedSwitcher(
-              duration: Motion.of(context, Motion.normal),
-              child: busy
-                  ? SizedBox.square(
-                      key: const ValueKey('busy'),
-                      dimension: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2.5, color: p.onSafety),
-                    )
-                  : Row(
-                      key: const ValueKey('idle'),
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(child: Text(l.reachedHomeButton, overflow: TextOverflow.ellipsis)),
-                        const SizedBox(width: 10),
-                        const Icon(Icons.check_circle_rounded, size: 22),
-                      ],
-                    ),
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: p.isDark ? p.safety : const Color(0xFF9DF2CF),
+                foregroundColor: p.onSafety,
+                disabledBackgroundColor: p.safety.withValues(alpha: 0.55),
+                disabledForegroundColor: p.onSafety,
+                textStyle: context.text.titleLarge?.copyWith(fontSize: 21),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg)),
+              ),
+              onPressed: busy || !state.canConfirm
+                  ? null
+                  : () {
+                      HapticFeedback.mediumImpact();
+                      onConfirm();
+                    },
+              child: AnimatedSwitcher(
+                duration: Motion.of(context, Motion.normal),
+                child: busy
+                    ? SizedBox.square(
+                        key: const ValueKey('busy'),
+                        dimension: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: p.onSafety),
+                      )
+                    : Row(
+                        key: const ValueKey('idle'),
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(child: Text(l.reachedHomeButton, overflow: TextOverflow.ellipsis)),
+                          const SizedBox(width: 10),
+                          const Icon(Icons.check_circle_rounded, size: 22),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),
@@ -316,11 +566,11 @@ class _NotYetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.palette;
+    final tone = _Tone.of(context, state.kind);
     final rem = remaining;
-    final soft = p.onInkBand.withValues(alpha: 0.72);
     return _Band(
       key: const ValueKey('rh-not-yet'),
-      state: state,
+      tone: tone,
       onHistory: onHistory,
       children: [
         Text(
@@ -328,19 +578,38 @@ class _NotYetCard extends StatelessWidget {
           style: context.text.titleMedium?.copyWith(color: p.onInkBand, height: 1.35),
         ),
         if (rem != null && !rem.isNegative) ...[
-          const SizedBox(height: 4),
-          Text(_countdown(context, rem), style: context.text.bodyMedium?.copyWith(color: soft)),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: tone.accent.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(Radii.pill),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.timer_outlined, size: 15, color: tone.accent),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(_countdown(context, rem), style: context.text.labelLarge?.copyWith(color: tone.accent)),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
         const SizedBox(height: 22),
-        JourneyTrack(state: state),
+        JourneyTrack(state: state, surface: tone.mid),
         const SizedBox(height: 22),
         SizedBox(
           height: 56,
           child: FilledButton(
             onPressed: null,
             style: FilledButton.styleFrom(
-              disabledBackgroundColor: p.onInkBand.withValues(alpha: 0.08),
-              disabledForegroundColor: p.onInkBand.withValues(alpha: 0.5),
+              disabledBackgroundColor: p.onInkBand.withValues(alpha: 0.10),
+              disabledForegroundColor: p.onInkBand.withValues(alpha: 0.6),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg)),
             ),
             child: Row(
@@ -367,11 +636,12 @@ class _ConfirmedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final tone = _Tone.of(context, state.kind);
     final time = state.confirmedAt;
     final message = state.message ?? (time != null ? l.reachedHomeAt(Fmt.timeOfInstant(time)) : l.reachedHomeLabel);
     return _Band(
       key: const ValueKey('rh-confirmed'),
-      state: state,
+      tone: tone,
       onHistory: onHistory,
       children: [
         Row(
@@ -389,7 +659,7 @@ class _ConfirmedCard extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 22),
-        JourneyTrack(state: state),
+        JourneyTrack(state: state, surface: tone.mid),
       ],
     );
   }
@@ -398,12 +668,16 @@ class _ConfirmedCard extends StatelessWidget {
 /// Class started -> class ended -> home, as three stops on one line.
 ///
 /// The line fills in through the evening: solid while it is behind the child,
-/// dashed in the highlighter yellow while the family is waiting (red once
+/// dashed in the highlighter yellow while the family is waiting (coral once
 /// overdue), mint once they are home, with the minutes it took marked on it.
 class JourneyTrack extends StatelessWidget {
-  const JourneyTrack({super.key, required this.state});
+  const JourneyTrack({super.key, required this.state, this.surface});
 
   final ReachedHomeState state;
+
+  /// What the band behind the track is filled with (stops not reached yet
+  /// are hollow in it). Defaults to the ink band.
+  final Color? surface;
 
   /// 0 nothing yet, 1 class going on, 2 class over / on the way, 3 home.
   int get stage => switch (state.kind) {
@@ -428,7 +702,7 @@ class JourneyTrack extends StatelessWidget {
               : (state.endedAt != null ? Fmt.time(state.endedAt) : null));
     final home = state.confirmedAt != null ? Fmt.timeOfInstant(state.confirmedAt) : null;
     final minutes = stage == 3 ? state.minutesAfterEnd : null;
-    final waiting = state.kind == ReachedHomeKind.overdue ? p.red : p.highlighter;
+    final waiting = state.kind == ReachedHomeKind.overdue ? _overdueAccent : p.highlighter;
 
     final timeStyle = context.text.titleMedium?.copyWith(
       fontFamily: Fonts.display,
@@ -436,7 +710,7 @@ class JourneyTrack extends StatelessWidget {
       fontSize: 17,
       color: p.onInkBand,
     );
-    final labelStyle = context.text.labelSmall?.copyWith(color: p.onInkBand.withValues(alpha: 0.62));
+    final labelStyle = context.text.labelSmall?.copyWith(color: p.onInkBand.withValues(alpha: 0.66));
 
     Widget stop(String? time, String label, CrossAxisAlignment align, TextAlign textAlign) => Expanded(
       child: Column(
@@ -480,10 +754,10 @@ class JourneyTrack extends StatelessWidget {
                   stage: stage,
                   reveal: t,
                   line: p.onInkBand,
-                  faint: p.onInkBand.withValues(alpha: 0.18),
+                  faint: p.onInkBand.withValues(alpha: 0.2),
                   waiting: waiting,
-                  home: p.safety,
-                  band: p.inkBand,
+                  home: _mint,
+                  band: surface ?? p.inkBand,
                 ),
               ),
             ),
@@ -563,6 +837,7 @@ class _TrackPainter extends CustomPainter {
     void stop(Offset o, {required bool passed, required bool next, Color? fill}) {
       if (o.dx > end + _r) return;
       if (passed) {
+        if (fill != null) canvas.drawCircle(o, _r + 4, Paint()..color = fill.withValues(alpha: 0.25));
         canvas.drawCircle(o, _r, Paint()..color = fill ?? line);
       } else {
         canvas.drawCircle(o, _r, Paint()..color = band);
@@ -584,10 +859,15 @@ class _TrackPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TrackPainter old) =>
-      old.stage != stage || old.reveal != reveal || old.waiting != waiting || old.line != line;
+      old.stage != stage ||
+      old.reveal != reveal ||
+      old.waiting != waiting ||
+      old.line != line ||
+      old.band != band ||
+      old.home != home;
 }
 
-/// The green check pops in once, with a soft halo settling behind it.
+/// The check pops in once on a white disc, with a mint halo settling behind it.
 class _SuccessCheck extends StatelessWidget {
   const _SuccessCheck();
 
@@ -609,7 +889,7 @@ class _SuccessCheck extends StatelessWidget {
                 width: 52 * (0.7 + 0.3 * halo),
                 height: 52 * (0.7 + 0.3 * halo),
                 decoration: BoxDecoration(
-                  color: p.green.withValues(alpha: 0.18 * halo),
+                  color: _mint.withValues(alpha: 0.28 * halo),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -618,8 +898,8 @@ class _SuccessCheck extends StatelessWidget {
                 child: Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: p.green, shape: BoxShape.circle),
-                  child: Icon(Icons.check_rounded, color: p.isDark ? p.onSafety : p.onInkBand, size: 26),
+                  decoration: const BoxDecoration(color: _mint, shape: BoxShape.circle),
+                  child: Icon(Icons.check_rounded, color: p.onSafety, size: 26),
                 ),
               ),
             ],
@@ -630,8 +910,9 @@ class _SuccessCheck extends StatelessWidget {
   }
 }
 
-/// No tap wanted today (holiday, missed, unknown): the reason, and the
-/// Reached Home button shown disabled so parents always know where it is.
+/// No tap wanted today (holiday, missed, unknown): the reason on a softly
+/// tinted card, and the Reached Home button shown disabled so parents always
+/// know where it is.
 class _QuietLine extends StatelessWidget {
   const _QuietLine({required this.state, required this.onHistory});
 
@@ -642,38 +923,70 @@ class _QuietLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.palette;
-    return AppSurface(
+    final missed = state.kind == ReachedHomeKind.missed;
+    // A holiday is calm (purple); a missed day asks for a little care (orange).
+    final hue = missed ? p.orange : (state.kind == ReachedHomeKind.unknown ? p.blue : p.purple);
+    final shape = BorderRadius.circular(Radii.hero);
+    return Container(
       key: const ValueKey('rh-quiet'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 4, 16),
+      decoration: BoxDecoration(
+        borderRadius: shape,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(hue.withValues(alpha: p.isDark ? 0.22 : 0.14), p.surface),
+            Color.alphaBlend(p.safetyDeep.withValues(alpha: p.isDark ? 0.14 : 0.08), p.surface),
+          ],
+        ),
+        border: Border.all(color: hue.withValues(alpha: 0.3)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 4, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               IconBadge(
-                icon: state.kind == ReachedHomeKind.missed
-                    ? Icons.history_toggle_off_rounded
-                    : Icons.event_busy_rounded,
-                hue: p.textSecondary,
-                size: 36,
+                icon: missed ? Icons.history_toggle_off_rounded : Icons.event_busy_rounded,
+                hue: hue,
+                size: 40,
+                solid: true,
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  state.message ?? l.reachedHomeNothingToday,
-                  style: context.text.bodyMedium?.copyWith(color: p.textSecondary),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.rhStatusQuiet,
+                      style: context.text.labelMedium?.copyWith(color: p.ink(hue), fontWeight: FontWeight.w700),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      state.message ?? l.reachedHomeNothingToday,
+                      style: context.text.bodyMedium?.copyWith(color: p.textPrimary),
+                    ),
+                  ],
                 ),
               ),
-              _HistoryLink(onTap: onHistory),
+              _HistoryLink(onTap: onHistory, color: p.ink(hue)),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: SizedBox(
               height: 52,
               child: FilledButton(
                 onPressed: null,
+                style: FilledButton.styleFrom(
+                  disabledBackgroundColor: hue.withValues(alpha: p.isDark ? 0.18 : 0.12),
+                  disabledForegroundColor: p.ink(hue).withValues(alpha: 0.7),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg)),
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -699,9 +1012,11 @@ class _HistoryLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = color ?? context.palette.textSecondary;
     return TextButton(
       style: TextButton.styleFrom(
-        foregroundColor: color ?? context.palette.textSecondary,
+        foregroundColor: c,
+        overlayColor: c,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         minimumSize: const Size(48, 48),
       ),
