@@ -48,6 +48,11 @@ void main() {
     await tester.enterText(mobileField, '9876543210');
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(1), 'Secret12');
+    await tester.pump(const Duration(milliseconds: 300));
+    // Welcome Box header badge + footer both show verified_user_rounded once form is ready.
+    expect(find.byIcon(Icons.verified_user_rounded), findsAtLeastNWidgets(2));
   });
 
   testWidgets('renders cleanly with reduced motion enabled', (tester) async {
