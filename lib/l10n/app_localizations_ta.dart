@@ -134,6 +134,27 @@ class AppLocalizationsTa extends AppLocalizations {
       'வருகை, தேர்வுகள், மதிப்பெண்கள், கட்டணம், வீடு சேர்ந்தது — உங்கள் குடும்பத்துக்கான அனைத்தும் ஒரே இடத்தில்.';
 
   @override
+  String get loginSceneFamilyTitle => 'BB அகாடமியுடன் இணைந்து';
+
+  @override
+  String get loginSceneStudyTitle => 'தேர்வுகள், மதிப்பெண்கள் & முன்னேற்றம்';
+
+  @override
+  String get loginSceneStudyBody =>
+      'தினசரி வகுப்புப் பணி, தேர்வு மதிப்பெண்கள் மற்றும் மாதக் குறிப்புகளைப் பார்க்கவும்.';
+
+  @override
+  String get loginSceneSafetyTitle => 'மாலை வீடு சேர்ந்தது';
+
+  @override
+  String get loginSceneSafetyBody =>
+      'வகுப்பு முடிந்து உங்கள் குழந்தை பாதுகாப்பாக வீடு சேர்ந்ததை ஒரே தட்டில் உறுதிப்படுத்துங்கள்.';
+
+  @override
+  String get loginTapToExplore =>
+      'அறிய ஐகான்களைத் தட்டவும் அல்லது ஸ்வைப் செய்யவும்';
+
+  @override
   String get loginSecureNote =>
       'உங்கள் குடும்பத்திற்கு மட்டும். உங்கள் குழந்தைகளின் விவரங்களை நீங்கள் மட்டுமே பார்க்க முடியும்.';
 

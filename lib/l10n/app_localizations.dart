@@ -326,6 +326,42 @@ abstract class AppLocalizations {
   /// **'Attendance, tests, marks, fees and Reached Home for your family, in one place.'**
   String get loginTagline;
 
+  /// No description provided for @loginSceneFamilyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Together with BB Academy'**
+  String get loginSceneFamilyTitle;
+
+  /// No description provided for @loginSceneStudyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests, Marks & Progress'**
+  String get loginSceneStudyTitle;
+
+  /// No description provided for @loginSceneStudyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow daily class work, test scores and monthly study remarks.'**
+  String get loginSceneStudyBody;
+
+  /// No description provided for @loginSceneSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening Reached Home'**
+  String get loginSceneSafetyTitle;
+
+  /// No description provided for @loginSceneSafetyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap confirms your child reached home safely after tuition.'**
+  String get loginSceneSafetyBody;
+
+  /// No description provided for @loginTapToExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap icons or swipe to explore'**
+  String get loginTapToExplore;
+
   /// No description provided for @loginSecureNote.
   ///
   /// In en, this message translates to:

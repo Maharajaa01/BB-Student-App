@@ -196,6 +196,7 @@ void main() {
     addTearDown(() => autoUpdateGoldenFiles = false);
     await pumpApp(tester, FakeApi(tourRoutes()));
     await pumpUntil(tester, find.text('Sign in'));
+    await settle(tester);
     if (tourDir != null) {
       await expectLater(find.byType(BBParentApp), matchesGoldenFile(Uri.file('$tourDir/login.png')));
     }

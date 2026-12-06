@@ -132,6 +132,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Attendance, tests, marks, fees and Reached Home for your family, in one place.';
 
   @override
+  String get loginSceneFamilyTitle => 'Together with BB Academy';
+
+  @override
+  String get loginSceneStudyTitle => 'Tests, Marks & Progress';
+
+  @override
+  String get loginSceneStudyBody =>
+      'Follow daily class work, test scores and monthly study remarks.';
+
+  @override
+  String get loginSceneSafetyTitle => 'Evening Reached Home';
+
+  @override
+  String get loginSceneSafetyBody =>
+      'One tap confirms your child reached home safely after tuition.';
+
+  @override
+  String get loginTapToExplore => 'Tap icons or swipe to explore';
+
+  @override
   String get loginSecureNote =>
       'Private to your family. Only you can see your children\'s details.';
 
