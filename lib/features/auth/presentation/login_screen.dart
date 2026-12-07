@@ -124,6 +124,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
       inputDecorationTheme: baseTheme.inputDecorationTheme.copyWith(
         filled: true,
         fillColor: dark ? LoginBrand.surfaceRaisedDark : LoginBrand.offWhite,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         labelStyle: TextStyle(
           color: dark ? LoginBrand.textMutedDark : LoginBrand.textMutedLight,
           fontWeight: FontWeight.w500,
@@ -158,9 +159,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       Spacing.screen,
-                      Spacing.md,
+                      12,
                       Spacing.screen,
-                      Spacing.lg + MediaQuery.paddingOf(context).bottom,
+                      Spacing.md + MediaQuery.paddingOf(context).bottom,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                   final allReady = mobileValid && (otp || passwordFilled);
                                   final focused = _mobileFocus.hasFocus || _passwordFocus.hasFocus;
 
-                                  return _WelcomeBox(
+                                  return _FormBox(
                                     focused: focused,
                                     mobileFocused: _mobileFocus.hasFocus,
                                     passwordFocused: _passwordFocus.hasFocus,
@@ -187,8 +188,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                     passwordFilled: passwordFilled,
                                     allReady: allReady,
                                     otp: otp,
-                                    title: l.loginTitle,
-                                    subtitle: l.loginSubtitle,
                                     child: AutofillGroup(
                                       child: Form(
                                         key: _form,
@@ -197,7 +196,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                           children: [
                                             if (notice != null && _error == null) ...[
                                               _Banner(text: notice, icon: Icons.info_outline_rounded),
-                                              const SizedBox(height: Spacing.md),
+                                              const SizedBox(height: 12),
                                             ],
                                             _FocusGlowField(
                                               focus: _mobileFocus,
@@ -236,7 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                                 onFieldSubmitted: (_) => _mobileSubmitted(),
                                               ),
                                             ),
-                                            const SizedBox(height: Spacing.md),
+                                            const SizedBox(height: 12),
                                             if (!otp)
                                               _FocusGlowField(
                                                 focus: _passwordFocus,
@@ -325,7 +324,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                                       ),
                                               ),
                                             ),
-                                            const SizedBox(height: Spacing.lg),
+                                            const SizedBox(height: 14),
                                             PressScale(
                                               child: AnimatedContainer(
                                                 duration: normal,
@@ -345,7 +344,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                                 child: FilledButton(
                                                   onPressed: otp || _busy || locked ? null : _submit,
                                                   style: FilledButton.styleFrom(
-                                                    minimumSize: const Size.fromHeight(56),
+                                                    minimumSize: const Size.fromHeight(50),
                                                     backgroundColor: allReady && !locked && !otp
                                                         ? LoginBrand.gold
                                                         : (dark ? LoginBrand.white : LoginBrand.black),
@@ -411,7 +410,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                             ),
                           ),
                         ),
-                        const SizedBox(height: Spacing.lg),
+                        const SizedBox(height: 12),
                         Entrance(
                           index: 2,
                           child: _Footer(forgotPassword: config?.forgotPassword, supportMobile: config?.supportMobile),
@@ -429,10 +428,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
   }
 }
 
-/// Elevated Welcome card container in #FFB902, Black, and White with top accent
-/// stripe, reactive header badge, and two-step completion indicator.
-class _WelcomeBox extends StatelessWidget {
-  const _WelcomeBox({
+/// Compact elevated sign-in card container in #FFB902, Black, and White
+/// with top accent stripe and two-step completion bar so the hero, inputs, and
+/// sign-in button all fit cleanly in one phone screen without scrolling.
+class _FormBox extends StatelessWidget {
+  const _FormBox({
     required this.focused,
     required this.mobileFocused,
     required this.passwordFocused,
@@ -440,8 +440,6 @@ class _WelcomeBox extends StatelessWidget {
     required this.passwordFilled,
     required this.allReady,
     required this.otp,
-    required this.title,
-    required this.subtitle,
     required this.child,
   });
 
@@ -452,25 +450,13 @@ class _WelcomeBox extends StatelessWidget {
   final bool passwordFilled;
   final bool allReady;
   final bool otp;
-  final String title;
-  final String subtitle;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final dark = context.palette.isDark;
     final normal = Motion.of(context, Motion.normal);
-    final fast = Motion.of(context, Motion.fast);
     final cardSurface = dark ? LoginBrand.surfaceDark : LoginBrand.white;
-
-    final IconData badgeIcon = switch ((allReady, passwordFocused, mobileFocused)) {
-      (true, _, _) => Icons.verified_user_rounded,
-      (_, true, _) => Icons.lock_open_rounded,
-      (_, _, true) => Icons.phone_iphone_rounded,
-      _ => Icons.family_restroom_rounded,
-    };
-
-    final activeHeader = focused || allReady;
 
     return AppSurface(
       elevated: true,
@@ -488,7 +474,7 @@ class _WelcomeBox extends StatelessWidget {
           // Top Gold & Black accent stripe.
           AnimatedContainer(
             duration: normal,
-            height: 5,
+            height: 4,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: allReady
@@ -498,113 +484,37 @@ class _WelcomeBox extends StatelessWidget {
             ),
           ),
 
-          // Tinted Welcome header band with subtle gold corner dot-matrix.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  LoginBrand.gold.withValues(alpha: dark ? 0.14 : 0.11),
-                  cardSurface,
-                ],
-              ),
-            ),
-            child: CustomPaint(
-              painter: _CardCornerPatternPainter(
-                color: LoginBrand.gold.withValues(alpha: dark ? 0.24 : 0.28),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(Spacing.lg - 4, Spacing.lg - 4, Spacing.lg - 4, Spacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          // Interactive 2-step form progress bar + form body.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        PressScale(
-                          scale: 0.9,
-                          child: AnimatedContainer(
-                            duration: normal,
-                            curve: Motion.standard,
-                            width: 46,
-                            height: 46,
-                            decoration: BoxDecoration(
-                              color: activeHeader
-                                  ? LoginBrand.gold
-                                  : LoginBrand.gold.withValues(alpha: dark ? 0.18 : 0.16),
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: LoginBrand.gold.withValues(alpha: activeHeader ? 1.0 : 0.45),
-                              ),
-                            ),
-                            child: AnimatedSwitcher(
-                              duration: fast,
-                              transitionBuilder: (c, anim) => ScaleTransition(
-                                scale: anim,
-                                child: FadeTransition(opacity: anim, child: c),
-                              ),
-                              child: Icon(
-                                badgeIcon,
-                                key: ValueKey(badgeIcon),
-                                size: 23,
-                                color: activeHeader
-                                    ? LoginBrand.black
-                                    : (dark ? LoginBrand.gold : LoginBrand.black),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: context.text.headlineMedium?.copyWith(
-                              color: dark ? LoginBrand.white : LoginBrand.black,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Spacing.sm),
-                    Text(
-                      subtitle,
-                      style: context.text.bodyMedium?.copyWith(
-                        color: dark ? LoginBrand.textMutedDark : LoginBrand.textMutedLight,
+                    Expanded(
+                      child: _StepBar(
+                        active: mobileFocused,
+                        done: mobileValid,
+                        dark: dark,
                       ),
                     ),
-                    const SizedBox(height: Spacing.md - 4),
-                    // Interactive 2-step form progress indicator.
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _StepBar(
-                            active: mobileFocused,
-                            done: mobileValid,
-                            dark: dark,
-                          ),
+                    if (!otp) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _StepBar(
+                          active: passwordFocused,
+                          done: passwordFilled,
+                          dark: dark,
                         ),
-                        if (!otp) ...[
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _StepBar(
-                              active: passwordFocused,
-                              done: passwordFilled,
-                              dark: dark,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                      ),
+                    ],
                   ],
                 ),
-              ),
+                const SizedBox(height: 12),
+                child,
+              ],
             ),
-          ),
-
-          // Form body.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Spacing.lg - 4, 0, Spacing.lg - 4, Spacing.lg - 4),
-            child: child,
           ),
         ],
       ),
@@ -668,31 +578,6 @@ class _FocusGlowField extends StatelessWidget {
       child: child,
     );
   }
-}
-
-class _CardCornerPatternPainter extends CustomPainter {
-  const _CardCornerPatternPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    const cols = 4;
-    const rows = 3;
-    const step = 12.0;
-    final startX = size.width - (cols * step) - 10;
-    const startY = 12.0;
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        if (c < r) continue;
-        canvas.drawCircle(Offset(startX + c * step, startY + r * step), 1.9, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_CardCornerPatternPainter old) => old.color != color;
 }
 
 /// Keeps outgoing and incoming children pinned top-left, so a text swap
@@ -883,7 +768,7 @@ class _Footer extends StatelessWidget {
               ),
             ),
           ),
-        const SizedBox(height: Spacing.lg),
+        const SizedBox(height: Spacing.sm),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,

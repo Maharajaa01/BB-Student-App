@@ -51,8 +51,22 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).at(1), 'Secret12');
     await tester.pump(const Duration(milliseconds: 300));
-    // Welcome Box header badge + footer both show verified_user_rounded once form is ready.
-    expect(find.byIcon(Icons.verified_user_rounded), findsAtLeastNWidgets(2));
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+  });
+
+  testWidgets('animated hero, fields, and sign-in fit on one phone screen without scrolling', (tester) async {
+    await pumpApp(tester, FakeApi(appRoutes()), size: const Size(390, 844));
+    await pumpUntil(tester, find.text('Sign in'));
+
+    final heroTop = tester.getTopLeft(find.text('BB Academy')).dy;
+    final mobileRect = tester.getRect(find.byType(TextFormField).at(0));
+    final passwordRect = tester.getRect(find.byType(TextFormField).at(1));
+    final signInRect = tester.getRect(find.widgetWithText(FilledButton, 'Sign in'));
+
+    expect(heroTop, greaterThanOrEqualTo(0));
+    expect(mobileRect.bottom, lessThanOrEqualTo(844));
+    expect(passwordRect.bottom, lessThanOrEqualTo(844));
+    expect(signInRect.bottom, lessThanOrEqualTo(844));
   });
 
   testWidgets('renders cleanly with reduced motion enabled', (tester) async {
