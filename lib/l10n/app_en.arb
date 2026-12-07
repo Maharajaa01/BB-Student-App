@@ -907,15 +907,128 @@
   "journeyNotYet": "not yet",
   "feesYearPaid": "Year paid",
   "feesYearPaidSemantics": "{percent} of this year's fees paid",
-  "@feesYearPaidSemantics": {"placeholders": {"percent": {"type": "String"}}},
+  "@feesYearPaidSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "feesAllPaidNote": "Nothing to pay right now. Thank you!",
   "gpsSettling": "Improving accuracy…",
   "gpsAccuracyLabel": "GPS accuracy",
   "feesNextDueNote": "Nothing to pay now. Next due on {date}.",
-  "@feesNextDueNote": {"placeholders": {"date": {"type": "String"}}},
+  "@feesNextDueNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "rhStatusWaiting": "Waiting for you",
   "rhStatusOverdue": "Running late",
   "rhStatusLocked": "Opens after class",
   "rhStatusSafe": "Home safe",
-  "rhStatusQuiet": "No check today"
+  "rhStatusQuiet": "No check today",
+  "classRank": "Class rank",
+  "rankThisMonth": "This month",
+  "rankThisYear": "This year",
+  "rankOutOf": "of {count} students",
+  "@rankOutOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rankGroup": "{standard} · Batch {batch}",
+  "@rankGroup": {
+    "placeholders": {
+      "standard": {
+        "type": "String"
+      },
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "rankAmongBoys": "Rank {rank} of {count} among boys",
+  "@rankAmongBoys": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rankAmongGirls": "Rank {rank} of {count} among girls",
+  "@rankAmongGirls": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rankMarks": "Marks",
+  "rankNextGoal": "Only {gap} more to reach rank {rank}",
+  "@rankNextGoal": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "rankNextGoalBody": "A little more effort in the next tests can move {name} up.",
+  "@rankNextGoalBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rankTopOfClass": "Top of the class!",
+  "rankTopOfClassBody": "{name} has the highest marks in the batch. Keep it up!",
+  "@rankTopOfClassBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rankBehindTopper": "{gap} behind the first rank",
+  "@rankBehindTopper": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      }
+    }
+  },
+  "rankFirst": "First rank",
+  "rankTopBoy": "Top boy",
+  "rankTopGirl": "Top girl",
+  "rankToppers": "Class toppers",
+  "rankYourChild": "Your child",
+  "rankNotRanked": "Not ranked yet",
+  "rankNoToppers": "No toppers yet for this period.",
+  "rankHowItWorks": "Ranked on test marks among students of the same standard and batch. Equal marks share a rank.",
+  "rankTeaser": "Rank {rank} of {count}",
+  "@rankTeaser": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rankTeaserHint": "See where your child stands and who tops the class"
 }

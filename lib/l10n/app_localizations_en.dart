@@ -1346,4 +1346,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rhStatusQuiet => 'No check today';
+
+  @override
+  String get classRank => 'Class rank';
+
+  @override
+  String get rankThisMonth => 'This month';
+
+  @override
+  String get rankThisYear => 'This year';
+
+  @override
+  String rankOutOf(int count) {
+    return 'of $count students';
+  }
+
+  @override
+  String rankGroup(String standard, String batch) {
+    return '$standard · Batch $batch';
+  }
+
+  @override
+  String rankAmongBoys(int rank, int count) {
+    return 'Rank $rank of $count among boys';
+  }
+
+  @override
+  String rankAmongGirls(int rank, int count) {
+    return 'Rank $rank of $count among girls';
+  }
+
+  @override
+  String get rankMarks => 'Marks';
+
+  @override
+  String rankNextGoal(String gap, int rank) {
+    return 'Only $gap more to reach rank $rank';
+  }
+
+  @override
+  String rankNextGoalBody(String name) {
+    return 'A little more effort in the next tests can move $name up.';
+  }
+
+  @override
+  String get rankTopOfClass => 'Top of the class!';
+
+  @override
+  String rankTopOfClassBody(String name) {
+    return '$name has the highest marks in the batch. Keep it up!';
+  }
+
+  @override
+  String rankBehindTopper(String gap) {
+    return '$gap behind the first rank';
+  }
+
+  @override
+  String get rankFirst => 'First rank';
+
+  @override
+  String get rankTopBoy => 'Top boy';
+
+  @override
+  String get rankTopGirl => 'Top girl';
+
+  @override
+  String get rankToppers => 'Class toppers';
+
+  @override
+  String get rankYourChild => 'Your child';
+
+  @override
+  String get rankNotRanked => 'Not ranked yet';
+
+  @override
+  String get rankNoToppers => 'No toppers yet for this period.';
+
+  @override
+  String get rankHowItWorks =>
+      'Ranked on test marks among students of the same standard and batch. Equal marks share a rank.';
+
+  @override
+  String rankTeaser(int rank, int count) {
+    return 'Rank $rank of $count';
+  }
+
+  @override
+  String get rankTeaserHint =>
+      'See where your child stands and who tops the class';
 }

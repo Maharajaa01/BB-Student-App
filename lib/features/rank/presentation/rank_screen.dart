@@ -1,0 +1,710 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart'
+    show ImageRenderMethodForWeb;
+import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/api/api_client.dart';
+import '../../../core/api/interceptors.dart';
+import '../../../core/data/child.dart';
+import '../../../core/data/providers.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../core/utils/ist.dart';
+import '../../../core/utils/style_color.dart';
+import '../../../core/widgets/child_widgets.dart';
+import '../../../core/widgets/common.dart';
+import '../../../core/widgets/context_ext.dart';
+import '../../../core/widgets/month_picker.dart';
+import '../../../core/widgets/states.dart';
+import '../../../design/animations/entrance.dart';
+import '../../../design/components/highlight.dart';
+import '../../../design/components/surfaces.dart';
+import '../../home/application/children.dart';
+import '../application/rank_providers.dart';
+import '../data/rank_models.dart';
+
+/// Class rank and the class toppers, for friendly competition.
+///
+/// The child's rank in their standard and batch sits in the one ink hero band
+/// of the screen, with the yellow highlighter on the rank. Below: how close the
+/// next rank is, the first-rank student and the top boy and girl.
+class RankScreen extends ConsumerStatefulWidget {
+  const RankScreen({super.key, this.initialMonth});
+
+  final String? initialMonth;
+
+  @override
+  ConsumerState<RankScreen> createState() => _RankScreenState();
+}
+
+class _RankScreenState extends ConsumerState<RankScreen> {
+  late String _month = widget.initialMonth ?? Ist.currentMonthKey();
+  RankPeriod _period = RankPeriod.month;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final child = ref.watch(selectedChildProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.classRank)),
+      body: child == null
+          ? const SizedBox.shrink()
+          : Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: Spacing.maxContentWidth),
+                child: _body(context, child),
+              ),
+            ),
+    );
+  }
+
+  Widget _body(BuildContext context, Child child) {
+    final l = context.l10n;
+    final arg = (student: child.id, period: _period, month: _month);
+    final value = ref.watch(rankProvider(arg));
+    return CachedBody<RankData>(
+      value: value,
+      onRefresh: () => ref.read(rankProvider(arg).notifier).refresh(),
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const ChildSwitcher(),
+          SegmentedButton<RankPeriod>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: RankPeriod.month, label: Text(l.rankThisMonth)),
+              ButtonSegment(value: RankPeriod.year, label: Text(l.rankThisYear)),
+            ],
+            selected: {_period},
+            onSelectionChanged: (s) {
+              HapticFeedback.selectionClick();
+              setState(() => _period = s.first);
+            },
+          ),
+          if (_period == RankPeriod.month) ...[
+            const SizedBox(height: Spacing.sm),
+            MonthPicker(
+              months: value.value?.data.months ?? const [],
+              selected: _month,
+              onChanged: (m) => setState(() => _month = m),
+            ),
+          ],
+          const SizedBox(height: Spacing.sm),
+        ],
+      ),
+      builder: (context, d) {
+        final mine = d.mine;
+        return staggered([
+          _RankHero(child: child, data: d),
+          if (mine != null) ...[
+            const SizedBox(height: Spacing.md),
+            _GoalCard(rank: mine, childName: rankName(child.displayName).split(' ').first),
+          ],
+          SectionHeader(l.rankToppers),
+          if (d.topper == null)
+            EmptyState(message: l.rankNoToppers, icon: Icons.emoji_events_outlined)
+          else ...[
+            _FirstRankCard(topper: d.topper!, cacheTag: _cacheTag),
+            if (d.topBoy != null || d.topGirl != null) ...[
+              const SizedBox(height: Spacing.md),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _GenderTopperCard(topper: d.topBoy, label: l.rankTopBoy, girl: false, cacheTag: _cacheTag),
+                    ),
+                    const SizedBox(width: Spacing.md),
+                    Expanded(
+                      child: _GenderTopperCard(topper: d.topGirl, label: l.rankTopGirl, girl: true, cacheTag: _cacheTag),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+          const SizedBox(height: Spacing.lg),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline_rounded, size: 16, color: context.palette.textTertiary),
+              const SizedBox(width: 6),
+              Expanded(child: Text(l.rankHowItWorks, style: context.text.bodySmall)),
+            ],
+          ),
+        ]);
+      },
+    );
+  }
+
+  /// Toppers change with the period, so their photos are cached per period.
+  String get _cacheTag => _period == RankPeriod.year ? 'year' : _month;
+}
+
+// ------------------------------------------------------------------ hero band
+
+class _RankHero extends StatelessWidget {
+  const _RankHero({required this.child, required this.data});
+
+  final Child child;
+  final RankData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final mine = data.mine;
+    const onHero = Colors.white;
+    final shape = BorderRadius.circular(Radii.hero);
+    final group = data.standard == null ? child.classLine : l.rankGroup(data.standard!, data.batch ?? '–');
+    final genderLine = mine?.genderRank == null || mine?.genderOutOf == null
+        ? null
+        : (isGirl(child.gender) ? l.rankAmongGirls : l.rankAmongBoys)(mine!.genderRank!, mine.genderOutOf!);
+
+    return Semantics(
+      container: true,
+      label: mine == null
+          ? '${l.classRank}: ${l.rankNotRanked}'
+          : '${l.classRank}: ${l.rankTeaser(mine.rank, mine.outOf)}, $group',
+      excludeSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: shape,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: p.inkGradient,
+            stops: const [0, 0.55, 1],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: p.isDark ? 0.45 : 0.22),
+              blurRadius: 24,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: shape,
+          child: CustomPaint(
+            painter: _PodiumArt(gold: p.highlighter),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _GlassPill(icon: Icons.school_rounded, text: group),
+                            const SizedBox(height: 14),
+                            if (mine != null) ...[
+                              Highlight(
+                                full: true,
+                                child: Text(
+                                  '#${mine.rank}',
+                                  style: context.text.displayLarge?.copyWith(
+                                    color: p.onHighlighter,
+                                    fontSize: 56,
+                                    height: 1.0,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                l.rankOutOf(mine.outOf),
+                                style: context.text.titleMedium?.copyWith(color: onHero.withValues(alpha: 0.9)),
+                              ),
+                            ] else ...[
+                              Text(
+                                l.rankNotRanked,
+                                style: context.text.headlineSmall?.copyWith(color: onHero),
+                              ),
+                              if (data.notRankedReason != null) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  data.notRankedReason!,
+                                  style: context.text.bodyMedium?.copyWith(color: onHero.withValues(alpha: 0.82)),
+                                ),
+                              ],
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      _GoldRing(
+                        crown: mine?.isFirst ?? false,
+                        child: ChildAvatar(child: child, size: 68),
+                      ),
+                    ],
+                  ),
+                  if (mine != null) ...[
+                    const SizedBox(height: 18),
+                    Container(height: 1, color: onHero.withValues(alpha: 0.14)),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(child: _HeroStat(value: Fmt.percent(mine.percentage), label: l.rankMarks)),
+                        Expanded(child: _HeroStat(value: '${mine.tests}', label: l.testsTaken)),
+                      ],
+                    ),
+                    if (genderLine != null) ...[
+                      const SizedBox(height: 10),
+                      Text(genderLine, style: context.text.bodySmall?.copyWith(color: onHero.withValues(alpha: 0.75))),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassPill extends StatelessWidget {
+  const _GlassPill({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(Radii.pill),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: Colors.white),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.labelLarge?.copyWith(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(value, style: context.text.titleLarge?.copyWith(color: Colors.white)),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.7)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Faint concentric arcs rising from the corner, like a podium spotlight.
+class _PodiumArt extends CustomPainter {
+  const _PodiumArt({required this.gold});
+
+  final Color gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width * 0.86, size.height * 0.08);
+    for (var i = 0; i < 4; i++) {
+      canvas.drawCircle(
+        centre,
+        70.0 + i * 46,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = gold.withValues(alpha: 0.16 - i * 0.03),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PodiumArt old) => old.gold != gold;
+}
+
+/// The highlighter-gold ring around a photo, with a trophy for first rank.
+class _GoldRing extends StatelessWidget {
+  const _GoldRing({required this.child, this.crown = false});
+
+  final Widget child;
+  final bool crown;
+  static const width = 3.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final gold = context.palette.highlighter;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(width),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: gold),
+          child: child,
+        ),
+        if (crown)
+          Positioned(
+            right: -4,
+            bottom: -4,
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: gold,
+                border: Border.all(color: context.palette.surface, width: 2),
+              ),
+              child: const Icon(Icons.emoji_events_rounded, size: 15, color: Color(0xFF0B0B0B)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ------------------------------------------------------------------ goal card
+
+class _GoalCard extends StatelessWidget {
+  const _GoalCard({required this.rank, required this.childName});
+
+  final MyRank rank;
+  final String childName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final first = rank.isFirst;
+    final title = first
+        ? l.rankTopOfClass
+        : (rank.nextRank != null && rank.behindNextRank != null
+            ? l.rankNextGoal(Fmt.percent(rank.behindNextRank), rank.nextRank!)
+            : l.rankBehindTopper(Fmt.percent(rank.behindTopper)));
+    final body = first ? l.rankTopOfClassBody(childName) : l.rankNextGoalBody(childName);
+    final hue = first ? p.yellow : p.green;
+    return AppCard(
+      borderColor: first ? p.highlighter.withValues(alpha: 0.6) : null,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconBadge(
+            icon: first ? Icons.emoji_events_rounded : Icons.trending_up_rounded,
+            hue: hue,
+            size: 44,
+            solid: first,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.text.titleMedium),
+                const SizedBox(height: 4),
+                Text(body, style: context.text.bodySmall),
+                if (!first && rank.behindTopper != null && rank.behindTopper! > 0) ...[
+                  const SizedBox(height: 12),
+                  // How much of the topper's score the child already has.
+                  ProgressBar(
+                    value: (rank.percentage ?? 0) / ((rank.percentage ?? 0) + rank.behindTopper!),
+                    color: p.green,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l.rankBehindTopper(Fmt.percent(rank.behindTopper)),
+                    style: context.text.labelMedium?.copyWith(color: p.textSecondary),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------------ toppers
+
+class _FirstRankCard extends StatelessWidget {
+  const _FirstRankCard({required this.topper, required this.cacheTag});
+
+  final RankTopper topper;
+  final String cacheTag;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    return AppCard(
+      borderColor: p.highlighter.withValues(alpha: 0.55),
+      color: Color.alphaBlend(p.highlighter.withValues(alpha: p.isDark ? 0.08 : 0.06), p.surface),
+      semanticLabel: '${l.rankFirst}: ${rankName(topper.name)}, ${Fmt.percent(topper.percentage)}',
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            _GoldRing(crown: true, child: TopperAvatar(topper: topper, size: 64, cacheTag: cacheTag)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.workspace_premium_rounded, size: 16, color: p.ink(p.yellow)),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          l.rankFirst.toUpperCase(),
+                          style: context.text.labelMedium?.copyWith(color: p.ink(p.yellow), letterSpacing: 0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    rankName(topper.name),
+                    style: context.text.titleLarge,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(l.testsCount(topper.tests), style: context.text.bodySmall),
+                      if (topper.isMyChild)
+                        StatusChip(label: l.rankYourChild, style: StatusStyle.success, dense: true),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(Fmt.percent(topper.percentage), style: context.text.headlineSmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GenderTopperCard extends StatelessWidget {
+  const _GenderTopperCard({required this.topper, required this.label, required this.girl, required this.cacheTag});
+
+  final RankTopper? topper;
+  final String label;
+  final bool girl;
+  final String cacheTag;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final hue = girl ? p.purple : p.blue;
+    final t = topper;
+    return AppCard(
+      semanticLabel: t == null ? '$label: –' : '$label: ${rankName(t.name)}, ${Fmt.percent(t.percentage)}',
+      child: ExcludeSemantics(
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(color: p.tint(hue), borderRadius: BorderRadius.circular(Radii.pill)),
+              child: Text(label, style: context.text.labelMedium?.copyWith(color: p.ink(hue))),
+            ),
+            const SizedBox(height: 12),
+            if (t == null)
+              _GenderAvatar(girl: girl, size: 56, muted: true)
+            else
+              Container(
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: hue),
+                child: TopperAvatar(topper: t, size: 56, cacheTag: cacheTag),
+              ),
+            const SizedBox(height: 10),
+            Text(
+              t == null ? '–' : rankName(t.name),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.titleSmall,
+            ),
+            if (t != null) ...[
+              const SizedBox(height: 2),
+              Text(Fmt.percent(t.percentage), style: context.text.titleLarge?.copyWith(color: p.ink(hue))),
+              if (t.isMyChild) ...[
+                const SizedBox(height: 6),
+                StatusChip(label: context.l10n.rankYourChild, style: StatusStyle.success, dense: true),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A topper's photo (protected, so the token goes along); a boy or girl
+/// avatar when there is none.
+class TopperAvatar extends ConsumerWidget {
+  const TopperAvatar({super.key, required this.topper, required this.size, required this.cacheTag});
+
+  final RankTopper topper;
+  final double size;
+  final String cacheTag;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final fallback = _GenderAvatar(girl: topper.isGirl, size: size);
+    final photo = topper.photo;
+    final token = ref.watch(secureStoreProvider).token;
+    if (photo == null || token == null) return fallback;
+    return ClipOval(
+      child: CachedNetworkImage(
+        imageUrl: ApiClient.absolute(photo),
+        cacheKey: 'topper:${topper.id}:$cacheTag',
+        httpHeaders: {tokenHeader: token},
+        imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        memCacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+        placeholder: (_, _) => fallback,
+        errorWidget: (_, _, _) => fallback,
+        fadeInDuration: const Duration(milliseconds: 150),
+      ),
+    );
+  }
+}
+
+class _GenderAvatar extends StatelessWidget {
+  const _GenderAvatar({required this.girl, required this.size, this.muted = false});
+
+  final bool girl;
+  final double size;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final hue = muted ? p.textTertiary : (girl ? p.purple : p.blue);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: Color.alphaBlend(p.tint(hue), p.surface)),
+      child: Icon(girl ? Icons.face_3_rounded : Icons.face_6_rounded, size: size * 0.7, color: p.ink(hue)),
+    );
+  }
+}
+
+/// The office records "Girls"/"Boys"; older data may say Female/Male.
+bool isGirl(String? gender) => const {'girls', 'girl', 'female', 'f'}.contains(gender?.trim().toLowerCase());
+
+// ------------------------------------------------------------------ teaser
+
+/// "Class rank · Rank 4 of 21" card that opens the Rank screen. Used on Home
+/// and on the Tests tab; shows a plain invitation until the rank has loaded.
+class RankTeaserCard extends ConsumerWidget {
+  const RankTeaserCard({super.key, required this.student, this.month});
+
+  final String student;
+  final String? month;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final p = context.palette;
+    final month = this.month ?? Ist.currentMonthKey();
+    final mine = ref.watch(rankProvider((student: student, period: RankPeriod.month, month: month))).value?.data.mine;
+    return AppCard(
+      onTap: () => context.push(Routes.rankFor(month)),
+      semanticLabel: [l.classRank, if (mine != null) l.rankTeaser(mine.rank, mine.outOf) else l.rankTeaserHint].join(', '),
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            IconBadge(icon: Icons.emoji_events_rounded, hue: p.yellow, size: 44, solid: mine?.isFirst ?? false),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.classRank, style: context.text.titleMedium),
+                  const SizedBox(height: 2),
+                  if (mine == null)
+                    Text(l.rankTeaserHint, style: context.text.bodySmall)
+                  else
+                    Row(
+                      children: [
+                        Highlight(
+                          child: Text(
+                            '#${mine.rank}',
+                            style: context.text.titleLarge?.copyWith(color: p.onHighlighter),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            l.rankOutOf(mine.outOf),
+                            style: context.text.bodyMedium?.copyWith(color: p.textSecondary),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: p.textTertiary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "S.SANJAI RAJ [CS]" -> "S. Sanjai Raj": drops the office's stream tags and
+/// tidies all-caps names for display.
+String rankName(String? name) {
+  final cleaned = (name ?? '').replaceAll(RegExp(r'\[[^\]]*\]'), ' ').replaceAll('.', '. ').trim();
+  return cleaned
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty)
+      .map((w) {
+        if (w != w.toUpperCase() || !RegExp(r'[A-Z]').hasMatch(w)) return w;
+        return w[0] + w.substring(1).toLowerCase();
+      })
+      .join(' ')
+      .replaceAll(RegExp(r'\.\s+(?=\S\.)'), '.');
+}

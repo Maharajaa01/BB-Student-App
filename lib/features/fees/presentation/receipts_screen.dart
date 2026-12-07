@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
+import '../../../design/animations/entrance.dart';
 import '../../home/application/children.dart';
 import '../application/fees_providers.dart';
 import 'receipt_tile.dart';
@@ -64,7 +65,7 @@ class _List extends ConsumerWidget {
           itemCount: s.items.length + 1,
           separatorBuilder: (_, _) => const SizedBox(height: Spacing.sm),
           itemBuilder: (context, i) {
-            if (i < s.items.length) return ReceiptTile(receipt: s.items[i]);
+            if (i < s.items.length) return Entrance(index: i, child: ReceiptTile(receipt: s.items[i]));
             if (s.loading) {
               return const Padding(
                 padding: EdgeInsets.all(Spacing.md),

@@ -20,10 +20,10 @@ Future<void> openStore() async {
   await launchUrl(url, mode: LaunchMode.externalApplication);
 }
 
-/// The ink-band button of a blocking screen: paper on navy.
+/// The hero-band button of a blocking screen: company gold on black.
 ButtonStyle _inkButtonStyle(AppPalette p) => FilledButton.styleFrom(
-      backgroundColor: p.onInkBand,
-      foregroundColor: p.inkBand,
+      backgroundColor: p.highlighter,
+      foregroundColor: p.onHighlighter,
       minimumSize: const Size.fromHeight(56),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
     );

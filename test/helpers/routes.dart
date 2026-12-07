@@ -41,6 +41,7 @@ Map<String, FakeResponse Function(RequestOptions)> appRoutes({
           'reached_home': fx.reachedHomeState('confirmed'),
         }),
     'fees.get_fees': (_) => FakeResponse.json(fx.fees),
+    'toppers.get_rank': (r) => FakeResponse.json(fx.rank(period: '${r.queryParameters['period']}')),
     'fees.download_receipt': (_) => FakeResponse.bytes(fx.pdfBytes),
     'attendance.get_attendance': (_) => FakeResponse.json({
           ...month,

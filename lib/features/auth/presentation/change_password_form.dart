@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/context_ext.dart';
+import '../../../design/components/press_scale.dart';
 import '../data/auth_repository.dart';
 
 const minPasswordLength = 6;
@@ -45,7 +47,10 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    if (!(_form.currentState?.validate() ?? false)) return;
+    if (!(_form.currentState?.validate() ?? false)) {
+      await HapticFeedback.mediumImpact();
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -58,6 +63,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm> {
       _confirm.clear();
       await widget.onChanged(signedOut);
     } on ApiException catch (e) {
+      await HapticFeedback.mediumImpact();
       if (mounted) setState(() => _error = context.errorText(e));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -67,10 +73,26 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final p = context.palette;
+    final fast = Motion.of(context, Motion.fast);
+    final normal = Motion.of(context, Motion.normal);
     final toggle = IconButton(
       tooltip: _obscure ? l.showPassword : l.hidePassword,
-      onPressed: () => setState(() => _obscure = !_obscure),
-      icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+      onPressed: () {
+        HapticFeedback.selectionClick();
+        setState(() => _obscure = !_obscure);
+      },
+      icon: AnimatedSwitcher(
+        duration: fast,
+        transitionBuilder: (child, anim) => ScaleTransition(
+          scale: anim,
+          child: FadeTransition(opacity: anim, child: child),
+        ),
+        child: Icon(
+          _obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+          key: ValueKey(_obscure),
+        ),
+      ),
     );
     return AutofillGroup(
       child: Form(
@@ -83,7 +105,11 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm> {
               obscureText: _obscure,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.password],
-              decoration: InputDecoration(labelText: l.currentPassword, suffixIcon: toggle),
+              decoration: InputDecoration(
+                labelText: l.currentPassword,
+                prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+                suffixIcon: toggle,
+              ),
               validator: (v) => (v ?? '').isEmpty ? l.passwordRequired : null,
             ),
             const SizedBox(height: Spacing.md),
@@ -92,7 +118,11 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm> {
               obscureText: _obscure,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.newPassword],
-              decoration: InputDecoration(labelText: l.newPassword, helperText: l.passwordHint),
+              decoration: InputDecoration(
+                labelText: l.newPassword,
+                helperText: l.passwordHint,
+                prefixIcon: const Icon(Icons.key_rounded, size: 20),
+              ),
               validator: (v) {
                 final tooShort = validateNewPassword(v, tooShort: l.passwordTooShort);
                 if (tooShort != null) return tooShort;
@@ -106,23 +136,69 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm> {
               obscureText: _obscure,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.newPassword],
-              decoration: InputDecoration(labelText: l.confirmPassword),
+              decoration: InputDecoration(
+                labelText: l.confirmPassword,
+                prefixIcon: const Icon(Icons.verified_outlined, size: 20),
+              ),
               validator: (v) => v != _next.text ? l.passwordMismatch : null,
               onFieldSubmitted: (_) => _submit(),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: Spacing.md),
-              Semantics(
-                liveRegion: true,
-                child: Text(_error!, style: context.text.bodyMedium?.copyWith(color: context.colors.error)),
+            AnimatedSize(
+              duration: normal,
+              curve: Motion.standard,
+              alignment: Alignment.topCenter,
+              child: AnimatedSwitcher(
+                duration: normal,
+                child: _error == null
+                    ? const SizedBox(width: double.infinity, key: ValueKey('no-error'))
+                    : Padding(
+                        key: ValueKey(_error),
+                        padding: const EdgeInsets.only(top: Spacing.md),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: p.tint(p.red),
+                              borderRadius: BorderRadius.circular(Radii.md),
+                              border: Border.all(color: p.red.withValues(alpha: 0.28)),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.error_outline_rounded, size: 18, color: p.red),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _error!,
+                                    style: context.text.bodyMedium?.copyWith(color: p.ink(p.red)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
               ),
-            ],
+            ),
             const SizedBox(height: Spacing.lg),
-            FilledButton(
-              onPressed: _busy ? null : _submit,
-              child: _busy
-                  ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator.adaptive(strokeWidth: 2.5))
-                  : Text(widget.submitLabel ?? l.changePassword),
+            PressScale(
+              child: FilledButton(
+                onPressed: _busy ? null : _submit,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
+                ),
+                child: AnimatedSwitcher(
+                  duration: fast,
+                  child: _busy
+                      ? const SizedBox.square(
+                          key: ValueKey('busy'),
+                          dimension: 22,
+                          child: CircularProgressIndicator.adaptive(strokeWidth: 2.5),
+                        )
+                      : Text(widget.submitLabel ?? l.changePassword, key: const ValueKey('label')),
+                ),
+              ),
             ),
           ],
         ),

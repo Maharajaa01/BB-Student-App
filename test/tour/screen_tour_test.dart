@@ -5,6 +5,7 @@ import 'package:bb_academy_parent/app/app.dart';
 import 'package:bb_academy_parent/app/router.dart';
 import 'package:bb_academy_parent/design/components/app_nav_bar.dart';
 import 'package:bb_academy_parent/features/academics/application/academics_tab.dart';
+import 'package:bb_academy_parent/features/rank/application/rank_providers.dart';
 import 'package:dio/dio.dart' show RequestOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,6 +168,13 @@ void main() {
 
       unawaited(router.push('/test/SPT-1'));
       await shot('03_test_detail');
+      router.pop();
+
+      unawaited(router.push(Routes.rank));
+      await shot('03b_rank_month');
+      final toggle = tester.getRect(find.byType(SegmentedButton<RankPeriod>));
+      await tester.tapAt(toggle.centerRight - const Offset(40, 0));
+      await shot('03c_rank_year');
       router.pop();
 
       router.go(Routes.fees);

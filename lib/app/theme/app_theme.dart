@@ -102,7 +102,7 @@ abstract final class AppTheme {
       surfaceContainerLow: p.background,
       surfaceContainer: p.surface,
       surfaceContainerHigh: dark ? p.surfaceRaised : p.surfaceSunken,
-      surfaceContainerHighest: dark ? const Color(0xFF212C47) : const Color(0xFFE4E7ED),
+      surfaceContainerHighest: dark ? const Color(0xFF25252A) : const Color(0xFFE4E4E7),
       outline: p.hairline,
       outlineVariant: p.hairline,
       shadow: p.shadow,
@@ -195,10 +195,10 @@ abstract final class AppTheme {
         backgroundColor: p.surface,
         indicatorColor: p.royalInk,
         indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.pill)),
-        selectedIconTheme: const IconThemeData(color: Colors.white),
+        selectedIconTheme: IconThemeData(color: dark ? p.onHighlighter : p.highlighter),
         unselectedIconTheme: IconThemeData(color: p.textSecondary),
         selectedLabelTextStyle: textTheme.labelMedium?.copyWith(
-          color: p.isDark ? p.blue : p.royalInk,
+          color: dark ? p.highlighter : p.textPrimary,
           fontWeight: FontWeight.w700,
         ),
         unselectedLabelTextStyle: textTheme.labelMedium?.copyWith(color: p.textSecondary),
@@ -230,13 +230,18 @@ abstract final class AppTheme {
           textStyle: textTheme.labelLarge,
         ),
       ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: p.highlighter,
+        selectionColor: p.highlighter.withValues(alpha: 0.25),
+        selectionHandleColor: p.highlighter,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: dark ? p.surfaceRaised : p.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(borderRadius: fieldRadius, borderSide: BorderSide(color: p.hairline)),
         enabledBorder: OutlineInputBorder(borderRadius: fieldRadius, borderSide: BorderSide(color: p.hairline)),
-        focusedBorder: OutlineInputBorder(borderRadius: fieldRadius, borderSide: BorderSide(color: p.primary, width: 1.8)),
+        focusedBorder: OutlineInputBorder(borderRadius: fieldRadius, borderSide: BorderSide(color: p.highlighter, width: 2.0)),
         errorBorder: OutlineInputBorder(borderRadius: fieldRadius, borderSide: BorderSide(color: p.red)),
         focusedErrorBorder: OutlineInputBorder(borderRadius: fieldRadius, borderSide: BorderSide(color: p.red, width: 1.8)),
       ),
@@ -273,17 +278,20 @@ abstract final class AppTheme {
         titleTextStyle: textTheme.bodyLarge,
         subtitleTextStyle: textTheme.bodySmall,
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary, linearTrackColor: p.hairline),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.highlighter, linearTrackColor: p.hairline),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          selectedBackgroundColor: p.tint(p.primary),
-          selectedForegroundColor: p.ink(p.primary),
+          selectedBackgroundColor: p.highlighter.withValues(alpha: dark ? 0.22 : 0.24),
+          selectedForegroundColor: dark ? p.highlighter : p.textPrimary,
           side: BorderSide(color: p.hairline),
         ),
       ),
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? p.primary : null,
+          (s) => s.contains(WidgetState.selected) ? p.highlighter : null,
+        ),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? p.onHighlighter : null,
         ),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(

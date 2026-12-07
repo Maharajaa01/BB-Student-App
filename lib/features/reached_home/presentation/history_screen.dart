@@ -8,6 +8,7 @@ import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/month_picker.dart';
 import '../../../core/widgets/states.dart';
+import '../../../design/animations/entrance.dart';
 import '../../home/application/children.dart';
 import '../application/reached_home_providers.dart';
 import '../data/reached_home_models.dart';
@@ -44,31 +45,36 @@ class _ReachedHomeHistoryScreenState extends ConsumerState<ReachedHomeHistoryScr
                     onChanged: (m) => setState(() => _month = m),
                   ),
                   builder: (context, h) => [
-                    AppCard(
-                      child: MiniStatWrap(
-                        children: [
-                          MiniStat(value: '${h.confirmedDays}', label: l.daysConfirmed),
-                          MiniStat(
-                            value: h.averageMinutes == null ? '–' : l.minutesShort(h.averageMinutes!),
-                            label: l.averageTimeToHome,
-                            highlight: h.averageMinutes != null,
-                          ),
-                        ],
+                    Entrance(
+                      child: AppCard(
+                        child: MiniStatWrap(
+                          children: [
+                            MiniStat(value: '${h.confirmedDays}', label: l.daysConfirmed),
+                            MiniStat(
+                              value: h.averageMinutes == null ? '–' : l.minutesShort(h.averageMinutes!),
+                              label: l.averageTimeToHome,
+                              highlight: h.averageMinutes != null,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: Spacing.md),
                     if (h.days.isEmpty)
-                      EmptyState(message: l.noConfirmationsThisMonth, icon: Icons.home_outlined)
+                      Entrance(index: 1, child: EmptyState(message: l.noConfirmationsThisMonth, icon: Icons.home_outlined))
                     else
-                      AppCard(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < h.days.length; i++) ...[
-                              if (i > 0) const Divider(indent: 16, endIndent: 16),
-                              _DayRow(day: h.days[i]),
+                      Entrance(
+                        index: 1,
+                        child: AppCard(
+                          padding: EdgeInsets.zero,
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < h.days.length; i++) ...[
+                                if (i > 0) const Divider(indent: 16, endIndent: 16),
+                                _DayRow(day: h.days[i]),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                   ],

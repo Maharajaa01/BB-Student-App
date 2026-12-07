@@ -2155,6 +2155,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No check today'**
   String get rhStatusQuiet;
+
+  /// No description provided for @classRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Class rank'**
+  String get classRank;
+
+  /// No description provided for @rankThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get rankThisMonth;
+
+  /// No description provided for @rankThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get rankThisYear;
+
+  /// No description provided for @rankOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} students'**
+  String rankOutOf(int count);
+
+  /// No description provided for @rankGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{standard} · Batch {batch}'**
+  String rankGroup(String standard, String batch);
+
+  /// No description provided for @rankAmongBoys.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank} of {count} among boys'**
+  String rankAmongBoys(int rank, int count);
+
+  /// No description provided for @rankAmongGirls.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank} of {count} among girls'**
+  String rankAmongGirls(int rank, int count);
+
+  /// No description provided for @rankMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get rankMarks;
+
+  /// No description provided for @rankNextGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {gap} more to reach rank {rank}'**
+  String rankNextGoal(String gap, int rank);
+
+  /// No description provided for @rankNextGoalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A little more effort in the next tests can move {name} up.'**
+  String rankNextGoalBody(String name);
+
+  /// No description provided for @rankTopOfClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Top of the class!'**
+  String get rankTopOfClass;
+
+  /// No description provided for @rankTopOfClassBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has the highest marks in the batch. Keep it up!'**
+  String rankTopOfClassBody(String name);
+
+  /// No description provided for @rankBehindTopper.
+  ///
+  /// In en, this message translates to:
+  /// **'{gap} behind the first rank'**
+  String rankBehindTopper(String gap);
+
+  /// No description provided for @rankFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First rank'**
+  String get rankFirst;
+
+  /// No description provided for @rankTopBoy.
+  ///
+  /// In en, this message translates to:
+  /// **'Top boy'**
+  String get rankTopBoy;
+
+  /// No description provided for @rankTopGirl.
+  ///
+  /// In en, this message translates to:
+  /// **'Top girl'**
+  String get rankTopGirl;
+
+  /// No description provided for @rankToppers.
+  ///
+  /// In en, this message translates to:
+  /// **'Class toppers'**
+  String get rankToppers;
+
+  /// No description provided for @rankYourChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child'**
+  String get rankYourChild;
+
+  /// No description provided for @rankNotRanked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ranked yet'**
+  String get rankNotRanked;
+
+  /// No description provided for @rankNoToppers.
+  ///
+  /// In en, this message translates to:
+  /// **'No toppers yet for this period.'**
+  String get rankNoToppers;
+
+  /// No description provided for @rankHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked on test marks among students of the same standard and batch. Equal marks share a rank.'**
+  String get rankHowItWorks;
+
+  /// No description provided for @rankTeaser.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank} of {count}'**
+  String rankTeaser(int rank, int count);
+
+  /// No description provided for @rankTeaserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See where your child stands and who tops the class'**
+  String get rankTeaserHint;
 }
 
 class _AppLocalizationsDelegate

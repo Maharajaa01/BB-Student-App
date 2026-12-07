@@ -1355,4 +1355,93 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rhStatusQuiet => 'இன்று சரிபார்ப்பு இல்லை';
+
+  @override
+  String get classRank => 'வகுப்பு தரவரிசை';
+
+  @override
+  String get rankThisMonth => 'இந்த மாதம்';
+
+  @override
+  String get rankThisYear => 'இந்த ஆண்டு';
+
+  @override
+  String rankOutOf(int count) {
+    return '$count மாணவர்களில்';
+  }
+
+  @override
+  String rankGroup(String standard, String batch) {
+    return '$standard · பேட்ச் $batch';
+  }
+
+  @override
+  String rankAmongBoys(int rank, int count) {
+    return 'மாணவர்கள் $count பேரில் $rankவது இடம்';
+  }
+
+  @override
+  String rankAmongGirls(int rank, int count) {
+    return 'மாணவிகள் $count பேரில் $rankவது இடம்';
+  }
+
+  @override
+  String get rankMarks => 'மதிப்பெண்';
+
+  @override
+  String rankNextGoal(String gap, int rank) {
+    return '$rankவது இடத்தை அடைய இன்னும் $gap மட்டுமே';
+  }
+
+  @override
+  String rankNextGoalBody(String name) {
+    return 'அடுத்த தேர்வுகளில் இன்னும் கொஞ்சம் முயற்சி $name-ஐ முன்னேற்றும்.';
+  }
+
+  @override
+  String get rankTopOfClass => 'வகுப்பில் முதலிடம்!';
+
+  @override
+  String rankTopOfClassBody(String name) {
+    return '$name பேட்சில் அதிக மதிப்பெண் பெற்றுள்ளார். தொடர்ந்து சிறப்பாகச் செய்யுங்கள்!';
+  }
+
+  @override
+  String rankBehindTopper(String gap) {
+    return 'முதல் இடத்தை விட $gap பின்னால்';
+  }
+
+  @override
+  String get rankFirst => 'முதல் இடம்';
+
+  @override
+  String get rankTopBoy => 'முதல் மாணவன்';
+
+  @override
+  String get rankTopGirl => 'முதல் மாணவி';
+
+  @override
+  String get rankToppers => 'வகுப்பில் முதலிடம் பெற்றவர்கள்';
+
+  @override
+  String get rankYourChild => 'உங்கள் குழந்தை';
+
+  @override
+  String get rankNotRanked => 'இன்னும் தரவரிசை இல்லை';
+
+  @override
+  String get rankNoToppers => 'இந்தக் காலத்திற்கு இன்னும் முதலிடம் இல்லை.';
+
+  @override
+  String get rankHowItWorks =>
+      'ஒரே வகுப்பு மற்றும் பேட்ச் மாணவர்களிடையே தேர்வு மதிப்பெண்களின் அடிப்படையில் தரவரிசை. சம மதிப்பெண் பெற்றவர்களுக்கு ஒரே இடம்.';
+
+  @override
+  String rankTeaser(int rank, int count) {
+    return '$count பேரில் $rankவது இடம்';
+  }
+
+  @override
+  String get rankTeaserHint =>
+      'உங்கள் குழந்தையின் இடத்தையும் வகுப்பின் முதலிடத்தையும் பார்க்க';
 }

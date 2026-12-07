@@ -155,8 +155,8 @@ class _Tone {
         pulse: true,
       ),
       ReachedHomeKind.notYet => _Tone(
-        colors: const [Color(0xFF16213E), Color(0xFF22306A), Color(0xFF2F3F8F)],
-        accent: const Color(0xFFAFC2FF),
+        colors: const [Color(0xFF0B0B0B), Color(0xFF16161A), Color(0xFF292007)],
+        accent: const Color(0xFFFFB902),
         icon: Icons.lock_clock_rounded,
         status: l.rhStatusLocked,
       ),

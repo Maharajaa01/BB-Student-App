@@ -102,19 +102,21 @@ class _InkPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = palette;
+    final colors = p.isDark
+        ? [p.highlighter, const Color(0xFFFFCF40)]
+        : const [Color(0xFF0B0B0B), Color(0xFF1F1F23)];
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.pill),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: p.inkGradient,
-          stops: const [0, 0.55, 1],
+          colors: colors,
         ),
         boxShadow: [
           BoxShadow(
-            color: p.royalInk.withValues(alpha: p.isDark ? 0.45 : 0.32),
-            blurRadius: 10,
+            color: p.highlighter.withValues(alpha: p.isDark ? 0.38 : 0.24),
+            blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
@@ -135,8 +137,8 @@ class _NavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     final duration = Motion.of(context, Motion.normal);
-    // Royal-blue ink on paper; the paler blue at night, where deep ink would sink.
-    final labelColor = selected ? (p.isDark ? p.blue : p.royalInk) : p.textSecondary;
+    final labelColor = selected ? (p.isDark ? p.highlighter : p.textPrimary) : p.textSecondary;
+    final selectedIconColor = p.isDark ? p.onHighlighter : p.highlighter;
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
     return Semantics(
       button: true,
@@ -164,7 +166,7 @@ class _NavButton extends StatelessWidget {
                     child: Icon(
                       selected ? item.selectedIcon : item.icon,
                       key: ValueKey(selected),
-                      color: selected ? Colors.white : p.textSecondary,
+                      color: selected ? selectedIconColor : p.textSecondary,
                       size: 24,
                     ),
                   ),

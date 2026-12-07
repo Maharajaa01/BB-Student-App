@@ -31,6 +31,7 @@ import '../application/children.dart';
 import '../application/dashboard.dart';
 import '../data/dashboard_models.dart';
 import 'day_register.dart';
+import '../../rank/presentation/rank_screen.dart' show RankTeaserCard;
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -179,6 +180,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               items: academicSections(context),
               onTap: (i) => _openAcademics(context, ref, AcademicsTab.values[i]),
             ),
+            const SizedBox(height: 12),
+            RankTeaserCard(student: child.id),
           ],
         ),
       ),
@@ -248,8 +251,8 @@ class _HomeHero extends ConsumerWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: colors[1].withValues(alpha: p.isDark ? 0.3 : 0.32),
-            blurRadius: 26,
+            color: Colors.black.withValues(alpha: p.isDark ? 0.45 : 0.22),
+            blurRadius: 24,
             offset: const Offset(0, 12),
           ),
         ],
@@ -435,7 +438,7 @@ class _AvatarRing extends StatelessWidget {
     padding: const EdgeInsets.all(2),
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      border: Border.all(color: Colors.white, width: 2),
+      border: Border.all(color: context.palette.highlighter, width: 2),
     ),
     child: child,
   );
@@ -450,9 +453,10 @@ class _HeroChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Navy on the white pill, white on the frosted ones: both read on the hero.
-    const ink = Color(0xFF16213E);
+    // Black on the white pill, white on the frosted ones: both read on the hero.
+    const ink = Color(0xFF0B0B0B);
     final fg = selected ? ink : Colors.white;
+    final p = context.palette;
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
     return Semantics(
       selected: selected,
@@ -466,7 +470,10 @@ class _HeroChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? Colors.white : Colors.white.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(Radii.pill),
-            border: Border.all(color: Colors.white.withValues(alpha: selected ? 1 : 0.28)),
+            border: Border.all(
+              color: selected ? p.highlighter : Colors.white.withValues(alpha: 0.28),
+              width: selected ? 1.5 : 1.0,
+            ),
             boxShadow: selected
                 ? [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 12, offset: const Offset(0, 4))]
                 : null,
@@ -549,10 +556,10 @@ class _HeroArtPainter extends CustomPainter {
     for (var y = _rule * 2; y < h; y += _rule) {
       canvas.drawLine(Offset(0, y), Offset(w, y), rule);
     }
-    // The margin: a double red rule just inside the left edge, as in the book.
+    // The margin: a subtle gold rule just inside the left edge.
     final margin = Paint()
       ..strokeWidth = 1.2
-      ..color = const Color(0xFFFF8FA3).withValues(alpha: 0.45);
+      ..color = sun.withValues(alpha: 0.26);
     canvas.drawLine(const Offset(10, 0), Offset(10, h), margin);
     canvas.drawLine(const Offset(13, 0), Offset(13, h), margin);
 

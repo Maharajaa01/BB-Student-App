@@ -161,3 +161,49 @@ final fees = {
 
 /// A tiny valid PDF.
 final pdfBytes = '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF'.codeUnits;
+
+/// toppers.get_rank: Priya is 4th of 21; the year view has her on top.
+Map<String, dynamic> rank({String period = 'month'}) {
+  final year = period == 'year';
+  Map<String, dynamic> topper(String id, String name, String gender, double pct, {bool mine = false}) => {
+        'student': id,
+        'student_name': name,
+        'gender': gender,
+        'percentage': pct,
+        'tests': 9,
+        'is_my_child': mine,
+        'photo': null,
+      };
+  return {
+    'student': childCard(studentA, 'Priya Raman', '8th'),
+    'group': {'standard': '8TH', 'batch': 'II', 'students': 22},
+    'period': year ? 'year' : 'month',
+    'month': year ? null : '2026-12',
+    'months': ['2026-12', '2026-11', '2026-10'],
+    'tests_held': 9,
+    'min_tests_to_rank': 5,
+    'my_rank': {
+      'rank': year ? 1 : 4,
+      'out_of': 21,
+      'percentage': year ? 96.2 : 78.3,
+      'tests': 8,
+      'marks_obtained': 62.5,
+      'total_marks': 80.0,
+      'gender_rank': year ? 1 : 2,
+      'gender_out_of': 10,
+      'behind_topper': year ? 0.0 : 11.7,
+      'next_rank': year ? null : 3,
+      'behind_next_rank': year ? null : 1.7,
+    },
+    'not_ranked_reason': null,
+    'topper': year
+        ? topper(studentA, 'Priya Raman', 'Girls', 96.2, mine: true)
+        : topper('BB-2026-0260', 'S.SANJAI RAJ [CS]', 'Boys', 90.0),
+    'toppers_by_gender': {
+      'boys': topper('BB-2026-0260', 'S.SANJAI RAJ [CS]', 'Boys', 90.0),
+      'girls': year
+          ? topper(studentA, 'Priya Raman', 'Girls', 96.2, mine: true)
+          : topper('BB-2026-0290', 'V.VELANTINA PAULINE LOBO [BIO]', 'Girls', 83.3),
+    },
+  };
+}

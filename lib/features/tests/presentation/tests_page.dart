@@ -20,6 +20,7 @@ import '../../academics/presentation/academic_sections.dart';
 import '../../../design/animations/entrance.dart';
 import '../../home/presentation/home_screen.dart' show localizedTestResult;
 import '../../performance/presentation/performance_page.dart' show gradeColor;
+import '../../rank/presentation/rank_screen.dart' show RankTeaserCard;
 
 class TestsPage extends ConsumerWidget {
   const TestsPage({super.key, required this.student});
@@ -50,6 +51,8 @@ class TestsPage extends ConsumerWidget {
         final p = context.palette;
         if (d.tests.isEmpty) return [EmptyState(message: l.noTestsThisMonth, icon: Icons.assignment_rounded)];
         return staggered([
+          RankTeaserCard(student: student, month: month),
+          const SizedBox(height: Spacing.md),
           GradeSummaryCard(
             area: GradeArea.tests,
             showTitle: false,

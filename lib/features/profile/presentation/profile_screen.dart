@@ -111,7 +111,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final hues = childHues(child.displayName);
+    final p = context.palette;
     final chips = <(IconData, String)>[
       if ((profile.standard ?? child.standard) != null) (Icons.school_rounded, (profile.standard ?? child.standard)!),
       if ((profile.batch ?? child.batch) != null) (Icons.groups_2_rounded, (profile.batch ?? child.batch)!),
@@ -125,12 +125,16 @@ class _Hero extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(Radii.lg),
           child: DecoratedBox(
-            // The same ink band as Home's Reached Home: the child's colour
-            // only in the rings, so every profile reads as the academy's.
-            decoration: BoxDecoration(color: context.palette.inkBand),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: p.inkGradient,
+              ),
+            ),
             child: Stack(
               children: [
-                // Soft rings behind the photo, echoing the academy logo.
+                // Soft golden rings behind the photo, echoing the academy brand.
                 for (final (d, a) in [(300.0, 0.10), (220.0, 0.14), (150.0, 0.18)])
                   Positioned(
                     right: -d / 3,
@@ -140,7 +144,7 @@ class _Hero extends StatelessWidget {
                       height: d,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: hues.last.withValues(alpha: a * 3), width: 1.5),
+                        border: Border.all(color: p.highlighter.withValues(alpha: a * 1.9), width: 1.5),
                       ),
                     ),
                   ),

@@ -86,19 +86,18 @@ class AppPalette {
 
   bool get isDark => brightness == Brightness.dark;
 
-  // Paper, ink navy, the logo's yellow as a highlighter, and teacher's red
-  // for the few things that are really wrong.
+  // Paper, pure black, company gold (#FFB902), and semantic status hues.
   static const light = AppPalette(
     brightness: Brightness.light,
-    background: Color(0xFFF5F6F8),
+    background: Color(0xFFF6F6F7),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFECEEF2),
-    hairline: Color(0xFFE0E3EA),
-    textPrimary: Color(0xFF16213E),
-    textSecondary: Color(0xFF545E73),
-    textTertiary: Color(0xFF8790A2),
-    primary: Color(0xFF16213E),
+    surfaceSunken: Color(0xFFEEEEF1),
+    hairline: Color(0xFFE4E4E7),
+    textPrimary: Color(0xFF0B0B0B),
+    textSecondary: Color(0xFF52525B),
+    textTertiary: Color(0xFF8A8A94),
+    primary: Color(0xFF0B0B0B),
     onPrimary: Color(0xFFFFFFFF),
     blue: Color(0xFF2C64E0),
     purple: Color(0xFF7448D8),
@@ -109,26 +108,26 @@ class AppPalette {
     safety: Color(0xFFBDF3DA),
     safetyDeep: Color(0xFF0E8F6B),
     onSafety: Color(0xFF07382A),
-    shadow: Color(0xFF16213E),
-    highlighter: Color(0xFFF5E50F),
-    onHighlighter: Color(0xFF16213E),
-    inkBand: Color(0xFF16213E),
+    shadow: Color(0xFF0B0B0B),
+    highlighter: Color(0xFFFFB902),
+    onHighlighter: Color(0xFF0B0B0B),
+    inkBand: Color(0xFF0B0B0B),
     onInkBand: Color(0xFFFFFFFF),
   );
 
-  // Ink at night: navy-black paper, pale ink.
+  // Obsidian at night: pure black paper, white ink, #FFB902 gold.
   static const dark = AppPalette(
     brightness: Brightness.dark,
-    background: Color(0xFF0B1020),
-    surface: Color(0xFF121A2E),
-    surfaceRaised: Color(0xFF19233C),
-    surfaceSunken: Color(0xFF0E1426),
-    hairline: Color(0xFF253049),
-    textPrimary: Color(0xFFF2F4FA),
-    textSecondary: Color(0xFFA5AEC2),
-    textTertiary: Color(0xFF6F7990),
-    primary: Color(0xFFDCE3F7),
-    onPrimary: Color(0xFF0B1020),
+    background: Color(0xFF0B0B0B),
+    surface: Color(0xFF141416),
+    surfaceRaised: Color(0xFF1E1E22),
+    surfaceSunken: Color(0xFF101012),
+    hairline: Color(0xFF2B2B30),
+    textPrimary: Color(0xFFFFFFFF),
+    textSecondary: Color(0xFFA1A1AA),
+    textTertiary: Color(0xFF71717A),
+    primary: Color(0xFFFFB902),
+    onPrimary: Color(0xFF0B0B0B),
     blue: Color(0xFF7AA4FF),
     purple: Color(0xFFB79BFF),
     green: Color(0xFF52D29B),
@@ -139,21 +138,19 @@ class AppPalette {
     safetyDeep: Color(0xFF55B9D9),
     onSafety: Color(0xFF032A20),
     shadow: Color(0xFF000000),
-    highlighter: Color(0xFFF5E50F),
-    onHighlighter: Color(0xFF16213E),
-    inkBand: Color(0xFF1A2647),
+    highlighter: Color(0xFFFFB902),
+    onHighlighter: Color(0xFF0B0B0B),
+    inkBand: Color(0xFF141416),
     onInkBand: Color(0xFFFFFFFF),
   );
 
-  /// Fountain-pen ink: navy where the nib starts, royal blue as it spreads,
-  /// a brighter blue where it pools. A shade deeper at night. The Home hero
-  /// and the selected tab are written in it.
+  /// Deep black with a subtle warm #FFB902 gold sheen for hero bands.
   List<Color> get inkGradient => isDark
-      ? const [Color(0xFF0F1850), Color(0xFF1C3398), Color(0xFF2B49C0)]
-      : const [Color(0xFF15206A), Color(0xFF2747C8), Color(0xFF3E63E6)];
+      ? const [Color(0xFF070708), Color(0xFF151518), Color(0xFF261D06)]
+      : const [Color(0xFF050505), Color(0xFF101013), Color(0xFF231A05)];
 
-  /// The royal blue at the heart of [inkGradient], for solid ink fills.
-  Color get royalInk => inkGradient[1];
+  /// Solid brand accent fill (Black on paper, #FFB902 on dark).
+  Color get royalInk => isDark ? highlighter : inkBand;
 
   static AppPalette of(Brightness b) => b == Brightness.dark ? dark : light;
 
