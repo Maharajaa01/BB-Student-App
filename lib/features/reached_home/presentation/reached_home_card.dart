@@ -65,7 +65,8 @@ class _ReachedHomeCardState extends State<ReachedHomeCard> {
 
   void _syncTicker() {
     _ticker?.cancel();
-    if (widget.state.kind == ReachedHomeKind.notYet && widget.state.availableFrom != null) {
+    if (widget.state.kind != ReachedHomeKind.notYet) return;
+    if (widget.state.availableFrom != null) {
       _ticker = Timer.periodic(const Duration(seconds: 20), (_) {
         if (!mounted) return;
         final from = widget.state.availableFrom;
@@ -74,6 +75,12 @@ class _ReachedHomeCardState extends State<ReachedHomeCard> {
           widget.onOpened?.call();
         }
         setState(() {});
+      });
+    } else {
+      // No opening time: the card waits for the academy to tap End Class, so
+      // ask the server again every minute while it is on screen.
+      _ticker = Timer.periodic(const Duration(minutes: 1), (_) {
+        if (mounted) widget.onOpened?.call();
       });
     }
   }

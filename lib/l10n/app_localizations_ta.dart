@@ -1515,4 +1515,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String rankDisciplineInformedOnly(int informed) {
     return 'பெற்றோருக்குத் தெரிவித்தது $informed × −1';
   }
+
+  @override
+  String get happyBirthday => 'பிறந்தநாள் வாழ்த்துக்கள்!';
+
+  @override
+  String get birthdayToday => 'இன்று பிறந்தநாள்';
+
+  @override
+  String get birthdayTomorrow => 'நாளை பிறந்தநாள்';
+
+  @override
+  String birthdayInDays(int days) {
+    return '$days நாட்களில் பிறந்தநாள்';
+  }
 }

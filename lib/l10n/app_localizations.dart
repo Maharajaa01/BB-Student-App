@@ -2401,6 +2401,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{informed} parents informed × −1'**
   String rankDisciplineInformedOnly(int informed);
+
+  /// No description provided for @happyBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Birthday!'**
+  String get happyBirthday;
+
+  /// No description provided for @birthdayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday today'**
+  String get birthdayToday;
+
+  /// No description provided for @birthdayTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday tomorrow'**
+  String get birthdayTomorrow;
+
+  /// No description provided for @birthdayInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday in {days} days'**
+  String birthdayInDays(int days);
 }
 
 class _AppLocalizationsDelegate

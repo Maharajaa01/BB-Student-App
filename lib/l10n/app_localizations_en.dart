@@ -1506,4 +1506,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String rankDisciplineInformedOnly(int informed) {
     return '$informed parents informed × −1';
   }
+
+  @override
+  String get happyBirthday => 'Happy Birthday!';
+
+  @override
+  String get birthdayToday => 'Birthday today';
+
+  @override
+  String get birthdayTomorrow => 'Birthday tomorrow';
+
+  @override
+  String birthdayInDays(int days) {
+    return 'Birthday in $days days';
+  }
 }

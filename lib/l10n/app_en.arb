@@ -1110,5 +1110,16 @@
         "type": "int"
       }
     }
+  },
+  "happyBirthday": "Happy Birthday!",
+  "birthdayToday": "Birthday today",
+  "birthdayTomorrow": "Birthday tomorrow",
+  "birthdayInDays": "Birthday in {days} days",
+  "@birthdayInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }
