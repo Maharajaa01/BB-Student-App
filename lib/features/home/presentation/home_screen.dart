@@ -151,6 +151,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onOpened: () => ref.read(dashboardProvider(child.id).notifier).refresh(),
         ),
       ),
+      // Class rank right under Reached Home: the week's standing at a glance.
+      const SizedBox(height: 12),
+      Entrance(index: 1, child: RankTeaserCard(student: child.id)),
       if (!d.homeLocationSet) ...[
         const SizedBox(height: 12),
         Entrance(
@@ -180,8 +183,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               items: academicSections(context),
               onTap: (i) => _openAcademics(context, ref, AcademicsTab.values[i]),
             ),
-            const SizedBox(height: 12),
-            RankTeaserCard(student: child.id),
           ],
         ),
       ),
