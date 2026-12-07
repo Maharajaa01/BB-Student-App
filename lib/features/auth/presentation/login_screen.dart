@@ -104,6 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.palette;
+    final dark = p.isDark;
     final config = ref.watch(appConfigProvider).value;
     final notice = ref.watch(sessionProvider.select((s) => s.notice));
     final otp = config?.isOtp ?? false;
@@ -112,10 +113,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
     final normal = Motion.of(context, Motion.normal);
     final fast = Motion.of(context, Motion.fast);
 
+    final fieldRadius = BorderRadius.circular(Radii.md);
+    final baseTheme = Theme.of(context);
+    final loginFieldTheme = baseTheme.copyWith(
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: LoginBrand.gold,
+        selectionColor: LoginBrand.gold.withValues(alpha: 0.28),
+        selectionHandleColor: LoginBrand.gold,
+      ),
+      inputDecorationTheme: baseTheme.inputDecorationTheme.copyWith(
+        filled: true,
+        fillColor: dark ? LoginBrand.surfaceRaisedDark : LoginBrand.offWhite,
+        labelStyle: TextStyle(
+          color: dark ? LoginBrand.textMutedDark : LoginBrand.textMutedLight,
+          fontWeight: FontWeight.w500,
+        ),
+        floatingLabelStyle: TextStyle(
+          color: dark ? LoginBrand.gold : LoginBrand.black,
+          fontWeight: FontWeight.w700,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: fieldRadius,
+          borderSide: BorderSide(color: dark ? LoginBrand.borderDark : LoginBrand.borderLight, width: 1.2),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: fieldRadius,
+          borderSide: const BorderSide(color: LoginBrand.gold, width: 2.0),
+        ),
+      ),
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: p.background,
+        backgroundColor: dark ? LoginBrand.black : LoginBrand.offWhite,
         body: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
@@ -138,205 +169,245 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                           index: 1,
                           child: _Shake(
                             animation: _shake,
-                            child: ListenableBuilder(
-                              listenable: Listenable.merge([_mobileFocus, _passwordFocus, _mobile, _password]),
-                              builder: (context, _) {
-                                final mobileValid = normalizeMobile(_mobile.text) != null;
-                                final passwordFilled = _password.text.isNotEmpty;
-                                final allReady = mobileValid && (otp || passwordFilled);
-                                final focused = _mobileFocus.hasFocus || _passwordFocus.hasFocus;
-                                return _WelcomeBox(
-                                  focused: focused,
-                                  mobileFocused: _mobileFocus.hasFocus,
-                                  passwordFocused: _passwordFocus.hasFocus,
-                                  mobileValid: mobileValid,
-                                  passwordFilled: passwordFilled,
-                                  allReady: allReady,
-                                  otp: otp,
-                                  title: l.loginTitle,
-                                  subtitle: l.loginSubtitle,
-                                  child: AutofillGroup(
-                                    child: Form(
-                                      key: _form,
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [
-                                          if (notice != null && _error == null) ...[
-                                            _Banner(text: notice, icon: Icons.info_outline_rounded),
-                                            const SizedBox(height: Spacing.md),
-                                          ],
-                                          _FocusGlowField(
-                                            focus: _mobileFocus,
-                                            valid: mobileValid,
-                                            child: TextFormField(
-                                              controller: _mobile,
-                                              focusNode: _mobileFocus,
-                                              keyboardType: TextInputType.phone,
-                                              textInputAction: otp ? TextInputAction.done : TextInputAction.next,
-                                              autofillHints: const [AutofillHints.telephoneNumberNational],
-                                              inputFormatters: [
-                                                FilteringTextInputFormatter.allow(RegExp(r'[0-9 +]')),
-                                                LengthLimitingTextInputFormatter(16),
-                                              ],
-                                              decoration: InputDecoration(
-                                                labelText: l.mobileNumber,
-                                                fillColor: p.isDark
-                                                    ? p.surfaceRaised
-                                                    : p.surfaceSunken.withValues(alpha: _mobileFocus.hasFocus ? 0.3 : 0.55),
-                                                prefixIcon: _FieldPrefix(
-                                                  focus: _mobileFocus,
-                                                  icon: Icons.phone_iphone_rounded,
-                                                  dialCode: '+91',
-                                                ),
-                                                prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-                                                suffixIcon: _MobileProgressSuffix(controller: _mobile),
-                                                suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-                                              ),
-                                              validator: (v) => normalizeMobile(v ?? '') == null ? l.mobileInvalid : null,
-                                              onFieldSubmitted: (_) => _mobileSubmitted(),
-                                            ),
-                                          ),
-                                          const SizedBox(height: Spacing.md),
-                                          if (!otp)
+                            child: Theme(
+                              data: loginFieldTheme,
+                              child: ListenableBuilder(
+                                listenable: Listenable.merge([_mobileFocus, _passwordFocus, _mobile, _password]),
+                                builder: (context, _) {
+                                  final mobileValid = normalizeMobile(_mobile.text) != null;
+                                  final passwordFilled = _password.text.isNotEmpty;
+                                  final allReady = mobileValid && (otp || passwordFilled);
+                                  final focused = _mobileFocus.hasFocus || _passwordFocus.hasFocus;
+
+                                  return _WelcomeBox(
+                                    focused: focused,
+                                    mobileFocused: _mobileFocus.hasFocus,
+                                    passwordFocused: _passwordFocus.hasFocus,
+                                    mobileValid: mobileValid,
+                                    passwordFilled: passwordFilled,
+                                    allReady: allReady,
+                                    otp: otp,
+                                    title: l.loginTitle,
+                                    subtitle: l.loginSubtitle,
+                                    child: AutofillGroup(
+                                      child: Form(
+                                        key: _form,
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                                          children: [
+                                            if (notice != null && _error == null) ...[
+                                              _Banner(text: notice, icon: Icons.info_outline_rounded),
+                                              const SizedBox(height: Spacing.md),
+                                            ],
                                             _FocusGlowField(
-                                              focus: _passwordFocus,
-                                              valid: passwordFilled,
+                                              focus: _mobileFocus,
+                                              valid: mobileValid,
                                               child: TextFormField(
-                                                controller: _password,
-                                                focusNode: _passwordFocus,
-                                                obscureText: _obscure,
-                                                textInputAction: TextInputAction.done,
-                                                autofillHints: const [AutofillHints.password],
+                                                controller: _mobile,
+                                                focusNode: _mobileFocus,
+                                                keyboardType: TextInputType.phone,
+                                                textInputAction: otp ? TextInputAction.done : TextInputAction.next,
+                                                autofillHints: const [AutofillHints.telephoneNumberNational],
+                                                style: TextStyle(
+                                                  color: dark ? LoginBrand.white : LoginBrand.black,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter.allow(RegExp(r'[0-9 +]')),
+                                                  LengthLimitingTextInputFormatter(16),
+                                                ],
                                                 decoration: InputDecoration(
-                                                  labelText: l.password,
-                                                  fillColor: p.isDark
-                                                      ? p.surfaceRaised
-                                                      : p.surfaceSunken.withValues(
-                                                          alpha: _passwordFocus.hasFocus ? 0.3 : 0.55,
-                                                        ),
+                                                  labelText: l.mobileNumber,
+                                                  fillColor: _mobileFocus.hasFocus || mobileValid
+                                                      ? (dark ? const Color(0xFF222226) : LoginBrand.white)
+                                                      : (dark ? LoginBrand.surfaceRaisedDark : LoginBrand.offWhite),
                                                   prefixIcon: _FieldPrefix(
-                                                    focus: _passwordFocus,
-                                                    icon: Icons.lock_outline_rounded,
+                                                    focus: _mobileFocus,
+                                                    active: mobileValid,
+                                                    icon: Icons.phone_iphone_rounded,
+                                                    dialCode: '+91',
                                                   ),
                                                   prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-                                                  suffixIcon: IconButton(
-                                                    tooltip: _obscure ? l.showPassword : l.hidePassword,
-                                                    onPressed: () {
-                                                      HapticFeedback.selectionClick();
-                                                      setState(() => _obscure = !_obscure);
-                                                    },
-                                                    icon: AnimatedSwitcher(
-                                                      duration: fast,
-                                                      transitionBuilder: (child, anim) => ScaleTransition(
-                                                        scale: anim,
-                                                        child: FadeTransition(opacity: anim, child: child),
-                                                      ),
-                                                      child: Icon(
-                                                        _obscure
-                                                            ? Icons.visibility_rounded
-                                                            : Icons.visibility_off_rounded,
-                                                        key: ValueKey(_obscure),
+                                                  suffixIcon: _MobileProgressSuffix(controller: _mobile),
+                                                  suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+                                                ),
+                                                validator: (v) =>
+                                                    normalizeMobile(v ?? '') == null ? l.mobileInvalid : null,
+                                                onFieldSubmitted: (_) => _mobileSubmitted(),
+                                              ),
+                                            ),
+                                            const SizedBox(height: Spacing.md),
+                                            if (!otp)
+                                              _FocusGlowField(
+                                                focus: _passwordFocus,
+                                                valid: passwordFilled,
+                                                child: TextFormField(
+                                                  controller: _password,
+                                                  focusNode: _passwordFocus,
+                                                  obscureText: _obscure,
+                                                  textInputAction: TextInputAction.done,
+                                                  autofillHints: const [AutofillHints.password],
+                                                  style: TextStyle(
+                                                    color: dark ? LoginBrand.white : LoginBrand.black,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                  decoration: InputDecoration(
+                                                    labelText: l.password,
+                                                    fillColor: _passwordFocus.hasFocus || passwordFilled
+                                                        ? (dark ? const Color(0xFF222226) : LoginBrand.white)
+                                                        : (dark ? LoginBrand.surfaceRaisedDark : LoginBrand.offWhite),
+                                                    prefixIcon: _FieldPrefix(
+                                                      focus: _passwordFocus,
+                                                      active: passwordFilled,
+                                                      icon: _passwordFocus.hasFocus || passwordFilled
+                                                          ? Icons.lock_open_rounded
+                                                          : Icons.lock_outline_rounded,
+                                                    ),
+                                                    prefixIconConstraints:
+                                                        const BoxConstraints(minWidth: 0, minHeight: 0),
+                                                    suffixIcon: Padding(
+                                                      padding: const EdgeInsets.only(right: 6),
+                                                      child: IconButton(
+                                                        tooltip: _obscure ? l.showPassword : l.hidePassword,
+                                                        onPressed: () {
+                                                          HapticFeedback.selectionClick();
+                                                          setState(() => _obscure = !_obscure);
+                                                        },
+                                                        style: IconButton.styleFrom(
+                                                          backgroundColor: !_obscure
+                                                              ? LoginBrand.gold.withValues(alpha: 0.2)
+                                                              : Colors.transparent,
+                                                        ),
+                                                        icon: AnimatedSwitcher(
+                                                          duration: fast,
+                                                          transitionBuilder: (child, anim) => ScaleTransition(
+                                                            scale: anim,
+                                                            child: FadeTransition(opacity: anim, child: child),
+                                                          ),
+                                                          child: Icon(
+                                                            _obscure
+                                                                ? Icons.visibility_rounded
+                                                                : Icons.visibility_off_rounded,
+                                                            key: ValueKey(_obscure),
+                                                            color: !_obscure
+                                                                ? (dark ? LoginBrand.gold : LoginBrand.black)
+                                                                : (dark
+                                                                    ? LoginBrand.textMutedDark
+                                                                    : LoginBrand.textMutedLight),
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
+                                                  validator: (v) => (v ?? '').isEmpty ? l.passwordRequired : null,
+                                                  onFieldSubmitted: (_) => _submit(),
                                                 ),
-                                                validator: (v) => (v ?? '').isEmpty ? l.passwordRequired : null,
-                                                onFieldSubmitted: (_) => _submit(),
-                                              ),
-                                            )
-                                          else
-                                            _Banner(text: l.otpComingSoon, icon: Icons.schedule_rounded),
-                                          AnimatedSize(
-                                            duration: normal,
-                                            curve: Motion.standard,
-                                            alignment: Alignment.topCenter,
-                                            child: AnimatedSwitcher(
-                                              duration: normal,
-                                              layoutBuilder: _topLeftStack,
-                                              child: _error == null
-                                                  ? const SizedBox(width: double.infinity, key: ValueKey('no-error'))
-                                                  : Padding(
-                                                      key: ValueKey(_error),
-                                                      padding: const EdgeInsets.only(top: Spacing.md),
-                                                      child: _Banner(
-                                                        text: _error!,
-                                                        icon: Icons.error_outline_rounded,
-                                                        danger: true,
-                                                      ),
-                                                    ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: Spacing.lg),
-                                          PressScale(
-                                            child: AnimatedContainer(
+                                              )
+                                            else
+                                              _Banner(text: l.otpComingSoon, icon: Icons.schedule_rounded),
+                                            AnimatedSize(
                                               duration: normal,
                                               curve: Motion.standard,
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(Radii.card),
-                                                boxShadow: allReady && !locked && !otp && !p.isDark
-                                                    ? [
-                                                        BoxShadow(
-                                                          color: p.royalInk.withValues(alpha: 0.28),
-                                                          blurRadius: 16,
-                                                          offset: const Offset(0, 6),
+                                              alignment: Alignment.topCenter,
+                                              child: AnimatedSwitcher(
+                                                duration: normal,
+                                                layoutBuilder: _topLeftStack,
+                                                child: _error == null
+                                                    ? const SizedBox(width: double.infinity, key: ValueKey('no-error'))
+                                                    : Padding(
+                                                        key: ValueKey(_error),
+                                                        padding: const EdgeInsets.only(top: Spacing.md),
+                                                        child: _Banner(
+                                                          text: _error!,
+                                                          icon: Icons.error_outline_rounded,
+                                                          danger: true,
                                                         ),
-                                                      ]
-                                                    : null,
+                                                      ),
                                               ),
-                                              child: FilledButton(
-                                                onPressed: otp || _busy || locked ? null : _submit,
-                                                style: FilledButton.styleFrom(
-                                                  minimumSize: const Size.fromHeight(56),
-                                                  backgroundColor:
-                                                      allReady && !locked && !otp && !p.isDark ? p.royalInk : null,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(Radii.card),
-                                                  ),
-                                                ),
-                                                child: AnimatedSwitcher(
-                                                  duration: fast,
-                                                  child: _busy
-                                                      ? SizedBox.square(
-                                                          key: const ValueKey('busy'),
-                                                          dimension: 22,
-                                                          child: CircularProgressIndicator.adaptive(
-                                                            strokeWidth: 2.5,
-                                                            valueColor: AlwaysStoppedAnimation(p.primary),
+                                            ),
+                                            const SizedBox(height: Spacing.lg),
+                                            PressScale(
+                                              child: AnimatedContainer(
+                                                duration: normal,
+                                                curve: Motion.standard,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(Radii.card),
+                                                  boxShadow: allReady && !locked && !otp
+                                                      ? [
+                                                          BoxShadow(
+                                                            color: LoginBrand.gold.withValues(alpha: 0.35),
+                                                            blurRadius: 18,
+                                                            offset: const Offset(0, 6),
                                                           ),
-                                                        )
-                                                      : Row(
-                                                          key: const ValueKey('label'),
-                                                          mainAxisSize: MainAxisSize.min,
-                                                          children: [
-                                                            Flexible(
-                                                              child: Text(
-                                                                locked
-                                                                    ? l.tryAgainIn(_lockSeconds)
-                                                                    : (otp ? l.sendCode : l.signIn),
-                                                                overflow: TextOverflow.ellipsis,
+                                                        ]
+                                                      : null,
+                                                ),
+                                                child: FilledButton(
+                                                  onPressed: otp || _busy || locked ? null : _submit,
+                                                  style: FilledButton.styleFrom(
+                                                    minimumSize: const Size.fromHeight(56),
+                                                    backgroundColor: allReady && !locked && !otp
+                                                        ? LoginBrand.gold
+                                                        : (dark ? LoginBrand.white : LoginBrand.black),
+                                                    foregroundColor: allReady && !locked && !otp
+                                                        ? LoginBrand.black
+                                                        : (dark ? LoginBrand.black : LoginBrand.white),
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius: BorderRadius.circular(Radii.card),
+                                                    ),
+                                                  ),
+                                                  child: AnimatedSwitcher(
+                                                    duration: fast,
+                                                    child: _busy
+                                                        ? SizedBox.square(
+                                                            key: const ValueKey('busy'),
+                                                            dimension: 22,
+                                                            child: CircularProgressIndicator.adaptive(
+                                                              strokeWidth: 2.5,
+                                                              valueColor: AlwaysStoppedAnimation(
+                                                                allReady ? LoginBrand.black : LoginBrand.gold,
                                                               ),
                                                             ),
-                                                            if (!locked && !otp) ...[
-                                                              const SizedBox(width: 8),
-                                                              AnimatedSlide(
-                                                                offset: allReady ? const Offset(0.18, 0) : Offset.zero,
-                                                                duration: normal,
-                                                                curve: Motion.spring,
-                                                                child: const Icon(Icons.arrow_forward_rounded, size: 20),
+                                                          )
+                                                        : Row(
+                                                            key: const ValueKey('label'),
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            children: [
+                                                              Flexible(
+                                                                child: Text(
+                                                                  locked
+                                                                      ? l.tryAgainIn(_lockSeconds)
+                                                                      : (otp ? l.sendCode : l.signIn),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                                                ),
                                                               ),
+                                                              if (!locked && !otp) ...[
+                                                                const SizedBox(width: 8),
+                                                                AnimatedSlide(
+                                                                  offset:
+                                                                      allReady ? const Offset(0.18, 0) : Offset.zero,
+                                                                  duration: normal,
+                                                                  curve: Motion.spring,
+                                                                  child: const Icon(
+                                                                    Icons.arrow_forward_rounded,
+                                                                    size: 20,
+                                                                  ),
+                                                                ),
+                                                              ],
                                                             ],
-                                                          ],
-                                                        ),
+                                                          ),
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -358,8 +429,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
   }
 }
 
-/// Elevated Welcome card container with top accent stripe, reactive header
-/// badge, and two-step completion indicator.
+/// Elevated Welcome card container in #FFB902, Black, and White with top accent
+/// stripe, reactive header badge, and two-step completion indicator.
 class _WelcomeBox extends StatelessWidget {
   const _WelcomeBox({
     required this.focused,
@@ -387,57 +458,61 @@ class _WelcomeBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
+    final dark = context.palette.isDark;
     final normal = Motion.of(context, Motion.normal);
     final fast = Motion.of(context, Motion.fast);
+    final cardSurface = dark ? LoginBrand.surfaceDark : LoginBrand.white;
 
-    final (IconData badgeIcon, Color badgeHue) = switch ((allReady, passwordFocused, mobileFocused)) {
-      (true, _, _) => (Icons.verified_user_rounded, p.green),
-      (_, true, _) => (Icons.lock_open_rounded, p.purple),
-      (_, _, true) => (Icons.phone_iphone_rounded, p.blue),
-      _ => (Icons.family_restroom_rounded, p.blue),
+    final IconData badgeIcon = switch ((allReady, passwordFocused, mobileFocused)) {
+      (true, _, _) => Icons.verified_user_rounded,
+      (_, true, _) => Icons.lock_open_rounded,
+      (_, _, true) => Icons.phone_iphone_rounded,
+      _ => Icons.family_restroom_rounded,
     };
+
+    final activeHeader = focused || allReady;
 
     return AppSurface(
       elevated: true,
       radius: Radii.hero - 4,
+      color: cardSurface,
       padding: EdgeInsets.zero,
       borderColor: allReady
-          ? p.green.withValues(alpha: 0.45)
+          ? LoginBrand.gold
           : focused
-              ? p.royalInk.withValues(alpha: 0.4)
-              : p.hairline,
+              ? LoginBrand.gold.withValues(alpha: 0.72)
+              : (dark ? LoginBrand.borderDark : LoginBrand.borderLight),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top gradient accent stripe.
+          // Top Gold & Black accent stripe.
           AnimatedContainer(
             duration: normal,
-            height: 4.5,
+            height: 5,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: allReady
-                    ? [p.green, p.safetyDeep, p.highlighter]
-                    : [p.inkBand, p.royalInk, p.highlighter],
+                    ? const [LoginBrand.gold, LoginBrand.goldBright, LoginBrand.gold]
+                    : const [LoginBrand.black, LoginBrand.gold, LoginBrand.black],
               ),
             ),
           ),
 
-          // Tinted welcome header band with subtle geometric corner pattern.
+          // Tinted Welcome header band with subtle gold corner dot-matrix.
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  p.tint(badgeHue).withValues(alpha: p.isDark ? 0.16 : 0.08),
-                  p.surface,
+                  LoginBrand.gold.withValues(alpha: dark ? 0.14 : 0.11),
+                  cardSurface,
                 ],
               ),
             ),
             child: CustomPaint(
               painter: _CardCornerPatternPainter(
-                color: badgeHue.withValues(alpha: p.isDark ? 0.14 : 0.10),
+                color: LoginBrand.gold.withValues(alpha: dark ? 0.24 : 0.28),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(Spacing.lg - 4, Spacing.lg - 4, Spacing.lg - 4, Spacing.md),
@@ -454,10 +529,12 @@ class _WelcomeBox extends StatelessWidget {
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: p.tint(badgeHue),
+                              color: activeHeader
+                                  ? LoginBrand.gold
+                                  : LoginBrand.gold.withValues(alpha: dark ? 0.18 : 0.16),
                               borderRadius: BorderRadius.circular(15),
                               border: Border.all(
-                                color: badgeHue.withValues(alpha: focused || allReady ? 0.45 : 0.15),
+                                color: LoginBrand.gold.withValues(alpha: activeHeader ? 1.0 : 0.45),
                               ),
                             ),
                             child: AnimatedSwitcher(
@@ -470,7 +547,9 @@ class _WelcomeBox extends StatelessWidget {
                                 badgeIcon,
                                 key: ValueKey(badgeIcon),
                                 size: 23,
-                                color: p.ink(badgeHue),
+                                color: activeHeader
+                                    ? LoginBrand.black
+                                    : (dark ? LoginBrand.gold : LoginBrand.black),
                               ),
                             ),
                           ),
@@ -479,7 +558,9 @@ class _WelcomeBox extends StatelessWidget {
                         Expanded(
                           child: Text(
                             title,
-                            style: context.text.headlineMedium?.copyWith(color: p.textPrimary),
+                            style: context.text.headlineMedium?.copyWith(
+                              color: dark ? LoginBrand.white : LoginBrand.black,
+                            ),
                           ),
                         ),
                       ],
@@ -487,7 +568,9 @@ class _WelcomeBox extends StatelessWidget {
                     const SizedBox(height: Spacing.sm),
                     Text(
                       subtitle,
-                      style: context.text.bodyMedium?.copyWith(color: p.textSecondary),
+                      style: context.text.bodyMedium?.copyWith(
+                        color: dark ? LoginBrand.textMutedDark : LoginBrand.textMutedLight,
+                      ),
                     ),
                     const SizedBox(height: Spacing.md - 4),
                     // Interactive 2-step form progress indicator.
@@ -497,8 +580,7 @@ class _WelcomeBox extends StatelessWidget {
                           child: _StepBar(
                             active: mobileFocused,
                             done: mobileValid,
-                            activeColor: p.blue,
-                            doneColor: p.green,
+                            dark: dark,
                           ),
                         ),
                         if (!otp) ...[
@@ -507,8 +589,7 @@ class _WelcomeBox extends StatelessWidget {
                             child: _StepBar(
                               active: passwordFocused,
                               done: passwordFilled,
-                              activeColor: p.purple,
-                              doneColor: p.green,
+                              dark: dark,
                             ),
                           ),
                         ],
@@ -532,26 +613,19 @@ class _WelcomeBox extends StatelessWidget {
 }
 
 class _StepBar extends StatelessWidget {
-  const _StepBar({
-    required this.active,
-    required this.done,
-    required this.activeColor,
-    required this.doneColor,
-  });
+  const _StepBar({required this.active, required this.done, required this.dark});
 
   final bool active;
   final bool done;
-  final Color activeColor;
-  final Color doneColor;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final color = done
-        ? doneColor
+        ? LoginBrand.gold
         : active
-            ? activeColor
-            : p.hairline;
+            ? (dark ? LoginBrand.white : LoginBrand.black)
+            : (dark ? LoginBrand.borderDark : LoginBrand.borderLight);
     return AnimatedContainer(
       duration: Motion.of(context, Motion.normal),
       curve: Motion.standard,
@@ -564,7 +638,7 @@ class _StepBar extends StatelessWidget {
   }
 }
 
-/// Wraps a form field with a soft focus halo when active.
+/// Wraps a form field with a warm #FFB902 focus halo when active.
 class _FocusGlowField extends StatelessWidget {
   const _FocusGlowField({required this.focus, required this.valid, required this.child});
 
@@ -574,19 +648,18 @@ class _FocusGlowField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
+    final dark = context.palette.isDark;
     final on = focus.hasFocus;
-    final glowColor = valid ? p.green : p.blue;
     return AnimatedContainer(
       duration: Motion.of(context, Motion.fast),
       curve: Motion.standard,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.md),
-        boxShadow: on && !p.isDark
+        boxShadow: on && !dark
             ? [
                 BoxShadow(
-                  color: glowColor.withValues(alpha: 0.14),
-                  blurRadius: 12,
+                  color: LoginBrand.gold.withValues(alpha: valid ? 0.24 : 0.18),
+                  blurRadius: 14,
                   offset: const Offset(0, 4),
                 ),
               ]
@@ -613,7 +686,7 @@ class _CardCornerPatternPainter extends CustomPainter {
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         if (c < r) continue;
-        canvas.drawCircle(Offset(startX + c * step, startY + r * step), 1.8, paint);
+        canvas.drawCircle(Offset(startX + c * step, startY + r * step), 1.9, paint);
       }
     }
   }
@@ -650,7 +723,7 @@ class _MobileProgressSuffix extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
+    final dark = context.palette.isDark;
     final duration = Motion.of(context, Motion.fast);
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
@@ -669,23 +742,24 @@ class _MobileProgressSuffix extends StatelessWidget {
               child: FadeTransition(opacity: anim, child: child),
             ),
             child: valid
-                ? Icon(
+                ? const Icon(
                     Icons.check_circle_rounded,
-                    key: const ValueKey('valid'),
-                    size: 20,
-                    color: p.green,
+                    key: ValueKey('valid'),
+                    size: 22,
+                    color: LoginBrand.gold,
                   )
                 : Container(
                     key: const ValueKey('count'),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: p.tint(p.blue),
+                      color: LoginBrand.gold.withValues(alpha: dark ? 0.2 : 0.18),
                       borderRadius: BorderRadius.circular(Radii.pill),
                     ),
                     child: Text(
                       '${shownCount.clamp(0, 10)}/10',
                       style: context.text.labelSmall?.copyWith(
-                        color: p.ink(p.blue),
+                        color: dark ? LoginBrand.gold : LoginBrand.black,
+                        fontWeight: FontWeight.w700,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -697,50 +771,75 @@ class _MobileProgressSuffix extends StatelessWidget {
   }
 }
 
-/// A field's leading icon (and dial code) that takes the primary colour
-/// and gently scales up while the field has focus.
+/// A field's leading icon badge (and dial code) that lights up in #FFB902 and
+/// Black while focused or populated.
 class _FieldPrefix extends StatelessWidget {
-  const _FieldPrefix({required this.focus, required this.icon, this.dialCode});
+  const _FieldPrefix({
+    required this.focus,
+    required this.active,
+    required this.icon,
+    this.dialCode,
+  });
 
   final FocusNode focus;
+  final bool active;
   final IconData icon;
   final String? dialCode;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
+    final dark = context.palette.isDark;
     final duration = Motion.of(context, Motion.fast);
     return ListenableBuilder(
       listenable: focus,
       builder: (context, _) {
         final on = focus.hasFocus;
+        final highlighted = on || active;
         return Padding(
-          padding: EdgeInsets.only(left: 14, right: dialCode == null ? 12 : 10),
+          padding: EdgeInsets.only(left: 10, right: dialCode == null ? 10 : 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedScale(
-                scale: on ? 1.12 : 1.0,
+                scale: on ? 1.08 : 1.0,
                 duration: duration,
                 curve: Motion.spring,
-                child: TweenAnimationBuilder<Color?>(
-                  tween: ColorTween(end: on ? p.primary : p.textSecondary),
+                child: AnimatedContainer(
                   duration: duration,
-                  builder: (context, c, _) => Icon(icon, size: 20, color: c),
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: highlighted
+                        ? LoginBrand.gold
+                        : (dark ? Colors.white.withValues(alpha: 0.08) : LoginBrand.black.withValues(alpha: 0.06)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: duration,
+                    child: Icon(
+                      icon,
+                      key: ValueKey(icon),
+                      size: 18,
+                      color: highlighted ? LoginBrand.black : (dark ? LoginBrand.white : LoginBrand.black),
+                    ),
+                  ),
                 ),
               ),
               if (dialCode != null) ...[
                 const SizedBox(width: 8),
                 Text(
                   dialCode!,
-                  style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: p.textPrimary),
+                  style: context.text.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: dark ? LoginBrand.white : LoginBrand.black,
+                  ),
                 ),
                 AnimatedContainer(
                   duration: duration,
-                  width: on ? 1.5 : 1,
+                  width: on ? 2.0 : 1.0,
                   height: 22,
                   margin: const EdgeInsets.only(left: 10),
-                  color: on ? p.primary : p.hairline,
+                  color: on ? LoginBrand.gold : (dark ? LoginBrand.borderDark : LoginBrand.borderLight),
                 ),
               ],
             ],
@@ -760,7 +859,8 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final p = context.palette;
+    final dark = context.palette.isDark;
+    final muted = dark ? LoginBrand.textMutedDark : LoginBrand.textMutedLight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -768,14 +868,16 @@ class _Footer extends StatelessWidget {
           Text(
             forgotPassword!,
             textAlign: TextAlign.center,
-            style: context.text.bodyMedium?.copyWith(color: p.textSecondary),
+            style: context.text.bodyMedium?.copyWith(color: muted),
           ),
         if (supportMobile != null)
           Center(
             child: PressScale(
               child: TextButton.icon(
                 onPressed: () => launchUrl(Uri(scheme: 'tel', path: supportMobile)),
-                style: TextButton.styleFrom(foregroundColor: p.primary),
+                style: TextButton.styleFrom(
+                  foregroundColor: dark ? LoginBrand.gold : LoginBrand.black,
+                ),
                 icon: const Icon(Icons.call_rounded),
                 label: Text(l.callAcademy),
               ),
@@ -788,11 +890,11 @@ class _Footer extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 1),
-              child: Icon(Icons.verified_user_rounded, size: 16, color: p.textSecondary),
+              child: Icon(Icons.verified_user_rounded, size: 16, color: dark ? LoginBrand.gold : muted),
             ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(l.loginSecureNote, style: context.text.bodySmall?.copyWith(color: p.textSecondary)),
+              child: Text(l.loginSecureNote, style: context.text.bodySmall?.copyWith(color: muted)),
             ),
           ],
         ),
@@ -817,14 +919,16 @@ class _Banner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: danger ? p.tint(p.red) : p.surfaceSunken,
+          color: danger ? p.tint(p.red) : (p.isDark ? LoginBrand.surfaceRaisedDark : LoginBrand.offWhite),
           borderRadius: BorderRadius.circular(Radii.md),
-          border: danger ? Border.all(color: p.red.withValues(alpha: 0.28)) : null,
+          border: danger
+              ? Border.all(color: p.red.withValues(alpha: 0.28))
+              : Border.all(color: p.isDark ? LoginBrand.borderDark : LoginBrand.borderLight),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: danger ? p.red : p.textSecondary),
+            Icon(icon, size: 20, color: danger ? p.red : LoginBrand.gold),
             const SizedBox(width: 10),
             Expanded(
               child: Text(text, style: context.text.bodyMedium?.copyWith(color: color)),

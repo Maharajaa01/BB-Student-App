@@ -8,6 +8,22 @@ import '../../../core/widgets/context_ext.dart';
 import '../../../design/components/press_scale.dart';
 import '../../splash/presentation/splash_screen.dart';
 
+/// Company brand palette for the login experience (#FFB902, Black, White).
+abstract final class LoginBrand {
+  static const gold = Color(0xFFFFB902);
+  static const goldBright = Color(0xFFFFCF40);
+  static const black = Color(0xFF0B0B0B);
+  static const charcoal = Color(0xFF161618);
+  static const surfaceDark = Color(0xFF141416);
+  static const surfaceRaisedDark = Color(0xFF1E1E22);
+  static const white = Color(0xFFFFFFFF);
+  static const offWhite = Color(0xFFF6F6F7);
+  static const borderLight = Color(0xFFE4E4E7);
+  static const borderDark = Color(0xFF2B2B30);
+  static const textMutedLight = Color(0xFF52525B);
+  static const textMutedDark = Color(0xFFA1A1AA);
+}
+
 /// The three interactive showcase scenes in the login hero.
 enum LoginHeroScene { family, study, safety }
 
@@ -18,7 +34,6 @@ class _FloatingIconSpec {
     required this.alignment,
     required this.phase,
     required this.depth,
-    required this.hueSelector,
   });
 
   final IconData icon;
@@ -26,10 +41,9 @@ class _FloatingIconSpec {
   final Alignment alignment;
   final double phase;
   final double depth;
-  final Color Function(AppPalette p) hueSelector;
 }
 
-/// Interactive ink-navy hero for the login screen.
+/// Interactive Black, Gold (#FFB902), and White hero for the login screen.
 ///
 /// Combines the BB Academy brand mark, three swipeable/tappable editorial
 /// illustrations, orbiting floating icons that respond to touch, and pointer
@@ -42,20 +56,17 @@ class LoginHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final top = MediaQuery.paddingOf(context).top;
     final duration = Motion.of(context, Motion.normal);
 
     return ClipRRect(
       borderRadius: BorderRadius.vertical(bottom: Radius.circular(compact ? Radii.lg : Radii.hero)),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: p.isDark
-                ? const [Color(0xFF0B1126), Color(0xFF16234A), Color(0xFF1E3269)]
-                : const [Color(0xFF0E1734), Color(0xFF16213E), Color(0xFF1F3886)],
+            colors: [Color(0xFF050505), LoginBrand.black, Color(0xFF1B1505)],
           ),
         ),
         child: OnInkBand(
@@ -99,7 +110,6 @@ class _CompactHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     return Semantics(
       label: 'BB Academy',
       excludeSemantics: true,
@@ -108,7 +118,7 @@ class _CompactHeader extends StatelessWidget {
         children: [
           const AcademyLogo(size: 36, glow: false),
           const SizedBox(width: 10),
-          Text(
+          const Text(
             'BB Academy',
             textScaler: TextScaler.noScaling,
             style: TextStyle(
@@ -116,14 +126,14 @@ class _CompactHeader extends StatelessWidget {
               fontWeight: FontWeight.w700,
               fontSize: 20,
               letterSpacing: -0.3,
-              color: p.onInkBand,
+              color: LoginBrand.white,
             ),
           ),
           const SizedBox(width: 8),
           Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(color: p.highlighter, shape: BoxShape.circle),
+            decoration: const BoxDecoration(color: LoginBrand.gold, shape: BoxShape.circle),
           ),
         ],
       ),
@@ -151,59 +161,52 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
   LoginHeroScene _scene = LoginHeroScene.family;
   Offset _dragOffset = Offset.zero;
   int _tappedIconIndex = -1;
+  bool _precached = false;
 
-  static final List<_FloatingIconSpec> _floatingIcons = [
+  static const List<_FloatingIconSpec> _floatingIcons = [
     _FloatingIconSpec(
       icon: Icons.school_rounded,
       scene: LoginHeroScene.family,
-      alignment: const Alignment(-0.88, -0.88),
+      alignment: Alignment(-0.88, -0.88),
       phase: 0.0,
       depth: 1.2,
-      hueSelector: (p) => p.highlighter,
     ),
     _FloatingIconSpec(
       icon: Icons.event_available_rounded,
       scene: LoginHeroScene.family,
-      alignment: const Alignment(0.88, 0.88),
+      alignment: Alignment(0.88, 0.88),
       phase: 1.1,
       depth: 0.95,
-      hueSelector: (p) => p.blue,
     ),
     _FloatingIconSpec(
       icon: Icons.menu_book_rounded,
       scene: LoginHeroScene.study,
-      alignment: const Alignment(-0.98, 0.0),
+      alignment: Alignment(-0.98, 0.0),
       phase: 2.2,
       depth: 1.1,
-      hueSelector: (p) => p.purple,
     ),
     _FloatingIconSpec(
       icon: Icons.emoji_events_rounded,
       scene: LoginHeroScene.study,
-      alignment: const Alignment(0.88, -0.88),
+      alignment: Alignment(0.88, -0.88),
       phase: 3.3,
       depth: 1.25,
-      hueSelector: (p) => p.orange,
     ),
     _FloatingIconSpec(
       icon: Icons.home_rounded,
       scene: LoginHeroScene.safety,
-      alignment: const Alignment(0.98, 0.0),
+      alignment: Alignment(0.98, 0.0),
       phase: 4.4,
       depth: 1.05,
-      hueSelector: (p) => p.safety,
     ),
     _FloatingIconSpec(
       icon: Icons.verified_user_rounded,
       scene: LoginHeroScene.safety,
-      alignment: const Alignment(-0.88, 0.88),
+      alignment: Alignment(-0.88, 0.88),
       phase: 5.5,
       depth: 0.9,
-      hueSelector: (p) => p.green,
     ),
   ];
-
-  bool _precached = false;
 
   @override
   void didChangeDependencies() {
@@ -249,12 +252,6 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
         LoginHeroScene.safety => 'assets/images/login_safety.jpg',
       };
 
-  Color _accentFor(LoginHeroScene scene, AppPalette p) => switch (scene) {
-        LoginHeroScene.family => p.highlighter,
-        LoginHeroScene.study => p.purple,
-        LoginHeroScene.safety => p.safety,
-      };
-
   (String title, String body) _copyFor(LoginHeroScene scene, BuildContext context) {
     final l = context.l10n;
     return switch (scene) {
@@ -266,9 +263,7 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final l = context.l10n;
-    final accent = _accentFor(_scene, p);
     final (title, body) = _copyFor(_scene, context);
     final motionOn = Motion.enabled(context);
     final fast = Motion.of(context, Motion.fast);
@@ -277,7 +272,7 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Brand badge row: logo + wordmark + scene dots.
+        // Brand badge row: logo + wordmark + gold bar.
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -293,7 +288,19 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                         : 1.0;
                     return Transform.scale(scale: s, child: child);
                   },
-                  child: const AcademyLogo(size: 46, glow: true),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: LoginBrand.gold.withValues(alpha: 0.34),
+                          blurRadius: 18,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: const AcademyLogo(size: 46, glow: false),
+                  ),
                 ),
               ),
             ),
@@ -303,7 +310,7 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  const Text(
                     'BB Academy',
                     textScaler: TextScaler.noScaling,
                     style: TextStyle(
@@ -311,17 +318,17 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                       fontWeight: FontWeight.w700,
                       fontSize: 22,
                       letterSpacing: -0.3,
-                      color: p.onInkBand,
+                      color: LoginBrand.white,
                     ),
                   ),
                   const SizedBox(height: 3),
                   AnimatedContainer(
                     duration: normal,
                     curve: Motion.standard,
-                    width: 44,
+                    width: 44 + _scene.index * 6.0,
                     height: 3,
                     decoration: BoxDecoration(
-                      color: accent,
+                      color: LoginBrand.gold,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -363,7 +370,7 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final imgWidth = math.min(208.0, constraints.maxWidth * 0.54);
-                    final imgHeight = imgWidth * 0.75; // 4:3 matches generated art.
+                    final imgHeight = imgWidth * 0.75;
                     return AnimatedBuilder(
                       animation: Listenable.merge([_float, _pulse]),
                       builder: (context, _) {
@@ -376,8 +383,8 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                             Positioned.fill(
                               child: CustomPaint(
                                 painter: _HeroRingsPainter(
-                                  ink: p.onInkBand,
-                                  accent: accent,
+                                  ink: LoginBrand.white,
+                                  accent: LoginBrand.gold,
                                   phase: t,
                                   parallaxX: _dragOffset.dx * 0.4,
                                 ),
@@ -395,15 +402,15 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                                   width: imgWidth,
                                   height: imgHeight,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF16213E),
+                                    color: LoginBrand.black,
                                     borderRadius: BorderRadius.circular(Radii.lg),
                                     border: Border.all(
-                                      color: accent.withValues(alpha: 0.45),
+                                      color: LoginBrand.gold.withValues(alpha: 0.62),
                                       width: 1.5,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: accent.withValues(alpha: 0.22),
+                                        color: LoginBrand.gold.withValues(alpha: 0.22),
                                         blurRadius: 22,
                                         spreadRadius: 1,
                                       ),
@@ -434,14 +441,14 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                                             filterQuality: FilterQuality.medium,
                                           ),
                                         ),
-                                        // Subtle edge vignette so the illustration melts into the navy stage.
+                                        // Subtle edge vignette so the illustration melts into the black stage.
                                         DecoratedBox(
                                           decoration: BoxDecoration(
                                             gradient: RadialGradient(
                                               radius: 0.94,
                                               colors: [
                                                 Colors.transparent,
-                                                const Color(0xFF16213E).withValues(alpha: 0.28),
+                                                LoginBrand.black.withValues(alpha: 0.34),
                                               ],
                                             ),
                                           ),
@@ -485,7 +492,6 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
               if (s.index > 0) const SizedBox(width: 6),
               _SceneDot(
                 active: s == _scene,
-                accent: _accentFor(s, p),
                 onTap: () => _selectScene(s),
               ),
             ],
@@ -509,12 +515,12 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: Fonts.display,
                     fontWeight: FontWeight.w700,
                     fontSize: 18,
                     height: 1.2,
-                    color: p.onInkBand,
+                    color: LoginBrand.white,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -525,7 +531,7 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                     fontFamily: Fonts.body,
                     fontSize: 13.5,
                     height: 1.4,
-                    color: p.onInkBand.withValues(alpha: 0.78),
+                    color: LoginBrand.white.withValues(alpha: 0.78),
                   ),
                 ),
               ],
@@ -539,8 +545,8 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
           style: TextStyle(
             fontFamily: Fonts.body,
             fontSize: 11.5,
-            fontWeight: FontWeight.w500,
-            color: accent.withValues(alpha: 0.88),
+            fontWeight: FontWeight.w600,
+            color: LoginBrand.gold.withValues(alpha: 0.92),
           ),
         ),
       ],
@@ -571,8 +577,6 @@ class _FloatingIconChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final hue = spec.hueSelector(p);
     final angle = phase + spec.phase;
     final floatDx = math.cos(angle * 0.9) * 3.0;
     final floatDy = math.sin(angle) * 4.5;
@@ -609,23 +613,23 @@ class _FloatingIconChip extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   color: active
-                      ? hue.withValues(alpha: 0.28)
-                      : const Color(0xFF101935).withValues(alpha: 0.82),
+                      ? LoginBrand.gold
+                      : LoginBrand.charcoal.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: active ? hue : Colors.white.withValues(alpha: 0.18),
+                    color: active ? LoginBrand.goldBright : LoginBrand.white.withValues(alpha: 0.18),
                     width: active ? 1.5 : 1.0,
                   ),
                   boxShadow: [
                     if (active)
                       BoxShadow(
-                        color: hue.withValues(alpha: 0.36),
+                        color: LoginBrand.gold.withValues(alpha: 0.42),
                         blurRadius: 14,
                         spreadRadius: 1,
                       )
                     else
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.25),
+                        color: Colors.black.withValues(alpha: 0.35),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -634,7 +638,7 @@ class _FloatingIconChip extends StatelessWidget {
                 child: Icon(
                   spec.icon,
                   size: 20,
-                  color: active ? hue : Colors.white.withValues(alpha: 0.86),
+                  color: active ? LoginBrand.black : LoginBrand.white.withValues(alpha: 0.9),
                 ),
               ),
             ),
@@ -646,10 +650,9 @@ class _FloatingIconChip extends StatelessWidget {
 }
 
 class _SceneDot extends StatelessWidget {
-  const _SceneDot({required this.active, required this.accent, required this.onTap});
+  const _SceneDot({required this.active, required this.onTap});
 
   final bool active;
-  final Color accent;
   final VoidCallback onTap;
 
   @override
@@ -666,7 +669,7 @@ class _SceneDot extends StatelessWidget {
           width: active ? 24 : 8,
           height: 6,
           decoration: BoxDecoration(
-            color: active ? accent : Colors.white.withValues(alpha: 0.28),
+            color: active ? LoginBrand.gold : LoginBrand.white.withValues(alpha: 0.28),
             borderRadius: BorderRadius.circular(Radii.pill),
           ),
         ),
@@ -695,18 +698,18 @@ class _HeroRingsPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
 
-    for (final (radius, alpha) in [(76.0, 0.14), (104.0, 0.09), (132.0, 0.05)]) {
+    for (final (radius, alpha) in [(76.0, 0.12), (104.0, 0.08), (132.0, 0.04)]) {
       final pulse = radius + math.sin(phase + radius * 0.04) * 2.5;
       ringPaint.color = ink.withValues(alpha: alpha);
       canvas.drawCircle(center, pulse, ringPaint);
     }
 
     // Orbiting highlight sparkles on the outer ring.
-    final dotPaint = Paint()..color = accent.withValues(alpha: 0.65);
+    final dotPaint = Paint()..color = accent.withValues(alpha: 0.8);
     for (var i = 0; i < 3; i++) {
       final a = phase * 0.5 + i * (math.pi * 2 / 3);
       final pos = center + Offset(math.cos(a) * 104, math.sin(a) * 72);
-      canvas.drawCircle(pos, 2.2, dotPaint);
+      canvas.drawCircle(pos, 2.4, dotPaint);
     }
   }
 
