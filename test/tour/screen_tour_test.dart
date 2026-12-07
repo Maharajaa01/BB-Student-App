@@ -171,10 +171,10 @@ void main() {
       router.pop();
 
       unawaited(router.push(Routes.rank));
-      await shot('03b_rank_month');
+      await shot('03b_rank_week');
       final toggle = tester.getRect(find.byType(SegmentedButton<RankPeriod>));
       await tester.tapAt(toggle.centerRight - const Offset(40, 0));
-      await shot('03c_rank_year');
+      await shot('03c_rank_month');
       router.pop();
 
       router.go(Routes.fees);

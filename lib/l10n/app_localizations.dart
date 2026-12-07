@@ -2168,12 +2168,6 @@ abstract class AppLocalizations {
   /// **'This month'**
   String get rankThisMonth;
 
-  /// No description provided for @rankThisYear.
-  ///
-  /// In en, this message translates to:
-  /// **'This year'**
-  String get rankThisYear;
-
   /// No description provided for @rankOutOf.
   ///
   /// In en, this message translates to:
@@ -2201,14 +2195,14 @@ abstract class AppLocalizations {
   /// No description provided for @rankMarks.
   ///
   /// In en, this message translates to:
-  /// **'Marks'**
+  /// **'Test marks'**
   String get rankMarks;
 
   /// No description provided for @rankNextGoal.
   ///
   /// In en, this message translates to:
-  /// **'Only {gap} more to reach rank {rank}'**
-  String rankNextGoal(String gap, int rank);
+  /// **'Only {points} more points to reach rank {rank}'**
+  String rankNextGoal(String points, int rank);
 
   /// No description provided for @rankNextGoalBody.
   ///
@@ -2225,14 +2219,14 @@ abstract class AppLocalizations {
   /// No description provided for @rankTopOfClassBody.
   ///
   /// In en, this message translates to:
-  /// **'{name} has the highest marks in the batch. Keep it up!'**
+  /// **'{name} has the most points in the batch. Keep it up!'**
   String rankTopOfClassBody(String name);
 
   /// No description provided for @rankBehindTopper.
   ///
   /// In en, this message translates to:
-  /// **'{gap} behind the first rank'**
-  String rankBehindTopper(String gap);
+  /// **'{points} points behind the first rank'**
+  String rankBehindTopper(String points);
 
   /// No description provided for @rankFirst.
   ///
@@ -2279,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @rankHowItWorks.
   ///
   /// In en, this message translates to:
-  /// **'Ranked on test marks among students of the same standard and batch. Equal marks share a rank.'**
+  /// **'Points = Study (Excellent 10, Completed 5) + test marks − 10 for each discipline mistake (−1 when parents were informed) − 100 for each critical mistake. Students who skipped a test or study, or studied other portions, still get a rank but can\'t be the winner.'**
   String get rankHowItWorks;
 
   /// No description provided for @rankTeaser.
@@ -2293,6 +2287,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See where your child stands and who tops the class'**
   String get rankTeaserHint;
+
+  /// No description provided for @rankThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get rankThisWeek;
+
+  /// No description provided for @rankPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get rankPoints;
+
+  /// No description provided for @rankPointsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts'**
+  String rankPointsValue(String points);
+
+  /// No description provided for @rankShowingLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is graded yet this week, so this is last week\'s rank.'**
+  String get rankShowingLastWeek;
+
+  /// No description provided for @rankPreviousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get rankPreviousWeek;
+
+  /// No description provided for @rankNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get rankNextWeek;
+
+  /// No description provided for @rankChooseWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {label}. Choose another week'**
+  String rankChooseWeek(String label);
+
+  /// No description provided for @rankBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How {name}\'s points add up'**
+  String rankBreakdownTitle(String name);
+
+  /// No description provided for @rankStudyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get rankStudyRow;
+
+  /// No description provided for @rankStudyDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{excellent} excellent × 10 · {completed} completed × 5'**
+  String rankStudyDetail(int excellent, int completed);
+
+  /// No description provided for @rankTestRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Test marks'**
+  String get rankTestRow;
+
+  /// No description provided for @rankDisciplineRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Discipline mistakes'**
+  String get rankDisciplineRow;
+
+  /// No description provided for @rankDisciplineDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × −10'**
+  String rankDisciplineDetail(int count);
+
+  /// No description provided for @rankDisciplineInformedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × −10 · {informed} parents informed × −1'**
+  String rankDisciplineInformedDetail(int count, int informed);
+
+  /// No description provided for @rankCriticalRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical mistakes'**
+  String get rankCriticalRow;
+
+  /// No description provided for @rankCriticalDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × −100'**
+  String rankCriticalDetail(int count);
+
+  /// No description provided for @rankTotalPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Total points'**
+  String get rankTotalPoints;
+
+  /// No description provided for @rankNotEligibleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be the winner this time'**
+  String get rankNotEligibleTitle;
+
+  /// No description provided for @rankDisciplineInformedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{informed} parents informed × −1'**
+  String rankDisciplineInformedOnly(int informed);
 }
 
 class _AppLocalizationsDelegate

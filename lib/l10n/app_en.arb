@@ -932,7 +932,6 @@
   "rhStatusQuiet": "No check today",
   "classRank": "Class rank",
   "rankThisMonth": "This month",
-  "rankThisYear": "This year",
   "rankOutOf": "of {count} students",
   "@rankOutOf": {
     "placeholders": {
@@ -974,11 +973,11 @@
       }
     }
   },
-  "rankMarks": "Marks",
-  "rankNextGoal": "Only {gap} more to reach rank {rank}",
+  "rankMarks": "Test marks",
+  "rankNextGoal": "Only {points} more points to reach rank {rank}",
   "@rankNextGoal": {
     "placeholders": {
-      "gap": {
+      "points": {
         "type": "String"
       },
       "rank": {
@@ -995,7 +994,7 @@
     }
   },
   "rankTopOfClass": "Top of the class!",
-  "rankTopOfClassBody": "{name} has the highest marks in the batch. Keep it up!",
+  "rankTopOfClassBody": "{name} has the most points in the batch. Keep it up!",
   "@rankTopOfClassBody": {
     "placeholders": {
       "name": {
@@ -1003,10 +1002,10 @@
       }
     }
   },
-  "rankBehindTopper": "{gap} behind the first rank",
+  "rankBehindTopper": "{points} points behind the first rank",
   "@rankBehindTopper": {
     "placeholders": {
-      "gap": {
+      "points": {
         "type": "String"
       }
     }
@@ -1018,7 +1017,7 @@
   "rankYourChild": "Your child",
   "rankNotRanked": "Not ranked yet",
   "rankNoToppers": "No toppers yet for this period.",
-  "rankHowItWorks": "Ranked on test marks among students of the same standard and batch. Equal marks share a rank.",
+  "rankHowItWorks": "Points = Study (Excellent 10, Completed 5) + test marks − 10 for each discipline mistake (−1 when parents were informed) − 100 for each critical mistake. Students who skipped a test or study, or studied other portions, still get a rank but can't be the winner.",
   "rankTeaser": "Rank {rank} of {count}",
   "@rankTeaser": {
     "placeholders": {
@@ -1030,5 +1029,86 @@
       }
     }
   },
-  "rankTeaserHint": "See where your child stands and who tops the class"
+  "rankTeaserHint": "See where your child stands and who tops the class",
+  "rankThisWeek": "This week",
+  "rankPoints": "Points",
+  "rankPointsValue": "{points} pts",
+  "@rankPointsValue": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "rankShowingLastWeek": "Nothing is graded yet this week, so this is last week's rank.",
+  "rankPreviousWeek": "Previous week",
+  "rankNextWeek": "Next week",
+  "rankChooseWeek": "Week of {label}. Choose another week",
+  "@rankChooseWeek": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rankBreakdownTitle": "How {name}'s points add up",
+  "@rankBreakdownTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rankStudyRow": "Study",
+  "rankStudyDetail": "{excellent} excellent × 10 · {completed} completed × 5",
+  "@rankStudyDetail": {
+    "placeholders": {
+      "excellent": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      }
+    }
+  },
+  "rankTestRow": "Test marks",
+  "rankDisciplineRow": "Discipline mistakes",
+  "rankDisciplineDetail": "{count} × −10",
+  "@rankDisciplineDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rankDisciplineInformedDetail": "{count} × −10 · {informed} parents informed × −1",
+  "@rankDisciplineInformedDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "informed": {
+        "type": "int"
+      }
+    }
+  },
+  "rankCriticalRow": "Critical mistakes",
+  "rankCriticalDetail": "{count} × −100",
+  "@rankCriticalDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rankTotalPoints": "Total points",
+  "rankNotEligibleTitle": "Can't be the winner this time",
+  "rankDisciplineInformedOnly": "{informed} parents informed × −1",
+  "@rankDisciplineInformedOnly": {
+    "placeholders": {
+      "informed": {
+        "type": "int"
+      }
+    }
+  }
 }

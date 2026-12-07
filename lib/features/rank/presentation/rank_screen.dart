@@ -33,8 +33,9 @@ import '../data/rank_models.dart';
 /// of the screen, with the yellow highlighter on the rank. Below: how close the
 /// next rank is, the first-rank student and the top boy and girl.
 class RankScreen extends ConsumerStatefulWidget {
-  const RankScreen({super.key, this.initialMonth});
+  const RankScreen({super.key, this.initialPeriod = RankPeriod.week, this.initialMonth});
 
+  final RankPeriod initialPeriod;
   final String? initialMonth;
 
   @override
@@ -42,8 +43,11 @@ class RankScreen extends ConsumerStatefulWidget {
 }
 
 class _RankScreenState extends ConsumerState<RankScreen> {
+  late RankPeriod _period = widget.initialPeriod;
   late String _month = widget.initialMonth ?? Ist.currentMonthKey();
-  RankPeriod _period = RankPeriod.month;
+
+  /// Monday of the picked week; null = this week (the server may show last week).
+  String? _week;
 
   @override
   Widget build(BuildContext context) {
@@ -63,10 +67,14 @@ class _RankScreenState extends ConsumerState<RankScreen> {
     );
   }
 
+  RankArg _arg(Child child) =>
+      (student: child.id, period: _period, key: _period == RankPeriod.week ? _week : _month);
+
   Widget _body(BuildContext context, Child child) {
     final l = context.l10n;
-    final arg = (student: child.id, period: _period, month: _month);
+    final arg = _arg(child);
     final value = ref.watch(rankProvider(arg));
+    final data = value.value?.data;
     return CachedBody<RankData>(
       value: value,
       onRefresh: () => ref.read(rankProvider(arg).notifier).refresh(),
@@ -77,8 +85,8 @@ class _RankScreenState extends ConsumerState<RankScreen> {
           SegmentedButton<RankPeriod>(
             showSelectedIcon: false,
             segments: [
+              ButtonSegment(value: RankPeriod.week, label: Text(l.rankThisWeek)),
               ButtonSegment(value: RankPeriod.month, label: Text(l.rankThisMonth)),
-              ButtonSegment(value: RankPeriod.year, label: Text(l.rankThisYear)),
             ],
             selected: {_period},
             onSelectionChanged: (s) {
@@ -86,30 +94,55 @@ class _RankScreenState extends ConsumerState<RankScreen> {
               setState(() => _period = s.first);
             },
           ),
-          if (_period == RankPeriod.month) ...[
-            const SizedBox(height: Spacing.sm),
+          const SizedBox(height: Spacing.sm),
+          if (_period == RankPeriod.month)
             MonthPicker(
-              months: value.value?.data.months ?? const [],
+              months: data?.months ?? const [],
               selected: _month,
               onChanged: (m) => setState(() => _month = m),
+            )
+          else
+            _WeekPicker(
+              weeks: data?.weeks ?? const [],
+              // The week the server actually showed (last week early on a Monday).
+              selected: _week ?? data?.week,
+              onChanged: (w) => setState(() => _week = w),
             ),
-          ],
           const SizedBox(height: Spacing.sm),
         ],
       ),
       builder: (context, d) {
         final mine = d.mine;
+        final firstName = rankName(child.displayName).split(' ').first;
+        final tag = _cacheTag(d);
         return staggered([
+          if (d.showingLastWeek) ...[
+            _NoteCard(icon: Icons.history_rounded, text: l.rankShowingLastWeek),
+            const SizedBox(height: Spacing.md),
+          ],
           _RankHero(child: child, data: d),
+          if (mine != null && !mine.eligible) ...[
+            const SizedBox(height: Spacing.md),
+            _NoteCard(
+              icon: Icons.block_rounded,
+              title: l.rankNotEligibleTitle,
+              text: mine.notEligibleReason ?? '',
+              warning: true,
+            ),
+          ],
           if (mine != null) ...[
             const SizedBox(height: Spacing.md),
-            _GoalCard(rank: mine, childName: rankName(child.displayName).split(' ').first),
+            _GoalCard(rank: mine, childName: firstName),
+            if (mine.breakdown != null) ...[
+              const SizedBox(height: Spacing.md),
+              _BreakdownCard(rank: mine, breakdown: mine.breakdown!, childName: firstName),
+            ],
           ],
           SectionHeader(l.rankToppers),
           if (d.topper == null)
             EmptyState(message: l.rankNoToppers, icon: Icons.emoji_events_outlined)
           else ...[
-            _FirstRankCard(topper: d.topper!, cacheTag: _cacheTag),
+            _FirstRankCard(topper: d.topper!, cacheTag: tag),
             if (d.topBoy != null || d.topGirl != null) ...[
               const SizedBox(height: Spacing.md),
               IntrinsicHeight(
@@ -117,11 +150,11 @@ class _RankScreenState extends ConsumerState<RankScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: _GenderTopperCard(topper: d.topBoy, label: l.rankTopBoy, girl: false, cacheTag: _cacheTag),
+                      child: _GenderTopperCard(topper: d.topBoy, label: l.rankTopBoy, girl: false, cacheTag: tag),
                     ),
                     const SizedBox(width: Spacing.md),
                     Expanded(
-                      child: _GenderTopperCard(topper: d.topGirl, label: l.rankTopGirl, girl: true, cacheTag: _cacheTag),
+                      child: _GenderTopperCard(topper: d.topGirl, label: l.rankTopGirl, girl: true, cacheTag: tag),
                     ),
                   ],
                 ),
@@ -143,7 +176,124 @@ class _RankScreenState extends ConsumerState<RankScreen> {
   }
 
   /// Toppers change with the period, so their photos are cached per period.
-  String get _cacheTag => _period == RankPeriod.year ? 'year' : _month;
+  String _cacheTag(RankData d) => d.period == 'week' ? 'w${d.week}' : 'm${d.month}';
+}
+
+/// Previous / next week with the week's dates; tapping the dates lists the
+/// recent weeks. Same look as [MonthPicker].
+class _WeekPicker extends StatelessWidget {
+  const _WeekPicker({required this.weeks, required this.selected, required this.onChanged});
+
+  final List<RankWeek> weeks;
+  final String? selected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final index = weeks.indexWhere((w) => w.week == selected);
+    final current = index >= 0 ? weeks[index] : null;
+    final older = index >= 0 && index < weeks.length - 1 ? weeks[index + 1] : null;
+    final newer = index > 0 ? weeks[index - 1] : null;
+    final label = current?.label ?? l.rankThisWeek;
+    return Row(
+      children: [
+        IconButton(
+          tooltip: l.rankPreviousWeek,
+          onPressed: older == null ? null : () => onChanged(older.week),
+          icon: const Icon(Icons.chevron_left_rounded),
+        ),
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: l.rankChooseWeek(label),
+            excludeSemantics: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: weeks.isEmpty ? null : () => _openSheet(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(child: Text(label, style: context.text.titleMedium, overflow: TextOverflow.ellipsis)),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.expand_more_rounded, size: 20),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: l.rankNextWeek,
+          onPressed: newer == null ? null : () => onChanged(newer.week),
+          icon: const Icon(Icons.chevron_right_rounded),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openSheet(BuildContext context) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.6),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final w in weeks)
+                ListTile(
+                  title: Text(w.label),
+                  trailing: w.week == selected ? const Icon(Icons.check_rounded) : null,
+                  selected: w.week == selected,
+                  onTap: () => Navigator.of(ctx).pop(w.week),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null && picked != selected) onChanged(picked);
+  }
+}
+
+/// A quiet one-line notice (last week shown, not eligible to win).
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({required this.icon, required this.text, this.title, this.warning = false});
+
+  final IconData icon;
+  final String text;
+  final String? title;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final hue = warning ? p.orange : p.blue;
+    return AppCard(
+      color: Color.alphaBlend(p.tint(hue), p.surface),
+      borderColor: hue.withValues(alpha: 0.25),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: p.ink(hue)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null) Text(title!, style: context.text.titleSmall?.copyWith(color: p.ink(hue))),
+                if (text.isNotEmpty) Text(text, style: context.text.bodyMedium?.copyWith(color: p.ink(hue))),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 // ------------------------------------------------------------------ hero band
@@ -254,7 +404,10 @@ class _RankHero extends StatelessWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        Expanded(child: _HeroStat(value: Fmt.percent(mine.percentage), label: l.rankMarks)),
+                        Expanded(child: _HeroStat(value: Fmt.number(mine.points), label: l.rankPoints)),
+                        Expanded(
+                          child: _HeroStat(value: mine.tests > 0 ? Fmt.percent(mine.percentage) : '–', label: l.rankMarks),
+                        ),
                         Expanded(child: _HeroStat(value: '${mine.tests}', label: l.testsTaken)),
                       ],
                     ),
@@ -319,9 +472,10 @@ class _HeroStat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(value, style: context.text.titleLarge?.copyWith(color: Colors.white)),
+        // Two lines: Tamil labels ("தேர்வு மதிப்பெண்") must not be cut.
         Text(
           label,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: context.text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.7)),
         ),
@@ -410,8 +564,8 @@ class _GoalCard extends StatelessWidget {
     final title = first
         ? l.rankTopOfClass
         : (rank.nextRank != null && rank.behindNextRank != null
-            ? l.rankNextGoal(Fmt.percent(rank.behindNextRank), rank.nextRank!)
-            : l.rankBehindTopper(Fmt.percent(rank.behindTopper)));
+            ? l.rankNextGoal(Fmt.number(rank.behindNextRank), rank.nextRank!)
+            : l.rankBehindTopper(Fmt.number(rank.behindTopper)));
     final body = first ? l.rankTopOfClassBody(childName) : l.rankNextGoalBody(childName);
     final hue = first ? p.yellow : p.green;
     return AppCard(
@@ -437,18 +591,118 @@ class _GoalCard extends StatelessWidget {
                   const SizedBox(height: 12),
                   // How much of the topper's score the child already has.
                   ProgressBar(
-                    value: (rank.percentage ?? 0) / ((rank.percentage ?? 0) + rank.behindTopper!),
+                    value: _shareOfTopper(rank.points, rank.behindTopper!),
                     color: p.green,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    l.rankBehindTopper(Fmt.percent(rank.behindTopper)),
+                    l.rankBehindTopper(Fmt.number(rank.behindTopper)),
                     style: context.text.labelMedium?.copyWith(color: p.textSecondary),
                   ),
                 ],
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------------ points
+
+/// The child's points, line by line, so parents see what earns and costs points.
+class _BreakdownCard extends StatelessWidget {
+  const _BreakdownCard({required this.rank, required this.breakdown, required this.childName});
+
+  final MyRank rank;
+  final RankBreakdown breakdown;
+  final String childName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final b = breakdown;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              IconBadge(icon: Icons.calculate_rounded, hue: p.purple, size: 36),
+              const SizedBox(width: 10),
+              Expanded(child: Text(l.rankBreakdownTitle(childName), style: context.text.titleMedium)),
+            ],
+          ),
+          const SizedBox(height: Spacing.sm),
+          _PointsRow(
+            label: l.rankStudyRow,
+            detail: l.rankStudyDetail(b.excellent, b.completed),
+            points: b.studyPoints,
+          ),
+          _PointsRow(label: l.rankTestRow, detail: l.testsCount(b.tests), points: b.testMarks),
+          if (b.discipline > 0)
+            _PointsRow(
+              label: l.rankDisciplineRow,
+              detail: b.disciplineInformed == 0
+                  ? l.rankDisciplineDetail(b.discipline)
+                  : (b.disciplineInformed >= b.discipline
+                      ? l.rankDisciplineInformedOnly(b.disciplineInformed)
+                      : l.rankDisciplineInformedDetail(b.discipline - b.disciplineInformed, b.disciplineInformed)),
+              points: b.disciplinePoints,
+            ),
+          if (b.critical > 0)
+            _PointsRow(label: l.rankCriticalRow, detail: l.rankCriticalDetail(b.critical), points: b.criticalPoints),
+          const SizedBox(height: Spacing.sm),
+          const Divider(),
+          const SizedBox(height: Spacing.sm),
+          Row(
+            children: [
+              Expanded(child: Text(l.rankTotalPoints, style: context.text.titleSmall)),
+              Highlight(
+                child: Text(
+                  Fmt.number(rank.points),
+                  style: context.text.titleLarge?.copyWith(color: p.onHighlighter),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PointsRow extends StatelessWidget {
+  const _PointsRow({required this.label, required this.detail, required this.points});
+
+  final String label;
+  final String detail;
+  final double points;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final negative = points < 0;
+    final color = points == 0 ? p.textSecondary : p.ink(negative ? p.red : p.green);
+    final sign = points > 0 ? '+' : (negative ? '−' : '');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: context.text.bodyLarge),
+                Text(detail, style: context.text.bodySmall),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text('$sign${Fmt.number(points.abs())}', style: context.text.titleMedium?.copyWith(color: color)),
         ],
       ),
     );
@@ -470,7 +724,7 @@ class _FirstRankCard extends StatelessWidget {
     return AppCard(
       borderColor: p.highlighter.withValues(alpha: 0.55),
       color: Color.alphaBlend(p.highlighter.withValues(alpha: p.isDark ? 0.08 : 0.06), p.surface),
-      semanticLabel: '${l.rankFirst}: ${rankName(topper.name)}, ${Fmt.percent(topper.percentage)}',
+      semanticLabel: '${l.rankFirst}: ${rankName(topper.name)}, ${l.rankPointsValue(Fmt.number(topper.points))}',
       child: ExcludeSemantics(
         child: Row(
           children: [
@@ -514,7 +768,13 @@ class _FirstRankCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(Fmt.percent(topper.percentage), style: context.text.headlineSmall),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(Fmt.number(topper.points), style: context.text.headlineSmall),
+                Text(l.rankPoints, style: context.text.bodySmall),
+              ],
+            ),
           ],
         ),
       ),
@@ -536,7 +796,7 @@ class _GenderTopperCard extends StatelessWidget {
     final hue = girl ? p.purple : p.blue;
     final t = topper;
     return AppCard(
-      semanticLabel: t == null ? '$label: –' : '$label: ${rankName(t.name)}, ${Fmt.percent(t.percentage)}',
+      semanticLabel: t == null ? '$label: –' : '$label: ${rankName(t.name)}, ${context.l10n.rankPointsValue(Fmt.number(t.points))}',
       child: ExcludeSemantics(
         child: Column(
           children: [
@@ -564,7 +824,10 @@ class _GenderTopperCard extends StatelessWidget {
             ),
             if (t != null) ...[
               const SizedBox(height: 2),
-              Text(Fmt.percent(t.percentage), style: context.text.titleLarge?.copyWith(color: p.ink(hue))),
+              Text(
+                context.l10n.rankPointsValue(Fmt.number(t.points)),
+                style: context.text.titleLarge?.copyWith(color: p.ink(hue)),
+              ),
               if (t.isMyChild) ...[
                 const SizedBox(height: 6),
                 StatusChip(label: context.l10n.rankYourChild, style: StatusStyle.success, dense: true),
@@ -635,23 +898,30 @@ bool isGirl(String? gender) => const {'girls', 'girl', 'female', 'f'}.contains(g
 
 // ------------------------------------------------------------------ teaser
 
-/// "Class rank · Rank 4 of 21" card that opens the Rank screen. Used on Home
-/// and on the Tests tab; shows a plain invitation until the rank has loaded.
+/// "Class rank · #4 of 21 · 52 pts" card that opens the Rank screen. Home shows
+/// this week's rank; the Tests tab passes its month. Shows a plain invitation
+/// until the rank has loaded.
 class RankTeaserCard extends ConsumerWidget {
   const RankTeaserCard({super.key, required this.student, this.month});
 
   final String student;
+
+  /// Rank for this month (Tests tab); null = this week (Home).
   final String? month;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final p = context.palette;
-    final month = this.month ?? Ist.currentMonthKey();
-    final mine = ref.watch(rankProvider((student: student, period: RankPeriod.month, month: month))).value?.data.mine;
+    final period = month == null ? RankPeriod.week : RankPeriod.month;
+    final mine = ref.watch(rankProvider((student: student, period: period, key: month))).value?.data.mine;
     return AppCard(
-      onTap: () => context.push(Routes.rankFor(month)),
-      semanticLabel: [l.classRank, if (mine != null) l.rankTeaser(mine.rank, mine.outOf) else l.rankTeaserHint].join(', '),
+      onTap: () => context.push(Routes.rankFor(period, month)),
+      semanticLabel: [
+        l.classRank,
+        if (mine != null) ...[l.rankTeaser(mine.rank, mine.outOf), l.rankPointsValue(Fmt.number(mine.points))]
+        else l.rankTeaserHint,
+      ].join(', '),
       child: ExcludeSemantics(
         child: Row(
           children: [
@@ -661,12 +931,18 @@ class RankTeaserCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.classRank, style: context.text.titleMedium),
+                  Text(
+                    '${l.classRank} · ${period == RankPeriod.week ? l.rankThisWeek : Fmt.monthKey(month)}',
+                    style: context.text.titleMedium,
+                  ),
                   const SizedBox(height: 2),
                   if (mine == null)
                     Text(l.rankTeaserHint, style: context.text.bodySmall)
                   else
-                    Row(
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Highlight(
                           child: Text(
@@ -674,12 +950,9 @@ class RankTeaserCard extends ConsumerWidget {
                             style: context.text.titleLarge?.copyWith(color: p.onHighlighter),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            l.rankOutOf(mine.outOf),
-                            style: context.text.bodyMedium?.copyWith(color: p.textSecondary),
-                          ),
+                        Text(
+                          '${l.rankOutOf(mine.outOf)} · ${l.rankPointsValue(Fmt.number(mine.points))}',
+                          style: context.text.bodyMedium?.copyWith(color: p.textSecondary),
                         ),
                       ],
                     ),
@@ -692,6 +965,14 @@ class RankTeaserCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// How much of the topper's total the child already has, for the goal bar.
+double _shareOfTopper(double? points, double behind) {
+  final mine = points ?? 0;
+  final top = mine + behind;
+  if (top <= 0) return 0;
+  return (mine / top).clamp(0.0, 1.0);
 }
 
 /// "S.SANJAI RAJ [CS]" -> "S. Sanjai Raj": drops the office's stream tags and

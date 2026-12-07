@@ -162,48 +162,80 @@ final fees = {
 /// A tiny valid PDF.
 final pdfBytes = '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF'.codeUnits;
 
-/// toppers.get_rank: Priya is 4th of 21; the year view has her on top.
-Map<String, dynamic> rank({String period = 'month'}) {
-  final year = period == 'year';
-  Map<String, dynamic> topper(String id, String name, String gender, double pct, {bool mine = false}) => {
+/// toppers.get_rank on VLP points: Priya is 4th of 21 this week (and skipped
+/// a study, so can't win); in the month view she is first.
+Map<String, dynamic> rank({String period = 'week'}) {
+  final month = period == 'month';
+  Map<String, dynamic> topper(String id, String name, String gender, num points, {bool mine = false}) => {
         'student': id,
         'student_name': name,
         'gender': gender,
-        'percentage': pct,
-        'tests': 9,
+        'points': points,
+        'percentage': 88.0,
+        'tests': 3,
         'is_my_child': mine,
         'photo': null,
       };
   return {
     'student': childCard(studentA, 'Priya Raman', '8th'),
     'group': {'standard': '8TH', 'batch': 'II', 'students': 22},
-    'period': year ? 'year' : 'month',
-    'month': year ? null : '2026-12',
+    'period': period,
+    'week': month ? null : '2026-11-30',
+    'showing_last_week': !month,
+    'month': month ? '2026-12' : null,
+    'weeks': [
+      {'week': '2026-12-07', 'label': '7 Dec - 13 Dec'},
+      {'week': '2026-11-30', 'label': '30 Nov - 6 Dec'},
+      {'week': '2026-11-23', 'label': '23 Nov - 29 Nov'},
+    ],
     'months': ['2026-12', '2026-11', '2026-10'],
-    'tests_held': 9,
-    'min_tests_to_rank': 5,
+    'from_date': month ? '2026-12-01' : '2026-11-30',
+    'to_date': month ? '2026-12-07' : '2026-12-06',
     'my_rank': {
-      'rank': year ? 1 : 4,
+      'rank': month ? 1 : 4,
       'out_of': 21,
-      'percentage': year ? 96.2 : 78.3,
-      'tests': 8,
-      'marks_obtained': 62.5,
-      'total_marks': 80.0,
-      'gender_rank': year ? 1 : 2,
+      'points': month ? 206 : 52,
+      'breakdown': {
+        'study_points': month ? 160 : 30,
+        'excellent': month ? 15 : 3,
+        'completed': month ? 2 : 0,
+        'incomplete': 0,
+        'test_marks': month ? 56 : 22,
+        'tests': 3,
+        'discipline': 1,
+        'discipline_parents_informed': month ? 1 : 0,
+        'discipline_points': month ? -1 : -10,
+        'critical': 0,
+        'critical_points': 0,
+      },
+      'percentage': 73.3,
+      'tests': 3,
+      'marks_obtained': 22,
+      'total_marks': 30,
+      'gender_rank': month ? 1 : 2,
       'gender_out_of': 10,
-      'behind_topper': year ? 0.0 : 11.7,
-      'next_rank': year ? null : 3,
-      'behind_next_rank': year ? null : 1.7,
+      'behind_topper': month ? 0 : 5.5,
+      'next_rank': month ? null : 3,
+      'behind_next_rank': month ? null : 2,
+      'eligible_for_winner': month,
+      'not_eligible_reason': month ? null : 'Skipped 1 test/study this period, so cannot be the winner.',
     },
     'not_ranked_reason': null,
-    'topper': year
-        ? topper(studentA, 'Priya Raman', 'Girls', 96.2, mine: true)
-        : topper('BB-2026-0260', 'S.SANJAI RAJ [CS]', 'Boys', 90.0),
+    'topper': month
+        ? topper(studentA, 'Priya Raman', 'Girls', 206, mine: true)
+        : topper('BB-2026-0260', 'S.SANJAI RAJ [CS]', 'Boys', 57.5),
     'toppers_by_gender': {
-      'boys': topper('BB-2026-0260', 'S.SANJAI RAJ [CS]', 'Boys', 90.0),
-      'girls': year
-          ? topper(studentA, 'Priya Raman', 'Girls', 96.2, mine: true)
-          : topper('BB-2026-0290', 'V.VELANTINA PAULINE LOBO [BIO]', 'Girls', 83.3),
+      'boys': topper('BB-2026-0260', 'S.SANJAI RAJ [CS]', 'Boys', month ? 190 : 57.5),
+      'girls': month
+          ? topper(studentA, 'Priya Raman', 'Girls', 206, mine: true)
+          : topper('BB-2026-0280', 'M.EZHIL MOZHI[BIO]', 'Girls', 54),
+    },
+    'rules': {
+      'study': {'Excellent': 10, 'Completed': 5, 'Incomplete': 0},
+      'test': 'marks obtained',
+      'discipline': -10,
+      'discipline_parents_informed': -1,
+      'critical': -100,
     },
   };
 }

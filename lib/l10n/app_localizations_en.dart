@@ -1354,9 +1354,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rankThisMonth => 'This month';
 
   @override
-  String get rankThisYear => 'This year';
-
-  @override
   String rankOutOf(int count) {
     return 'of $count students';
   }
@@ -1377,11 +1374,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rankMarks => 'Marks';
+  String get rankMarks => 'Test marks';
 
   @override
-  String rankNextGoal(String gap, int rank) {
-    return 'Only $gap more to reach rank $rank';
+  String rankNextGoal(String points, int rank) {
+    return 'Only $points more points to reach rank $rank';
   }
 
   @override
@@ -1394,12 +1391,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rankTopOfClassBody(String name) {
-    return '$name has the highest marks in the batch. Keep it up!';
+    return '$name has the most points in the batch. Keep it up!';
   }
 
   @override
-  String rankBehindTopper(String gap) {
-    return '$gap behind the first rank';
+  String rankBehindTopper(String points) {
+    return '$points points behind the first rank';
   }
 
   @override
@@ -1425,7 +1422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rankHowItWorks =>
-      'Ranked on test marks among students of the same standard and batch. Equal marks share a rank.';
+      'Points = Study (Excellent 10, Completed 5) + test marks − 10 for each discipline mistake (−1 when parents were informed) − 100 for each critical mistake. Students who skipped a test or study, or studied other portions, still get a rank but can\'t be the winner.';
 
   @override
   String rankTeaser(int rank, int count) {
@@ -1435,4 +1432,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rankTeaserHint =>
       'See where your child stands and who tops the class';
+
+  @override
+  String get rankThisWeek => 'This week';
+
+  @override
+  String get rankPoints => 'Points';
+
+  @override
+  String rankPointsValue(String points) {
+    return '$points pts';
+  }
+
+  @override
+  String get rankShowingLastWeek =>
+      'Nothing is graded yet this week, so this is last week\'s rank.';
+
+  @override
+  String get rankPreviousWeek => 'Previous week';
+
+  @override
+  String get rankNextWeek => 'Next week';
+
+  @override
+  String rankChooseWeek(String label) {
+    return 'Week of $label. Choose another week';
+  }
+
+  @override
+  String rankBreakdownTitle(String name) {
+    return 'How $name\'s points add up';
+  }
+
+  @override
+  String get rankStudyRow => 'Study';
+
+  @override
+  String rankStudyDetail(int excellent, int completed) {
+    return '$excellent excellent × 10 · $completed completed × 5';
+  }
+
+  @override
+  String get rankTestRow => 'Test marks';
+
+  @override
+  String get rankDisciplineRow => 'Discipline mistakes';
+
+  @override
+  String rankDisciplineDetail(int count) {
+    return '$count × −10';
+  }
+
+  @override
+  String rankDisciplineInformedDetail(int count, int informed) {
+    return '$count × −10 · $informed parents informed × −1';
+  }
+
+  @override
+  String get rankCriticalRow => 'Critical mistakes';
+
+  @override
+  String rankCriticalDetail(int count) {
+    return '$count × −100';
+  }
+
+  @override
+  String get rankTotalPoints => 'Total points';
+
+  @override
+  String get rankNotEligibleTitle => 'Can\'t be the winner this time';
+
+  @override
+  String rankDisciplineInformedOnly(int informed) {
+    return '$informed parents informed × −1';
+  }
 }

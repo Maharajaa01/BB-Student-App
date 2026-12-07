@@ -1363,9 +1363,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get rankThisMonth => 'இந்த மாதம்';
 
   @override
-  String get rankThisYear => 'இந்த ஆண்டு';
-
-  @override
   String rankOutOf(int count) {
     return '$count மாணவர்களில்';
   }
@@ -1386,11 +1383,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get rankMarks => 'மதிப்பெண்';
+  String get rankMarks => 'தேர்வு மதிப்பெண்';
 
   @override
-  String rankNextGoal(String gap, int rank) {
-    return '$rankவது இடத்தை அடைய இன்னும் $gap மட்டுமே';
+  String rankNextGoal(String points, int rank) {
+    return '$rankவது இடத்தை அடைய இன்னும் $points புள்ளிகள் மட்டுமே';
   }
 
   @override
@@ -1403,12 +1400,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String rankTopOfClassBody(String name) {
-    return '$name பேட்சில் அதிக மதிப்பெண் பெற்றுள்ளார். தொடர்ந்து சிறப்பாகச் செய்யுங்கள்!';
+    return '$name பேட்சில் அதிக புள்ளிகள் பெற்றுள்ளார். தொடர்ந்து சிறப்பாகச் செய்யுங்கள்!';
   }
 
   @override
-  String rankBehindTopper(String gap) {
-    return 'முதல் இடத்தை விட $gap பின்னால்';
+  String rankBehindTopper(String points) {
+    return 'முதல் இடத்தை விட $points புள்ளிகள் பின்னால்';
   }
 
   @override
@@ -1434,7 +1431,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rankHowItWorks =>
-      'ஒரே வகுப்பு மற்றும் பேட்ச் மாணவர்களிடையே தேர்வு மதிப்பெண்களின் அடிப்படையில் தரவரிசை. சம மதிப்பெண் பெற்றவர்களுக்கு ஒரே இடம்.';
+      'புள்ளிகள் = படிப்பு (சிறப்பு 10, முடிந்தது 5) + தேர்வு மதிப்பெண் − ஒவ்வொரு ஒழுக்கத் தவறுக்கும் 10 (பெற்றோருக்குத் தெரிவித்திருந்தால் 1) − ஒவ்வொரு கடுமையான தவறுக்கும் 100. தேர்வு அல்லது படிப்பைத் தவறவிட்டவர்கள், அல்லது வேறு பகுதியைப் படித்தவர்கள் தரவரிசை பெறுவார்கள், ஆனால் வெற்றியாளராக முடியாது.';
 
   @override
   String rankTeaser(int rank, int count) {
@@ -1444,4 +1441,78 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get rankTeaserHint =>
       'உங்கள் குழந்தையின் இடத்தையும் வகுப்பின் முதலிடத்தையும் பார்க்க';
+
+  @override
+  String get rankThisWeek => 'இந்த வாரம்';
+
+  @override
+  String get rankPoints => 'புள்ளிகள்';
+
+  @override
+  String rankPointsValue(String points) {
+    return '$points புள்ளி';
+  }
+
+  @override
+  String get rankShowingLastWeek =>
+      'இந்த வாரம் இன்னும் மதிப்பீடு இல்லை, எனவே இது கடந்த வார தரவரிசை.';
+
+  @override
+  String get rankPreviousWeek => 'முந்தைய வாரம்';
+
+  @override
+  String get rankNextWeek => 'அடுத்த வாரம்';
+
+  @override
+  String rankChooseWeek(String label) {
+    return '$label வாரம். வேறு வாரத்தைத் தேர்ந்தெடுக்கவும்';
+  }
+
+  @override
+  String rankBreakdownTitle(String name) {
+    return '$name-இன் புள்ளிகள் எப்படி வந்தன';
+  }
+
+  @override
+  String get rankStudyRow => 'படிப்பு';
+
+  @override
+  String rankStudyDetail(int excellent, int completed) {
+    return '$excellent சிறப்பு × 10 · $completed முடிந்தது × 5';
+  }
+
+  @override
+  String get rankTestRow => 'தேர்வு மதிப்பெண்';
+
+  @override
+  String get rankDisciplineRow => 'ஒழுக்கத் தவறுகள்';
+
+  @override
+  String rankDisciplineDetail(int count) {
+    return '$count × −10';
+  }
+
+  @override
+  String rankDisciplineInformedDetail(int count, int informed) {
+    return '$count × −10 · பெற்றோருக்குத் தெரிவித்தது $informed × −1';
+  }
+
+  @override
+  String get rankCriticalRow => 'கடுமையான தவறுகள்';
+
+  @override
+  String rankCriticalDetail(int count) {
+    return '$count × −100';
+  }
+
+  @override
+  String get rankTotalPoints => 'மொத்த புள்ளிகள்';
+
+  @override
+  String get rankNotEligibleTitle => 'இந்த முறை வெற்றியாளராக முடியாது';
+
+  @override
+  String rankDisciplineInformedOnly(int informed) {
+    return 'பெற்றோருக்குத் தெரிவித்தது $informed × −1';
+  }
 }

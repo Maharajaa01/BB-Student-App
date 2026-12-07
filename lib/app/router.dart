@@ -11,6 +11,7 @@ import '../features/fees/presentation/receipts_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home_location/presentation/home_location_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/rank/application/rank_providers.dart';
 import '../features/rank/presentation/rank_screen.dart';
 import '../features/reached_home/presentation/history_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -35,7 +36,10 @@ abstract final class Routes {
   static const settings = '/settings';
   static String test(String id) => '/test/${Uri.encodeComponent(id)}';
   static const rank = '/rank';
-  static String rankFor(String? month) => month == null ? rank : '$rank?month=${Uri.encodeQueryComponent(month)}';
+  static String rankFor(RankPeriod period, [String? month]) => Uri(
+        path: rank,
+        queryParameters: {'period': period.name, 'month': ?month},
+      ).toString();
 
   /// Reachable while signed out.
   static const open = {splash, login, update, maintenance};
@@ -104,7 +108,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.rank,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, state) => RankScreen(initialMonth: state.uri.queryParameters['month']),
+        builder: (_, state) => RankScreen(
+          initialPeriod: state.uri.queryParameters['period'] == 'month' ? RankPeriod.month : RankPeriod.week,
+          initialMonth: state.uri.queryParameters['month'],
+        ),
       ),
       GoRoute(
         path: '/test/:id',
