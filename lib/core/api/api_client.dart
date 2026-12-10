@@ -46,6 +46,22 @@ class ApiClient {
         options: Options(contentType: Headers.jsonContentType),
       ));
 
+  /// multipart/form-data POST: [fields] as form fields, [files] as
+  /// field name -> file on disk. Frappe reads the fields into form_dict and
+  /// the files from request.files.
+  Future<JsonMap> postMultipart(
+    String method, {
+    Map<String, dynamic>? fields,
+    required Map<String, MultipartFile> files,
+  }) =>
+      _run(() => dio.post<dynamic>(
+            methodPath(method),
+            data: FormData.fromMap({
+              for (final e in (_clean(fields) ?? const <String, dynamic>{}).entries) e.key: '${e.value}',
+              ...files,
+            }),
+          ));
+
   /// Raw bytes from a server-relative URL (receipt PDF).
   Future<Uint8List> getBytes(
     String relativeUrl, {

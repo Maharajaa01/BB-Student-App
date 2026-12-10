@@ -485,6 +485,7 @@ List<RegisterEntry> registerEntries(
   required VoidCallback openTests,
   required VoidCallback openBehaviour,
   required VoidCallback openDiscipline,
+  bool feesDueShownAbove = false,
 }) {
   final urgent = <RegisterEntry>[];
   final routine = <RegisterEntry>[];
@@ -494,7 +495,8 @@ List<RegisterEntry> registerEntries(
 
   // Fees
   final fees = d.fees;
-  if (fees != null) {
+  // When Home already shows the fees-due banner, the register does not repeat it.
+  if (fees != null && !(feesDueShownAbove && fees.dueNow > 0)) {
     final entry = feesEntry(context, fees, onTap: openFees);
     (entry.urgent ? urgent : routine).add(entry);
   }

@@ -529,7 +529,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get locHomeNotSet => 'வீடு அமைக்கப்படவில்லை';
 
   @override
-  String get reachedHomeHistory => 'வீடு சேர்ந்த வரலாறு';
+  String get reachedHomeHistory => 'வீடு சேர்ந்த அறிக்கை';
 
   @override
   String historyFor(String name) {
@@ -1302,6 +1302,21 @@ class AppLocalizationsTa extends AppLocalizations {
   String get exploreSections => 'ஆராயுங்கள்';
 
   @override
+  String get exploreAttendance => 'வருகை செயல்திறன்';
+
+  @override
+  String get exploreStudy => 'படிப்பு செயல்திறன்';
+
+  @override
+  String get exploreTests => 'தேர்வு செயல்திறன்';
+
+  @override
+  String get exploreBehaviour => 'ஒழுக்கம்';
+
+  @override
+  String get exploreDiscipline => 'முக்கிய தவறுகள்';
+
+  @override
   String get journeyStarted => 'தொடக்கம்';
 
   @override
@@ -1520,6 +1535,24 @@ class AppLocalizationsTa extends AppLocalizations {
   String get happyBirthday => 'பிறந்தநாள் வாழ்த்துக்கள்!';
 
   @override
+  String birthdayGreetingTitle(String name) {
+    return 'பிறந்தநாள் வாழ்த்துக்கள், $name!';
+  }
+
+  @override
+  String birthdayGreetingBody(String name) {
+    return '$name அவர்களுக்கு கற்றல், மகிழ்ச்சி மற்றும் வெற்றி நிறைந்த ஆண்டாக அமைய அகாடமியின் அனைவரின் சார்பிலும் வாழ்த்துக்கள்.';
+  }
+
+  @override
+  String birthdayBannerNote(String name) {
+    return 'இன்று $name பிறந்தநாள். மீண்டும் கொண்டாட தட்டவும்.';
+  }
+
+  @override
+  String get birthdayThanks => 'நன்றி!';
+
+  @override
   String get birthdayToday => 'இன்று பிறந்தநாள்';
 
   @override
@@ -1570,7 +1603,271 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String overdueByDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நாட்கள் தாமதம்',
+      one: '1 நாள் தாமதம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feeDueBannerTitle(String name) {
+    return '$name கட்டணம் செலுத்த வேண்டும்';
+  }
+
+  @override
+  String get feeDueTodayNote => 'இன்று செலுத்த வேண்டும்.';
+
+  @override
   String feesWasDueOn(String date) {
     return 'செலுத்த வேண்டிய தேதி $date.';
+  }
+
+  @override
+  String get payNow => 'இப்போது செலுத்து';
+
+  @override
+  String get payInAdvance => 'முன்கூட்டியே செலுத்து';
+
+  @override
+  String get payFeesTitle => 'கட்டணம் செலுத்து';
+
+  @override
+  String get payChooseMonths =>
+      'மாதங்கள் வரிசைப்படி, பழையதிலிருந்து செலுத்தப்படும்.';
+
+  @override
+  String get payYearlyBalance => 'ஆண்டுத் திட்ட நிலுவை';
+
+  @override
+  String get payTotal => 'மொத்தம்';
+
+  @override
+  String payAmount(String amount) {
+    return '$amount செலுத்து';
+  }
+
+  @override
+  String get paySecureNote =>
+      'Razorpay மூலம் பாதுகாப்பானது: UPI, கார்டு, நெட் பேங்கிங். பணம் செலுத்தியவுடன் ரசீது வழங்கப்படும்.';
+
+  @override
+  String get payOrAtOffice =>
+      'ஆன்லைனில் அல்லது அகாடமி அலுவலகத்தில் செலுத்தவும்.';
+
+  @override
+  String get paySuccessTitle => 'பணம் செலுத்தப்பட்டது';
+
+  @override
+  String paySuccessBody(String amount) {
+    return '$amount செலுத்தப்பட்டது. உங்கள் ரசீது தயார்.';
+  }
+
+  @override
+  String get payReceivedTitle => 'பணம் பெறப்பட்டது';
+
+  @override
+  String payReceivedBody(String amount) {
+    return '$amount எங்களுக்கு வந்துவிட்டது. ரசீது விரைவில் ரசீதுகள் பகுதியில் தோன்றும். மீண்டும் செலுத்த வேண்டாம்.';
+  }
+
+  @override
+  String payReceivedOfficeBody(String amount) {
+    return '$amount எங்களுக்கு வந்துவிட்டது. அகாடமி அலுவலகம் உங்கள் ரசீதை வழங்கும். மீண்டும் செலுத்த வேண்டாம்.';
+  }
+
+  @override
+  String get payFailed =>
+      'பணம் செலுத்துதல் நிறைவடையவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get payCancelled => 'பணம் செலுத்துதல் ரத்து செய்யப்பட்டது.';
+
+  @override
+  String get payAdvanceTag => 'முன்பணம்';
+
+  @override
+  String get holidaysTitle => 'விடுமுறை அறிவிப்பு';
+
+  @override
+  String holidaysBody(String name) {
+    return 'இந்த நாட்களில் $nameக்கு வகுப்பு இல்லை.';
+  }
+
+  @override
+  String get holidayToday => 'இன்று';
+
+  @override
+  String get holidayTomorrow => 'நாளை';
+
+  @override
+  String holidayInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நாட்களில்',
+      one: '1 நாளில்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidayDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நாட்கள்',
+      one: '1 நாள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidayLeave(String name) {
+    return '$nameக்கு விடுப்பு';
+  }
+
+  @override
+  String get holidayTypeRain => 'மழை விடுமுறை';
+
+  @override
+  String get holidayTypeGovernment => 'அரசு விடுமுறை';
+
+  @override
+  String get holidayTypeSchool => 'பள்ளி விடுமுறை';
+
+  @override
+  String get holidayTypeEmergency => 'அவசர விடுமுறை';
+
+  @override
+  String get holidayTypeMeeting => 'ஊழியர் கூட்டம்';
+
+  @override
+  String get holidayTypeOther => 'விடுமுறை';
+
+  @override
+  String get awayEyebrow => 'அகாடமியிலிருந்து ஒரு குறிப்பு';
+
+  @override
+  String awayDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days நாட்கள் பார்க்கவில்லை',
+      one: '1 நாள் பார்க்கவில்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get awayYourChild => 'உங்கள் குழந்தை';
+
+  @override
+  String awayTitle(String name) {
+    return '$name மீதான கவனிப்பை நீங்கள் தவறவிட்டீர்கள்';
+  }
+
+  @override
+  String awayBody(String name) {
+    return 'ஒரு வாரத்திற்கும் மேலாக நீங்கள் ஆப்பைத் திறக்கவில்லை. $name பற்றி தினமும் பாருங்கள்: வருகை, தேர்வுகள், நடத்தை மற்றும் பாதுகாப்பாக வீடு வந்து சேர்ந்தார்களா என்பது.';
+  }
+
+  @override
+  String get awayCheckNow => 'இன்றைய விவரங்களைப் பாருங்கள்';
+
+  @override
+  String get awayLater => 'பிறகு';
+
+  @override
+  String get lateDaysLabel => 'தாமதமான நாட்கள்';
+
+  @override
+  String get longestTimeToHome => 'வீடு சேர அதிகபட்ச நேரம்';
+
+  @override
+  String lateRule(int minutes) {
+    return 'வகுப்பு முடிந்து $minutes நிமிடத்திற்கு மேல் ஆனால் தாமதம்.';
+  }
+
+  @override
+  String get onTimeLabel => 'நேரத்தில்';
+
+  @override
+  String get timeToHomeChartTitle =>
+      'வகுப்புக்குப் பின் வீடு சேர ஆன நிமிடங்கள்';
+
+  @override
+  String timeToHomeChartSemantics(int late, int total) {
+    return '$total நாட்களில் $late நாட்கள் தாமதம்.';
+  }
+
+  @override
+  String filterAllDays(int count) {
+    return 'எல்லா நாட்களும் ($count)';
+  }
+
+  @override
+  String filterLateDays(int count) {
+    return 'தாமதம் ($count)';
+  }
+
+  @override
+  String get noLateDaysThisMonth => 'இந்த மாதம் தாமதமான நாட்கள் இல்லை.';
+
+  @override
+  String get locVoiceNote => 'குரல் பதிவு';
+
+  @override
+  String get voiceNoteAction => 'குரல் பதிவு செய்';
+
+  @override
+  String voiceNoteOffer(String name) {
+    return '$name உறவினர் வீட்டில் இருக்கிறாரா, அல்லது உங்கள் போன் வீட்டில் இல்லையா? அதற்குப் பதிலாக ஒரு சிறிய குரல் பதிவை அனுப்புங்கள்; அது வீடு சேர்ந்ததாகக் கணக்கிடப்படும்.';
+  }
+
+  @override
+  String get voiceNoteTitle => 'வீட்டில் இல்லையா?';
+
+  @override
+  String voiceNoteBody(String name) {
+    return '$name எங்கே இருக்கிறார் என்று ஒரு சிறிய குரல் செய்தியைப் பதிவு செய்யுங்கள் (எ.கா. \"அண்ணா நகரில் உறவினர் வீட்டில் இருக்கிறார்\"). அகாடமி இதை வீடு சேர்ந்ததாகக் கணக்கிடும்.';
+  }
+
+  @override
+  String get voiceNoteTapToRecord => 'பதிவு செய்ய மைக்கைத் தட்டவும்';
+
+  @override
+  String get voiceNoteTapToStop => 'நிறுத்த தட்டவும்';
+
+  @override
+  String get voiceNoteSend => 'வீடு சேர்ந்ததாக அனுப்பு';
+
+  @override
+  String get voiceNoteRecordAgain => 'மீண்டும் பதிவு செய்';
+
+  @override
+  String get voiceNotePlay => 'இயக்கு';
+
+  @override
+  String get voiceNotePause => 'இடைநிறுத்து';
+
+  @override
+  String get voiceNoteTooShort =>
+      'மிகவும் குறுகியது. மைக்கைத் தட்டி சில வினாடிகள் பேசவும்.';
+
+  @override
+  String get voiceNoteRecordFailed =>
+      'பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get voiceNoteMicNeeded =>
+      'குரல் பதிவு செய்ய இந்த ஆப்பிற்கு மைக்ரோஃபோன் அனுமதி வழங்கவும்.';
+
+  @override
+  String voiceNoteSentSnack(String name) {
+    return 'குரல் பதிவு அனுப்பப்பட்டது. $name வீடு சேர்ந்ததாகக் குறிக்கப்பட்டது.';
   }
 }

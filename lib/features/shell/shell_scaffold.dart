@@ -7,8 +7,11 @@ import '../../core/data/providers.dart';
 import '../../core/widgets/context_ext.dart';
 import '../../core/widgets/states.dart';
 import '../../design/components/app_nav_bar.dart';
+import '../activity/application/app_open.dart';
+import '../activity/presentation/away_reminder_dialog.dart';
 import '../auth/application/session.dart';
 import '../auth/data/auth_repository.dart';
+import '../home/application/children.dart';
 import 'notification_permission.dart';
 
 /// Bottom navigation: Home · Academics · Fees · Profile.
@@ -23,14 +26,42 @@ class ShellScaffold extends ConsumerStatefulWidget {
 
 class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
   static bool _deviceReported = false;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // Every return to the app counts as an open (Parent App Activity report).
+    _lifecycle = AppLifecycleListener(onResume: _recordOpen);
     WidgetsBinding.instance.addPostFrameCallback((_) => _afterFirstFrame());
   }
 
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Logs the open; after a week or more away, reminds the parent on Home
+  /// to check on their child every day.
+  Future<void> _recordOpen({bool justSignedIn = false}) async {
+    final days = await ref.read(appOpenTrackerProvider).recordOpen();
+    // Straight after signing in is a welcome, not the moment to scold.
+    if (days == null || justSignedIn || !mounted || !ref.read(sessionProvider).signedIn) return;
+    // On a cold start the children may still be loading: wait so the popup can name the child.
+    try {
+      await ref.read(childrenProvider.future);
+    } catch (_) {}
+    if (!mounted) return;
+    final kids = ref.read(childListProvider);
+    final name = kids.length == 1 ? kids.first.firstName : null;
+    final look = await showAwayReminder(context, days: days, childName: name);
+    if (look && mounted) widget.shell.goBranch(0, initialLocation: true);
+  }
+
   Future<void> _afterFirstFrame() async {
+    final signedInNow = ref.read(sessionProvider).justSignedIn;
+    final opened = _recordOpen(justSignedIn: signedInNow);
     // Once per launch: keeps app version / device name / push token current.
     if (!_deviceReported) {
       _deviceReported = true;
@@ -44,6 +75,7 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
       if (mounted) await askNotificationPermission(context, ref);
     }
     ref.read(sessionProvider.notifier).clearJustSignedIn();
+    await opened;
   }
 
   @override

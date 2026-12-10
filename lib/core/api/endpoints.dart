@@ -13,6 +13,7 @@ abstract final class Endpoints {
   // reached_home.py
   static const reachedHomeStatus = 'reached_home.get_status';
   static const reachedHomeConfirm = 'reached_home.confirm';
+  static const reachedHomeConfirmWithVoice = 'reached_home.confirm_with_voice';
   static const reachedHomeHistory = 'reached_home.get_history';
 
   // home_location.py
@@ -36,11 +37,16 @@ abstract final class Endpoints {
   // fees.py
   static const fees = 'fees.get_fees';
   static const receipts = 'fees.get_receipts';
+  static const startPayment = 'fees.start_payment';
+  static const confirmPayment = 'fees.confirm_payment';
 
   // account.py
   static const account = 'account.get_account';
   static const updateDevice = 'account.update_device';
   static const logoutAllDevices = 'account.logout_all_devices';
+
+  // activity.py
+  static const recordOpen = 'activity.record_open';
 
 
   /// Called without the token.

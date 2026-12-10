@@ -14,6 +14,7 @@ class AppPrefs {
   static const _askedNotifications = 'asked_notification_permission';
   static const _parentName = 'parent_name';
   static const _themeMode = 'theme_mode';
+  static const _lastOpened = 'last_opened_at';
   // Left by the removed staff sign-in; still cleared on sign-out.
   static const _role = 'session_role';
   static const _staffName = 'staff_name';
@@ -49,12 +50,22 @@ class AppPrefs {
   Future<void> setParentName(String? name) =>
       name == null ? _prefs.remove(_parentName) : _prefs.setString(_parentName, name);
 
+  /// When the parent last opened the app on this phone (epoch ms). The server
+  /// keeps the real record; this is the fallback when it cannot be reached.
+  DateTime? get lastOpenedAt {
+    final ms = _prefs.getInt(_lastOpened);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> setLastOpenedAt(DateTime at) => _prefs.setInt(_lastOpened, at.millisecondsSinceEpoch);
+
   /// Everything tied to the signed-in parent. The language choice and the
   /// "already asked for notifications" flag belong to the phone and stay.
   Future<void> clearSession() async {
     await _prefs.remove(_selectedChild);
     await _prefs.remove(_mustChangePassword);
     await _prefs.remove(_parentName);
+    await _prefs.remove(_lastOpened);
     await _prefs.remove(_role);
     await _prefs.remove(_staffName);
     await _prefs.remove(_staffStandard);

@@ -17,6 +17,7 @@ import '../../../core/widgets/common.dart';
 import '../../../core/widgets/context_ext.dart';
 import '../../../core/widgets/states.dart';
 import '../../../design/animations/entrance.dart';
+import '../../../design/components/highlight.dart';
 import '../../../design/components/press_scale.dart';
 import '../../../design/components/section_icons.dart';
 import '../../../design/components/surfaces.dart';
@@ -30,6 +31,7 @@ import '../../splash/presentation/blocking_screens.dart';
 import '../application/children.dart';
 import '../application/dashboard.dart';
 import '../data/dashboard_models.dart';
+import 'birthday.dart';
 import 'day_register.dart';
 import '../../rank/presentation/rank_screen.dart' show RankTeaserCard;
 
@@ -43,6 +45,10 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   late final AppLifecycleListener _lifecycle;
 
+  /// `student@date` keys already celebrated since the app was opened, so the
+  /// poppers play once per launch, not on every return to Home.
+  static final Set<String> _celebrated = {};
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +60,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  void _maybeCelebrate(List<Child> kids, DateTime today, String names) {
+    final keys = [for (final c in kids) '${c.id}@${Ist.monthKey(today)}-${today.day}'];
+    if (keys.isEmpty || keys.every(_celebrated.contains)) return;
+    _celebrated.addAll(keys);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showBirthdayCelebration(context, names: names);
+    });
   }
 
   Future<void> _refresh() async {
@@ -70,9 +85,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final child = ref.watch(selectedChildProvider);
     final l = context.l10n;
 
+    // Birthday: a banner on Home all day, and the poppers once per launch.
+    final today = Ist.today();
+    final birthdayKids = [
+      for (final c in ref.watch(childListProvider))
+        if (c.isBirthdayOn(today)) c,
+    ];
+    final birthdayNames = joinBirthdayNames([for (final c in birthdayKids) tidyName(c.firstName)]);
+    _maybeCelebrate(birthdayKids, today, birthdayNames);
+
     final header = <Widget>[
       Entrance(child: _HomeHero(parentName: ref.watch(parentNameProvider))),
       const SizedBox(height: Spacing.md),
+      if (birthdayKids.isNotEmpty) ...[
+        Entrance(
+          index: 1,
+          child: BirthdayBanner(
+            names: birthdayNames,
+            onTap: () => showBirthdayCelebration(context, names: birthdayNames),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
       const _UpdateBanner(),
     ];
 
@@ -137,23 +171,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   List<Widget> _dashboard(BuildContext context, Child child, Dashboard d) {
     final l = context.l10n;
-    // Always show the Reached Home card; an older server may omit the state.
+    // Show the Reached Home card unless the academy turned it off for this
+    // student; an older server may omit the state.
     final rh = d.reachedHome ?? const ReachedHomeState(kind: ReachedHomeKind.unknown);
+    final rhOn = (d.student ?? child).reachedHomeEnabled && rh.kind != ReachedHomeKind.disabled;
     final busy = ref.watch(confirmingProvider).contains(child.id);
+    final feesDue = (d.fees?.dueNow ?? 0) > 0 ? d.fees : null;
     return [
-      Entrance(
-        child: ReachedHomeCard(
-          state: rh,
-          childName: child.firstName,
-          busy: busy,
-          onConfirm: () => confirmReachedHome(context, ref, child: child, state: rh),
-          onHistory: () => context.push(Routes.history),
-          onOpened: () => ref.read(dashboardProvider(child.id).notifier).refresh(),
+      if (rhOn) ...[
+        Entrance(
+          child: ReachedHomeCard(
+            state: rh,
+            childName: child.firstName,
+            busy: busy,
+            onConfirm: () => confirmReachedHome(context, ref, child: child, state: rh),
+            onHistory: () => context.push(Routes.history),
+            onOpened: () => ref.read(dashboardProvider(child.id).notifier).refresh(),
+          ),
         ),
-      ),
+        const SizedBox(height: 12),
+      ],
+      // Fees past their due date: right under Reached Home, so parents see it first.
+      if (feesDue != null) ...[
+        Entrance(
+          index: 1,
+          child: _FeeDueBanner(
+            childName: child.firstName,
+            fees: feesDue,
+            today: d.date,
+            onTap: () => context.go(Routes.fees),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
       // A meeting the academy asked for stays here until the parent has met the staff.
       if (d.parentMeetings.isNotEmpty) ...[
-        const SizedBox(height: 12),
         Entrance(
           index: 1,
           child: _ParentMeetingCard(
@@ -168,11 +220,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+      ],
+      // Holidays the academy has announced, today and the weeks ahead.
+      if (d.holidays.isNotEmpty) ...[
+        Entrance(
+          index: 1,
+          child: _HolidayCard(childName: child.firstName, holidays: d.holidays),
+        ),
+        const SizedBox(height: 12),
       ],
       // Class rank right under Reached Home: the week's standing at a glance.
-      const SizedBox(height: 12),
       Entrance(index: 1, child: RankTeaserCard(student: child.id)),
-      if (!d.homeLocationSet) ...[
+      // The home pin only matters for Reached Home.
+      if (rhOn && !d.homeLocationSet) ...[
         const SizedBox(height: 12),
         Entrance(
           index: 1,
@@ -191,6 +252,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           openTests: () => _openAcademics(context, ref, AcademicsTab.tests),
           openBehaviour: () => _openAcademics(context, ref, AcademicsTab.behaviour),
           openDiscipline: () => _openAcademics(context, ref, AcademicsTab.discipline),
+          feesDueShownAbove: feesDue != null,
         ),
         // Every Academics section one tap away, with the same icons as there.
         between: Column(
@@ -198,7 +260,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             SectionHeading(l.exploreSections),
             _ExploreTiles(
-              items: academicSections(context),
+              items: _exploreSections(context),
               onTap: (i) => _openAcademics(context, ref, AcademicsTab.values[i]),
             ),
           ],
@@ -753,6 +815,141 @@ class _ParentMeetingCard extends StatelessWidget {
   }
 }
 
+/// Holidays announced for the child: a calm purple card (the colour Reached
+/// Home uses for a holiday), one line per holiday, "Today" in highlighter.
+class _HolidayCard extends StatelessWidget {
+  const _HolidayCard({required this.childName, required this.holidays});
+
+  final String childName;
+  final List<Holiday> holidays;
+
+  String _type(BuildContext context, Holiday h) {
+    final l = context.l10n;
+    if (h.personal) return l.holidayLeave(childName);
+    return switch (h.type) {
+      'Rain' => l.holidayTypeRain,
+      'Government Holiday' => l.holidayTypeGovernment,
+      'School Holiday' => l.holidayTypeSchool,
+      'Emergency' => l.holidayTypeEmergency,
+      'KPI Meeting' => l.holidayTypeMeeting,
+      _ => l.holidayTypeOther,
+    };
+  }
+
+  String _when(BuildContext context, Holiday h) {
+    final l = context.l10n;
+    return switch (h.startsIn) {
+      <= 0 => l.holidayToday,
+      1 => l.holidayTomorrow,
+      final n => l.holidayInDays(n),
+    };
+  }
+
+  String _dates(BuildContext context, Holiday h) {
+    if (h.days <= 1) return Fmt.weekdayDate(h.fromDate);
+    return '${Fmt.shortDate(h.fromDate)} – ${Fmt.shortDate(h.toDate)} · ${context.l10n.holidayDayCount(h.days)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final t = context.text;
+    final shape = BorderRadius.circular(Radii.lg);
+    final title = l.holidaysTitle;
+    final body = l.holidaysBody(childName);
+    final rows = [
+      for (final h in holidays)
+        (
+          holiday: h,
+          headline: h.reason ?? _type(context, h),
+          // The reason already says it: show the type under it only when it adds something.
+          type: h.reason == null ? null : _type(context, h),
+          when: _when(context, h),
+          dates: _dates(context, h),
+        ),
+    ];
+    return Semantics(
+      container: true,
+      label: [
+        title,
+        body,
+        for (final r in rows) [r.when, r.headline, r.type, r.dates].whereType<String>().join(', '),
+      ].join('. '),
+      excludeSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(p.purple.withValues(alpha: p.isDark ? 0.16 : 0.07), p.surface),
+          borderRadius: shape,
+          border: Border.all(color: p.purple.withValues(alpha: 0.30)),
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                IconBadge(icon: Icons.event_busy_rounded, hue: p.purple, solid: true),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: t.titleSmall?.copyWith(color: p.ink(p.purple), fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(body, style: t.bodySmall?.copyWith(color: p.textSecondary)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            for (final (i, r) in rows.indexed) ...[
+              if (i > 0) Divider(height: 1, color: p.purple.withValues(alpha: 0.16)),
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 10 : 8, bottom: i == rows.length - 1 ? 0 : 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            r.headline,
+                            style: t.bodyMedium?.copyWith(color: p.textPrimary, fontWeight: FontWeight.w600),
+                          ),
+                          if (r.type != null) Text(r.type!, style: t.bodySmall?.copyWith(color: p.textSecondary)),
+                          Text(r.dates, style: t.bodySmall?.copyWith(color: p.textTertiary)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (r.holiday.startsIn <= 0)
+                      Highlight(
+                        child: Text(
+                          r.when,
+                          style: t.labelMedium?.copyWith(color: p.textPrimary, fontWeight: FontWeight.w700),
+                        ),
+                      )
+                    else
+                      Text(
+                        r.when,
+                        style: t.labelMedium?.copyWith(color: p.ink(p.purple), fontWeight: FontWeight.w600),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// "Set your home location": a blue-washed card with a solid pin.
 class _SetHomeBanner extends StatelessWidget {
   const _SetHomeBanner({required this.text, required this.onTap});
@@ -808,9 +1005,19 @@ class _SetHomeBanner extends StatelessWidget {
   }
 }
 
-/// The five Academics sections as tiles, all visible at once: each on a wash
-/// of its colour with a solid icon disc, the labels one shared size. The row
-/// enters with its section, so the tiles do not stagger again.
+/// The Academics sections as Explore shows them: the same icons and
+/// colours, with names that say what each one measures.
+List<SectionItem> _exploreSections(BuildContext context) {
+  final l = context.l10n;
+  final labels = [l.exploreAttendance, l.exploreStudy, l.exploreTests, l.exploreBehaviour, l.exploreDiscipline];
+  final sections = academicSections(context);
+  return [for (var i = 0; i < sections.length; i++) SectionItem(labels[i], sections[i].icon, sections[i].hue)];
+}
+
+/// The five Academics sections as tiles, three to a row (the last row
+/// centred): each on a wash of its colour with a solid icon disc, the labels
+/// one shared size. The grid enters with its section, so the tiles do not
+/// stagger again.
 class _ExploreTiles extends StatelessWidget {
   const _ExploreTiles({required this.items, required this.onTap});
 
@@ -818,44 +1025,59 @@ class _ExploreTiles extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const _gap = 8.0;
+  static const _columns = 3;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final room = (constraints.maxWidth - _gap * (items.length - 1)) / items.length - 6;
-        final labelStyle = _sharedLabelStyle(context, room);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const SizedBox(width: _gap),
-              Expanded(
-                child: _ExploreTile(item: items[i], labelStyle: labelStyle, onTap: () => onTap(i)),
+        final tileWidth = (constraints.maxWidth - _gap * (_columns - 1)) / _columns;
+        final labelStyle = _sharedLabelStyle(context, tileWidth - 6);
+        final rows = <Widget>[];
+        for (var start = 0; start < items.length; start += _columns) {
+          final end = (start + _columns).clamp(0, items.length);
+          if (rows.isNotEmpty) rows.add(const SizedBox(height: _gap));
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = start; i < end; i++) ...[
+                    if (i > start) const SizedBox(width: _gap),
+                    SizedBox(
+                      width: tileWidth,
+                      child: _ExploreTile(item: items[i], labelStyle: labelStyle, onTap: () => onTap(i)),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ],
-        );
+            ),
+          );
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
       },
     );
   }
 
-  /// One label size for every tile, small enough for the longest label.
-  /// Never below 80%: one very long word (large text, Tamil) then shrinks
-  /// on its own instead.
+  /// One label size for every tile, small enough that the longest word of
+  /// any label fits on its line (labels wrap to two lines). Never below 80%:
+  /// one very long word (large text, Tamil) is then cut instead.
   TextStyle _sharedLabelStyle(BuildContext context, double room) {
     final base = context.text.labelMedium!.copyWith(fontWeight: FontWeight.w700);
     final scaler = MediaQuery.textScalerOf(context);
     var widest = 0.0;
     for (final item in items) {
-      final painter = TextPainter(
-        text: TextSpan(text: item.label, style: base),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      if (painter.width > widest) widest = painter.width;
-      painter.dispose();
+      for (final word in item.label.split(' ')) {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: base),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        if (painter.width > widest) widest = painter.width;
+        painter.dispose();
+      }
     }
     final fit = widest > room ? (room / widest).clamp(0.8, 1.0) : 1.0;
     return base.copyWith(fontSize: base.fontSize! * fit);
@@ -908,14 +1130,12 @@ class _ExploreTile extends StatelessWidget {
                       child: Icon(item.icon, size: 21, color: onHue),
                     ),
                     const SizedBox(height: 8),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        item.label,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: labelStyle.copyWith(color: p.ink(hue)),
-                      ),
+                    Text(
+                      item.label,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: labelStyle.copyWith(color: p.ink(hue)),
                     ),
                   ],
                 ),
@@ -994,6 +1214,92 @@ class _UpdateBannerState extends ConsumerState<_UpdateBanner> {
                 },
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fees whose due date has come: the teacher's red-pen margin, the amount in
+/// red ink, how long it has waited, and a way to pay.
+class _FeeDueBanner extends StatelessWidget {
+  const _FeeDueBanner({required this.childName, required this.fees, required this.onTap, this.today});
+
+  final String childName;
+  final FeesCard fees;
+
+  /// The dashboard's date (the academy's today); the phone's IST date if absent.
+  final DateTime? today;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final due = fees.oldestDue?.dueDate;
+    final now = today ?? Ist.wallClock(DateTime.now());
+    final days = due == null
+        ? 0
+        : DateTime(now.year, now.month, now.day).difference(DateTime(due.year, due.month, due.day)).inDays;
+    final when = [
+      if (due != null) l.feesWasDueOn(Fmt.shortDate(due)),
+      if (days > 0) '${l.overdueByDays(days)}.' else if (due != null && days == 0) l.feeDueTodayNote,
+    ].join(' ');
+    final shape = BorderRadius.circular(Radii.lg);
+    return Semantics(
+      container: true,
+      label: '${l.feeDueBannerTitle(childName)} ${Fmt.money(fees.dueNow)}. $when',
+      child: ClipRRect(
+        borderRadius: shape,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(p.red.withValues(alpha: p.isDark ? 0.18 : 0.08), p.surface),
+            border: Border(left: BorderSide(color: p.red, width: 5)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ExcludeSemantics(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      IconBadge(icon: Icons.account_balance_wallet_rounded, hue: p.red, solid: true),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.feeDueBannerTitle(childName), style: context.text.titleSmall),
+                            const SizedBox(height: 2),
+                            Text(
+                              Fmt.money(fees.dueNow),
+                              style: context.text.headlineSmall?.copyWith(
+                                color: p.ink(p.red),
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (when.isNotEmpty) Text(when, style: context.text.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton.icon(
+                    onPressed: onTap,
+                    style: FilledButton.styleFrom(backgroundColor: p.red, foregroundColor: Colors.white),
+                    icon: const Icon(Icons.payments_rounded),
+                    label: Text(l.payFeesTitle),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

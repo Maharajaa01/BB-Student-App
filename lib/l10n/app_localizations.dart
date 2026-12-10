@@ -905,7 +905,7 @@ abstract class AppLocalizations {
   /// No description provided for @reachedHomeHistory.
   ///
   /// In en, this message translates to:
-  /// **'Reached Home history'**
+  /// **'Reached Home report'**
   String get reachedHomeHistory;
 
   /// No description provided for @historyFor.
@@ -2060,6 +2060,36 @@ abstract class AppLocalizations {
   /// **'Explore'**
   String get exploreSections;
 
+  /// No description provided for @exploreAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance Performance'**
+  String get exploreAttendance;
+
+  /// No description provided for @exploreStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study Performance'**
+  String get exploreStudy;
+
+  /// No description provided for @exploreTests.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Performance'**
+  String get exploreTests;
+
+  /// No description provided for @exploreBehaviour.
+  ///
+  /// In en, this message translates to:
+  /// **'Discipline'**
+  String get exploreBehaviour;
+
+  /// No description provided for @exploreDiscipline.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical Mistakes'**
+  String get exploreDiscipline;
+
   /// No description provided for @journeyStarted.
   ///
   /// In en, this message translates to:
@@ -2408,6 +2438,30 @@ abstract class AppLocalizations {
   /// **'Happy Birthday!'**
   String get happyBirthday;
 
+  /// No description provided for @birthdayGreetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Birthday, {name}!'**
+  String birthdayGreetingTitle(String name);
+
+  /// No description provided for @birthdayGreetingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishing {name} a joyful year full of learning, laughter and success. From all of us at the academy.'**
+  String birthdayGreetingBody(String name);
+
+  /// No description provided for @birthdayBannerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} turns a year wiser today. Tap to celebrate again.'**
+  String birthdayBannerNote(String name);
+
+  /// No description provided for @birthdayThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you!'**
+  String get birthdayThanks;
+
   /// No description provided for @birthdayToday.
   ///
   /// In en, this message translates to:
@@ -2468,11 +2522,395 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Paid 1 day late} other{Paid {count} days late}}'**
   String paidLateDays(int count);
 
+  /// No description provided for @overdueByDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Overdue by 1 day} other{Overdue by {count} days}}'**
+  String overdueByDays(int count);
+
+  /// No description provided for @feeDueBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s fees need to be paid'**
+  String feeDueBannerTitle(String name);
+
+  /// No description provided for @feeDueTodayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today.'**
+  String get feeDueTodayNote;
+
   /// No description provided for @feesWasDueOn.
   ///
   /// In en, this message translates to:
   /// **'Was due on {date}.'**
   String feesWasDueOn(String date);
+
+  /// No description provided for @payNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get payNow;
+
+  /// No description provided for @payInAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay in advance'**
+  String get payInAdvance;
+
+  /// No description provided for @payFeesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay fees'**
+  String get payFeesTitle;
+
+  /// No description provided for @payChooseMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months are paid in order, oldest first.'**
+  String get payChooseMonths;
+
+  /// No description provided for @payYearlyBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly plan balance'**
+  String get payYearlyBalance;
+
+  /// No description provided for @payTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get payTotal;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String payAmount(String amount);
+
+  /// No description provided for @paySecureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Secured by Razorpay: UPI, cards and net banking. Your receipt is issued as soon as the payment goes through.'**
+  String get paySecureNote;
+
+  /// No description provided for @payOrAtOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay online, or at the academy office.'**
+  String get payOrAtOffice;
+
+  /// No description provided for @paySuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful'**
+  String get paySuccessTitle;
+
+  /// No description provided for @paySuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid. Your receipt is ready.'**
+  String paySuccessBody(String amount);
+
+  /// No description provided for @payReceivedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get payReceivedTitle;
+
+  /// No description provided for @payReceivedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} has reached us. Your receipt will appear under Receipts shortly. Please do not pay again.'**
+  String payReceivedBody(String amount);
+
+  /// No description provided for @payReceivedOfficeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} has reached us. The academy office will issue your receipt. Please do not pay again.'**
+  String payReceivedOfficeBody(String amount);
+
+  /// No description provided for @payFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not go through. Please try again.'**
+  String get payFailed;
+
+  /// No description provided for @payCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled.'**
+  String get payCancelled;
+
+  /// No description provided for @payAdvanceTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get payAdvanceTag;
+
+  /// No description provided for @holidaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Holidays announced'**
+  String get holidaysTitle;
+
+  /// No description provided for @holidaysBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No class for {name} on these days.'**
+  String holidaysBody(String name);
+
+  /// No description provided for @holidayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get holidayToday;
+
+  /// No description provided for @holidayTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get holidayTomorrow;
+
+  /// No description provided for @holidayInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 day} other{In {count} days}}'**
+  String holidayInDays(int count);
+
+  /// No description provided for @holidayDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String holidayDayCount(int count);
+
+  /// No description provided for @holidayLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave for {name}'**
+  String holidayLeave(String name);
+
+  /// No description provided for @holidayTypeRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain holiday'**
+  String get holidayTypeRain;
+
+  /// No description provided for @holidayTypeGovernment.
+  ///
+  /// In en, this message translates to:
+  /// **'Government holiday'**
+  String get holidayTypeGovernment;
+
+  /// No description provided for @holidayTypeSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School holiday'**
+  String get holidayTypeSchool;
+
+  /// No description provided for @holidayTypeEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency holiday'**
+  String get holidayTypeEmergency;
+
+  /// No description provided for @holidayTypeMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff meeting'**
+  String get holidayTypeMeeting;
+
+  /// No description provided for @holidayTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get holidayTypeOther;
+
+  /// No description provided for @awayEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'A note from the academy'**
+  String get awayEyebrow;
+
+  /// No description provided for @awayDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day away} other{{days} days away}}'**
+  String awayDays(int days);
+
+  /// No description provided for @awayYourChild.
+  ///
+  /// In en, this message translates to:
+  /// **'your child'**
+  String get awayYourChild;
+
+  /// No description provided for @awayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed caring for {name}'**
+  String awayTitle(String name);
+
+  /// No description provided for @awayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not opened the app for over a week. Check on {name} every day: attendance, tests, behaviour and whether they reached home safely.'**
+  String awayBody(String name);
+
+  /// No description provided for @awayCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'See today\'s update'**
+  String get awayCheckNow;
+
+  /// No description provided for @awayLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get awayLater;
+
+  /// No description provided for @lateDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Late days'**
+  String get lateDaysLabel;
+
+  /// No description provided for @longestTimeToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest time to get home'**
+  String get longestTimeToHome;
+
+  /// No description provided for @lateRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Late means home more than {minutes} min after class ended.'**
+  String lateRule(int minutes);
+
+  /// No description provided for @onTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get onTimeLabel;
+
+  /// No description provided for @timeToHomeChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes to get home after class'**
+  String get timeToHomeChartTitle;
+
+  /// No description provided for @timeToHomeChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{late} of {total} days were late.'**
+  String timeToHomeChartSemantics(int late, int total);
+
+  /// No description provided for @filterAllDays.
+  ///
+  /// In en, this message translates to:
+  /// **'All days ({count})'**
+  String filterAllDays(int count);
+
+  /// No description provided for @filterLateDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Late ({count})'**
+  String filterLateDays(int count);
+
+  /// No description provided for @noLateDaysThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No late days this month.'**
+  String get noLateDaysThisMonth;
+
+  /// No description provided for @locVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get locVoiceNote;
+
+  /// No description provided for @voiceNoteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice note'**
+  String get voiceNoteAction;
+
+  /// No description provided for @voiceNoteOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Is {name} at a relative\'s house, or is your phone not at home? Record a short voice note instead and it will count as reached home.'**
+  String voiceNoteOffer(String name);
+
+  /// No description provided for @voiceNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not at home?'**
+  String get voiceNoteTitle;
+
+  /// No description provided for @voiceNoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a short message saying where {name} is, for example \"At our relative\'s house in Anna Nagar.\" The academy will count it as reached home.'**
+  String voiceNoteBody(String name);
+
+  /// No description provided for @voiceNoteTapToRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the mic to start recording'**
+  String get voiceNoteTapToRecord;
+
+  /// No description provided for @voiceNoteTapToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to stop'**
+  String get voiceNoteTapToStop;
+
+  /// No description provided for @voiceNoteSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as Reached Home'**
+  String get voiceNoteSend;
+
+  /// No description provided for @voiceNoteRecordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get voiceNoteRecordAgain;
+
+  /// No description provided for @voiceNotePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get voiceNotePlay;
+
+  /// No description provided for @voiceNotePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get voiceNotePause;
+
+  /// No description provided for @voiceNoteTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'That was too short. Tap the mic and speak for a few seconds.'**
+  String get voiceNoteTooShort;
+
+  /// No description provided for @voiceNoteRecordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t record. Please try again.'**
+  String get voiceNoteRecordFailed;
+
+  /// No description provided for @voiceNoteMicNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access for this app to record a voice note.'**
+  String get voiceNoteMicNeeded;
+
+  /// No description provided for @voiceNoteSentSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note sent. {name} is marked as reached home.'**
+  String voiceNoteSentSnack(String name);
 }
 
 class _AppLocalizationsDelegate

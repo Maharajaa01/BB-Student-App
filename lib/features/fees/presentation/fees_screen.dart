@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/data/child.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/style_color.dart';
 import '../../../core/widgets/child_widgets.dart';
@@ -17,8 +18,10 @@ import '../../../design/components/highlight.dart';
 import '../../../design/components/progress_ring.dart';
 import '../../../design/components/surfaces.dart';
 import '../../home/application/children.dart';
+import '../application/fee_payment.dart';
 import '../application/fees_providers.dart';
 import '../data/fees_models.dart';
+import 'pay_sheet.dart';
 import 'receipt_tile.dart';
 
 class FeesScreen extends ConsumerWidget {
@@ -70,7 +73,7 @@ class FeesScreen extends ConsumerWidget {
               duration: Motion.of(context, Motion.normal),
               child: KeyedSubtree(
                 key: ValueKey(child.id),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _content(context, d)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _content(context, child, d)),
               ),
             ),
           ],
@@ -79,8 +82,11 @@ class FeesScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _content(BuildContext context, FeesData d) {
+  List<Widget> _content(BuildContext context, Child child, FeesData d) {
     final l = context.l10n;
+    final onPay = onlinePaymentSupported && d.onlinePayment.canPay
+        ? () => startFeePayment(context, child: child, data: d)
+        : null;
     final groups = {
       for (final g in FeeGroup.values)
         g: [
@@ -89,8 +95,11 @@ class FeesScreen extends ConsumerWidget {
         ],
     };
     final items = <Widget>[
-      _SummaryCard(data: d),
-      if (d.yearlyPlan != null) ...[const SizedBox(height: Spacing.md), _YearlyPlanCard(plan: d.yearlyPlan!)],
+      _SummaryCard(data: d, onPay: d.onlinePayment.isYearly ? null : onPay),
+      if (d.yearlyPlan != null) ...[
+        const SizedBox(height: Spacing.md),
+        _YearlyPlanCard(plan: d.yearlyPlan!, onPay: d.onlinePayment.isYearly ? onPay : null),
+      ],
       for (final (group, title) in [
         (FeeGroup.due, l.feesGroupDue),
         (FeeGroup.paid, l.feesGroupPaid),
@@ -166,9 +175,12 @@ double? yearPaidRatio(FeesData d) {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.data});
+  const _SummaryCard({required this.data, this.onPay});
 
   final FeesData data;
+
+  /// Set when the parent can pay online for something.
+  final VoidCallback? onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -236,15 +248,26 @@ class _SummaryCard extends StatelessWidget {
             const SizedBox(height: 8),
             StatusChip(label: l.monthsOverdue(data.overdueMonths), style: StatusStyle.danger),
           ],
-          if (due) ...[
+          if (due || onPay != null) ...[
             const SizedBox(height: 8),
             Row(
               children: [
                 Icon(Icons.storefront_rounded, size: 18, color: p.textSecondary),
                 const SizedBox(width: 6),
-                Expanded(child: Text(l.payAtOffice, style: context.text.bodySmall)),
+                Expanded(child: Text(onPay != null ? l.payOrAtOffice : l.payAtOffice, style: context.text.bodySmall)),
               ],
             ),
+          ],
+          if (onPay != null) ...[
+            const SizedBox(height: Spacing.md),
+            if (due)
+              FilledButton.icon(onPressed: onPay, icon: const Icon(Icons.payments_rounded), label: Text(l.payNow))
+            else
+              OutlinedButton.icon(
+                onPressed: onPay,
+                icon: const Icon(Icons.event_available_rounded),
+                label: Text(l.payInAdvance),
+              ),
           ],
           if (!due && ratio != null) ...[const SizedBox(height: Spacing.md), _YearBar(ratio: ratio)],
           const SizedBox(height: Spacing.md),
@@ -451,9 +474,10 @@ class _StampPainter extends CustomPainter {
 }
 
 class _YearlyPlanCard extends StatelessWidget {
-  const _YearlyPlanCard({required this.plan});
+  const _YearlyPlanCard({required this.plan, this.onPay});
 
   final YearlyPlan plan;
+  final VoidCallback? onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -473,6 +497,10 @@ class _YearlyPlanCard extends StatelessWidget {
           InfoRow(label: l.planAmount, value: Fmt.money(plan.amount)),
           InfoRow(label: l.pending, value: Fmt.money(plan.pending)),
           for (final pay in plan.payments) InfoRow(label: Fmt.date(pay.date), value: Fmt.money(pay.amount)),
+          if (onPay != null) ...[
+            const SizedBox(height: Spacing.md),
+            FilledButton.icon(onPressed: onPay, icon: const Icon(Icons.payments_rounded), label: Text(l.payNow)),
+          ],
         ],
       ),
     );
@@ -505,6 +533,7 @@ class _MonthRow extends StatelessWidget {
     final p = context.palette;
     final outstanding = month.outstanding ?? 0;
     final late = month.daysLate;
+    final overdue = month.daysOverdue();
     final lines = [
       if (month.paidOn != null)
         l.paidOn(Fmt.date(month.paidOn))
@@ -528,11 +557,21 @@ class _MonthRow extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 4,
                   children: [
-                    StatusChip(
-                      label: localizedFeeStatus(context, month.status),
-                      style: feeStatusStyle(month.status),
-                      dense: true,
-                    ),
+                    // An overdue month says how long it has waited in its own
+                    // chip; a part-paid one keeps its status and adds the days.
+                    if (overdue == 0 || month.status != 'Overdue')
+                      StatusChip(
+                        label: localizedFeeStatus(context, month.status),
+                        style: feeStatusStyle(month.status),
+                        dense: true,
+                      ),
+                    if (overdue > 0)
+                      StatusChip(
+                        label: l.overdueByDays(overdue),
+                        style: StatusStyle.danger,
+                        icon: Icons.warning_amber_rounded,
+                        dense: true,
+                      ),
                     if (late > 0)
                       StatusChip(
                         label: l.paidLateDays(late),
@@ -544,7 +583,10 @@ class _MonthRow extends StatelessWidget {
                 ),
                 if (lines.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(lines.join(' · '), style: context.text.bodySmall),
+                  Text(
+                    lines.join(' · '),
+                    style: context.text.bodySmall?.copyWith(color: p.textPrimary, fontWeight: FontWeight.w500),
+                  ),
                 ],
               ],
             ),
@@ -564,9 +606,9 @@ class _MonthRow extends StatelessWidget {
         ],
       ),
     );
-    if (late == 0) return row;
-    // A late payment gets the teacher's red-pen mark in the margin and a
-    // faint red wash, so it stands out in the Paid list.
+    if (late == 0 && overdue == 0) return row;
+    // A late or overdue payment gets the teacher's red-pen mark in the margin
+    // and a faint red wash, so it stands out in its list.
     return DecoratedBox(
       decoration: BoxDecoration(
         color: p.tint(p.red),

@@ -50,6 +50,13 @@ from the build brief, and how the app handles each difference.
   app checks for the `%PDF` header before saving.
 - `dashboard.home_location_set` is missing on older servers. The app then treats it as set,
   so it doesn't nag the parent.
+- `dashboard.holidays` (added in `home.upcoming_holidays`) lists the holidays announced
+  for the child from today through the next 30 days. Each item has `from_date`, `to_date`,
+  `holiday_type`, `reason`, `personal`, `days` and `starts_in` (0 means today). It
+  includes Attendance Holidays for the child's school, standard or batch, minus any day a
+  Special Class Day cancels, plus the child's own Student Holiday leave. Routine `Sunday`
+  entries are skipped. Consecutive days with the same type and reason come as one range.
+  Older servers don't send the field, so the app shows no card.
 
 ## Deviations from the build brief
 
@@ -60,3 +67,36 @@ from the build brief, and how the app handles each difference.
 | Push notifications | Stubbed: `push_token` is sent as null | They need the Firebase project files from the academy (phase 2). Reached Home reminders use local notifications and work without Firebase. |
 | dev/prod flavors on both platforms | Android flavors done. **iOS schemes not created.** | iOS schemes have to be made in Xcode. Steps are in the README. |
 | Hive or shared_preferences | shared_preferences for the cache and settings | The data is small. The token stays in secure storage only. |
+
+## Online fee payment (Razorpay)
+
+- `fees.get_fees` returns `online_payment`: `{enabled, payable: [labels oldest first], yearly_amount?}`.
+  It is `{enabled: false}` until **BB Academy Settings → Enable Online Fee Payment** is on
+  **and** Razorpay Settings (Payments app) has an API Key and Secret. Older servers send nothing,
+  which the app reads as off. The Pay button is hidden on the web.
+- `fees.start_payment(student, months)` POST: `months` must be a prefix of `payable` (months are
+  paid in order). The server works out every amount itself, dry-runs Fee Invoice validation, and
+  returns the Razorpay checkout options (`key`, `order_id`, `amount` in paise, …).
+- `fees.confirm_payment(student, order_id, payment_id?, signature?)` POST: the server fetches the
+  payment from Razorpay with the secret, then creates and submits a Fee Invoice
+  (payment method `Razorpay`). It is idempotent. `status` is `Invoiced` (with `receipt_no` and
+  `download`), `Paid` / `Created` (still settling) or `Needs Attention` (the money was taken but the
+  fees changed meanwhile, so the office issues the receipt).
+- The app treats a checkout "success" with a lost confirmation as **received**, never as failed,
+  so it never asks the parent to pay twice. The server settles lost confirmations through the
+  Razorpay webhook (`bb_academy.online_fee_payment.razorpay_webhook`, optional) and an hourly job.
+- Every attempt is a **Fee Online Payment** record in the Desk.
+
+## App opens and the away reminder
+
+- `activity.record_open(platform?, app_version?, device_name?)` POST: the app calls it on launch
+  and every time it comes back to the foreground. Each call writes a **Parent App Open Log**
+  row, except a repeat within 10 minutes on the same session, which writes nothing.
+- It returns `{recorded, days_away, last_opened, show_reminder, reminder_days}`. `days_away` is
+  calendar days since the last open on that number from any phone. `show_reminder` is true at
+  7 or more days, and the app then shows the "You missed caring for …" popup on Home. The popup
+  is skipped right after a sign-in.
+- Older servers (404) or no network: the app falls back to the last open time it saved on this
+  phone (`last_opened_at` in shared_preferences).
+- Office side: **Parent App Activity** report (BB Academy). The Parent view has one row per number.
+  The Student view has one row per on-roll student, so families who never opened the app show up too.

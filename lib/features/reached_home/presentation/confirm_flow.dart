@@ -15,6 +15,7 @@ import '../../home/application/dashboard.dart';
 import '../../home_location/application/home_location_providers.dart';
 import '../data/reached_home_models.dart';
 import '../data/reached_home_repository.dart';
+import 'voice_note_sheet.dart';
 
 final locationServiceProvider = Provider<LocationService>((ref) => const LocationService());
 
@@ -40,6 +41,10 @@ const atHomeRadiusM = 200.0;
 
 /// Tap on "Reached Home": the phone's position is checked against the
 /// latitude / longitude saved on the Student, then confirmed (with retries).
+///
+/// When the geofence can't vouch for it (the child went to a relative's
+/// house, the phone isn't at home, no location, home not mapped) the parent
+/// may record a voice note instead, and that counts as reached home.
 Future<void> confirmReachedHome(
   BuildContext context,
   WidgetRef ref, {
@@ -57,7 +62,10 @@ Future<void> confirmReachedHome(
       // 1. Where the student lives, as saved on the Student record.
       final home = (await ref.read(homeLocationRepositoryProvider).fetch(child.id)).home;
       if (home == null) {
-        if (context.mounted) await _homeNotMapped(context, child);
+        if (!context.mounted) return;
+        if (await _homeNotMapped(context, child) && context.mounted) {
+          await _confirmWithVoice(context, ref, child: child);
+        }
         return;
       }
 
@@ -69,7 +77,10 @@ Future<void> confirmReachedHome(
       }
       final result = await location.current(maxAge: const Duration(minutes: 2));
       if (!result.ok) {
-        if (context.mounted) await _locationNeeded(context, ref, result.failure!);
+        if (!context.mounted) return;
+        if (await _locationNeeded(context, ref, result.failure!) && context.mounted) {
+          await _confirmWithVoice(context, ref, child: child);
+        }
         return;
       }
       lat = result.position!.latitude;
@@ -78,7 +89,10 @@ Future<void> confirmReachedHome(
       // 3. Only accept the tap near home.
       final metres = location.distanceBetween(lat, lng, home.latitude, home.longitude);
       if (metres > atHomeRadiusM) {
-        if (context.mounted) await _awayFromHome(context, child, metres);
+        if (!context.mounted) return;
+        if (await _awayFromHome(context, child, metres) && context.mounted) {
+          await _confirmWithVoice(context, ref, child: child, latitude: lat, longitude: lng);
+        }
         return;
       }
     }
@@ -87,11 +101,7 @@ Future<void> confirmReachedHome(
         .read(reachedHomeRepositoryProvider)
         .confirm(student: child.id, latitude: lat, longitude: lng);
 
-    await ref.read(dashboardProvider(child.id).notifier).applyReachedHome(reachedHome);
-    await ref
-        .read(notificationsProvider)
-        .cancelReachedHome(child.id, ReachedHomeState.fromJsonMap(reachedHome).dateKey);
-    ref.read(childrenProvider.notifier).refresh().ignore();
+    await _applyConfirmed(ref, child, reachedHome);
     if (context.mounted) context.showSnack(l.confirmedSnack(child.firstName));
   } on ApiException catch (e) {
     if (context.mounted) {
@@ -113,6 +123,44 @@ Future<void> confirmReachedHome(
   } finally {
     busy.done(child.id);
   }
+}
+
+Future<void> _applyConfirmed(WidgetRef ref, Child child, Map<String, dynamic> reachedHome) async {
+  await ref.read(dashboardProvider(child.id).notifier).applyReachedHome(reachedHome);
+  await ref
+      .read(notificationsProvider)
+      .cancelReachedHome(child.id, ReachedHomeState.fromJsonMap(reachedHome).dateKey);
+  ref.read(childrenProvider.notifier).refresh().ignore();
+}
+
+/// Records a voice note and sends it as today's Reached Home. Upload errors
+/// stay in the sheet, so the parent can retry without recording again.
+Future<void> _confirmWithVoice(
+  BuildContext context,
+  WidgetRef ref, {
+  required Child child,
+  double? latitude,
+  double? longitude,
+}) async {
+  final l = context.l10n;
+  final sent = await showVoiceNoteSheet(
+    context,
+    childName: child.firstName,
+    onOpenSettings: () => ref.read(locationServiceProvider).openAppSettings(),
+    onSend: (note) async {
+      final reachedHome = await ref
+          .read(reachedHomeRepositoryProvider)
+          .confirmWithVoice(
+            student: child.id,
+            audioPath: note.path,
+            duration: note.duration,
+            latitude: latitude,
+            longitude: longitude,
+          );
+      await _applyConfirmed(ref, child, reachedHome);
+    },
+  );
+  if (sent && context.mounted) context.showSnack(l.voiceNoteSentSnack(child.firstName));
 }
 
 Future<bool> _explainLocation(BuildContext context) async {
@@ -143,39 +191,64 @@ Future<bool> _explainLocation(BuildContext context) async {
   return result ?? false;
 }
 
-Future<void> _homeNotMapped(BuildContext context, Child child) async {
+enum _HomeNotMappedChoice { setHome, voice }
+
+/// True when the parent chose to record a voice note instead.
+Future<bool> _homeNotMapped(BuildContext context, Child child) async {
   final l = context.l10n;
-  final setNow = await showAdaptiveDialog<bool>(
+  final choice = await showAdaptiveDialog<_HomeNotMappedChoice>(
     context: context,
     builder: (ctx) => AlertDialog.adaptive(
       title: Text(l.homeNotMappedTitle),
-      content: Text(l.homeNotMappedBody(child.firstName)),
+      content: Text('${l.homeNotMappedBody(child.firstName)}\n\n${l.voiceNoteOffer(child.firstName)}'),
       actions: [
-        adaptiveAction(context: ctx, onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.cancel)),
-        adaptiveAction(context: ctx, onPressed: () => Navigator.of(ctx).pop(true), child: Text(l.setHomeNow)),
+        adaptiveAction(context: ctx, onPressed: () => Navigator.of(ctx).pop(), child: Text(l.cancel)),
+        adaptiveAction(
+          context: ctx,
+          onPressed: () => Navigator.of(ctx).pop(_HomeNotMappedChoice.voice),
+          child: Text(l.voiceNoteAction),
+        ),
+        adaptiveAction(
+          context: ctx,
+          onPressed: () => Navigator.of(ctx).pop(_HomeNotMappedChoice.setHome),
+          child: Text(l.setHomeNow),
+        ),
       ],
     ),
   );
-  if (setNow == true && context.mounted) context.push(Routes.homeLocation).ignore();
+  if (choice == _HomeNotMappedChoice.setHome && context.mounted) context.push(Routes.homeLocation).ignore();
+  return choice == _HomeNotMappedChoice.voice;
 }
 
-Future<void> _awayFromHome(BuildContext context, Child child, double metres) async {
+/// True when the parent chose to record a voice note instead.
+Future<bool> _awayFromHome(BuildContext context, Child child, double metres) async {
   final l = context.l10n;
-  await showAdaptiveDialog<void>(
+  final voice = await showAdaptiveDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog.adaptive(
       title: Text(l.awayFromHomeTitle),
-      content: Text(l.awayFromHomeBody(Fmt.distance(metres), child.firstName)),
-      actions: [adaptiveAction(context: ctx, onPressed: () => Navigator.of(ctx).pop(), child: Text(l.ok))],
+      content: Text(
+        '${l.awayFromHomeBody(Fmt.distance(metres), child.firstName)}\n\n${l.voiceNoteOffer(child.firstName)}',
+      ),
+      actions: [
+        adaptiveAction(context: ctx, onPressed: () => Navigator.of(ctx).pop(false), child: Text(l.ok)),
+        adaptiveAction(
+          context: ctx,
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(l.voiceNoteAction),
+        ),
+      ],
     ),
   );
+  return voice ?? false;
 }
 
-Future<void> _locationNeeded(BuildContext context, WidgetRef ref, LocationFailure failure) async {
+/// True when the parent chose to record a voice note instead.
+Future<bool> _locationNeeded(BuildContext context, WidgetRef ref, LocationFailure failure) async {
   final l = context.l10n;
   final location = ref.read(locationServiceProvider);
   final serviceOff = failure == LocationFailure.serviceOff;
-  await showModalBottomSheet<void>(
+  final voice = await showModalBottomSheet<bool>(
     context: context,
     builder: (ctx) => SafeArea(
       child: Padding(
@@ -203,10 +276,17 @@ Future<void> _locationNeeded(BuildContext context, WidgetRef ref, LocationFailur
                 child: Text(l.openSettings),
               ),
             const SizedBox(height: Spacing.sm),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              icon: const Icon(Icons.mic_rounded),
+              label: Text(l.voiceNoteAction),
+            ),
+            const SizedBox(height: Spacing.sm),
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l.cancel)),
           ],
         ),
       ),
     ),
   );
+  return voice ?? false;
 }

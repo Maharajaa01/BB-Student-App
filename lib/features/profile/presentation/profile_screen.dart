@@ -83,7 +83,7 @@ class ProfileScreen extends ConsumerWidget {
               if (_splitList(data.skills).isNotEmpty || _splitList(data.achievements).isNotEmpty)
                 _Talents(skills: _splitList(data.skills), achievements: _splitList(data.achievements)),
               SectionHeader(l.quickLinks),
-              const _Shortcuts(),
+              _Shortcuts(reachedHome: c.reachedHomeEnabled),
               if (data.updateNote != null) _UpdateNote(note: data.updateNote!),
             ];
             return [
@@ -785,17 +785,22 @@ class _Talents extends StatelessWidget {
   }
 }
 
-/// Four tiles to the pages a parent reaches from here.
+/// Tiles to the pages a parent reaches from here, two per row. The home pin
+/// and history only matter while Reached Home is on for this student.
 class _Shortcuts extends StatelessWidget {
-  const _Shortcuts();
+  const _Shortcuts({this.reachedHome = true});
+
+  final bool reachedHome;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.palette;
     final items = [
-      (Icons.home_rounded, p.blue, l.homeLocation, Routes.homeLocation),
-      (Icons.verified_rounded, p.green, l.reachedHomeHistory, Routes.history),
+      if (reachedHome) ...[
+        (Icons.home_rounded, p.blue, l.homeLocation, Routes.homeLocation),
+        (Icons.verified_rounded, p.green, l.reachedHomeHistory, Routes.history),
+      ],
       (Icons.receipt_long_rounded, p.orange, l.receipts, Routes.receipts),
       (Icons.settings_rounded, p.textSecondary, l.settings, Routes.settings),
     ];

@@ -8,6 +8,9 @@ enum ReachedHomeKind {
   confirmed,
   notApplicable,
   missed,
+
+  /// Turned off for this student on the Student master: nothing to show.
+  disabled,
   unknown;
 
   static ReachedHomeKind parse(String? s) => switch (s) {
@@ -17,6 +20,7 @@ enum ReachedHomeKind {
     'confirmed' => ReachedHomeKind.confirmed,
     'not_applicable' => ReachedHomeKind.notApplicable,
     'missed' => ReachedHomeKind.missed,
+    'disabled' => ReachedHomeKind.disabled,
     _ => ReachedHomeKind.unknown,
   };
 
@@ -128,6 +132,7 @@ class ReachedHomeDay {
     this.confirmedByRelation,
     this.locationCheck,
     this.distanceFromHome,
+    this.serverIsLate,
   });
 
   final DateTime? date;
@@ -138,6 +143,12 @@ class ReachedHomeDay {
   final String? locationCheck;
   final int? distanceFromHome;
 
+  /// The server's verdict; older servers omit it and the report works it out.
+  final bool? serverIsLate;
+
+  /// Reached home more than [lateAfter] minutes after class ended.
+  bool isLate(int lateAfter) => serverIsLate ?? (minutesAfterEnd != null && minutesAfterEnd! > lateAfter);
+
   factory ReachedHomeDay.fromJson(J j) => ReachedHomeDay(
     date: j.date('date'),
     confirmedAt: j.dateTime('confirmed_at'),
@@ -146,21 +157,59 @@ class ReachedHomeDay {
     confirmedByRelation: j.str('confirmed_by_relation'),
     locationCheck: j.str('location_check'),
     distanceFromHome: j.integer('distance_from_home'),
+    serverIsLate: j.has('is_late') ? j.boolean('is_late') : null,
   );
 }
 
 class ReachedHomeHistory {
-  const ReachedHomeHistory({this.month, this.confirmedDays = 0, this.averageMinutes, this.days = const []});
+  const ReachedHomeHistory({
+    this.month,
+    this.confirmedDays = 0,
+    this.averageMinutes,
+    this.longestMinutes,
+    this.lateAfterMinutes = defaultLateAfterMinutes,
+    this.days = const [],
+  });
+
+  /// Matches the office board's "overdue" point (OVERDUE_AFTER_MINUTES on
+  /// the server); used when an older server does not send it.
+  static const defaultLateAfterMinutes = 60;
 
   final String? month;
   final int confirmedDays;
   final int? averageMinutes;
+  final int? longestMinutes;
+  final int lateAfterMinutes;
+
+  /// Newest first, as the server sends them.
   final List<ReachedHomeDay> days;
 
-  factory ReachedHomeHistory.fromJson(J j) => ReachedHomeHistory(
-    month: j.str('month'),
-    confirmedDays: j.integer('confirmed_days') ?? 0,
-    averageMinutes: j.integer('average_minutes_to_home'),
-    days: j.listOf('days', ReachedHomeDay.fromJson),
-  );
+  List<ReachedHomeDay> get lateDays => [
+    for (final d in days)
+      if (d.isLate(lateAfterMinutes)) d,
+  ];
+
+  /// Oldest first, for the chart.
+  List<ReachedHomeDay> get chronological {
+    final sorted = [...days];
+    sorted.sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0)));
+    return sorted;
+  }
+
+  factory ReachedHomeHistory.fromJson(J j) {
+    final days = j.listOf('days', ReachedHomeDay.fromJson);
+    final minutes = [
+      for (final d in days)
+        if (d.minutesAfterEnd != null) d.minutesAfterEnd!,
+    ];
+    return ReachedHomeHistory(
+      month: j.str('month'),
+      confirmedDays: j.integer('confirmed_days') ?? 0,
+      averageMinutes: j.integer('average_minutes_to_home'),
+      longestMinutes:
+          j.integer('longest_minutes_to_home') ?? (minutes.isEmpty ? null : minutes.reduce((a, b) => a > b ? a : b)),
+      lateAfterMinutes: j.integer('late_after_minutes') ?? defaultLateAfterMinutes,
+      days: days,
+    );
+  }
 }

@@ -38,6 +38,8 @@
 		</array>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Used to record a voice note for Reached Home when your child is not at home, for example at a relative's house.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Used to set your home on the map and to confirm your child reached home.</string>
 		<key>UIApplicationSceneManifest</key>

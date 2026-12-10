@@ -1,3 +1,4 @@
+import '../../../core/utils/ist.dart';
 import '../../../core/utils/json.dart';
 import '../../home/data/dashboard_models.dart';
 
@@ -100,6 +101,16 @@ extension FeeMonthLate on FeeMonth {
   }
 
   bool get paidLate => daysLate > 0;
+
+  /// Whole days an unpaid (or part-paid) month is past its due date; 0 when
+  /// nothing is outstanding, it is not yet due, or the due date is unknown.
+  int daysOverdue([DateTime? today]) {
+    final due = dueDate;
+    if (due == null || (outstanding ?? 0) <= 0) return 0;
+    final now = today ?? Ist.wallClock(DateTime.now());
+    final d = DateTime(now.year, now.month, now.day).difference(DateTime(due.year, due.month, due.day)).inDays;
+    return d > 0 ? d : 0;
+  }
 }
 
 extension FeeMonthGroup on FeeMonth {
@@ -127,6 +138,33 @@ class YearlyPlan {
   }
 }
 
+/// Whether the parent can pay in the app, and what for.
+class OnlinePayment {
+  const OnlinePayment({this.enabled = false, this.payable = const [], this.yearlyAmount});
+
+  final bool enabled;
+
+  /// Labels of the months that can be paid, oldest first. They are paid in
+  /// order: a month goes with every month before it.
+  final List<String> payable;
+
+  /// Set for a yearly fees student: what is pending on the plan.
+  final double? yearlyAmount;
+
+  bool get isYearly => yearlyAmount != null;
+
+  bool get canPay => enabled && (isYearly ? yearlyAmount! >= 1 : payable.isNotEmpty);
+
+  static OnlinePayment fromJson(J? j) {
+    if (j == null || j.isEmpty) return const OnlinePayment();
+    return OnlinePayment(
+      enabled: j.boolean('enabled'),
+      payable: j.strings('payable'),
+      yearlyAmount: j.dbl('yearly_amount'),
+    );
+  }
+}
+
 class FeesData {
   const FeesData({
     this.academicYear,
@@ -140,6 +178,7 @@ class FeesData {
     this.yearlyPlan,
     this.months = const [],
     this.recentReceipts = const [],
+    this.onlinePayment = const OnlinePayment(),
   });
 
   final String? academicYear;
@@ -153,6 +192,12 @@ class FeesData {
   final YearlyPlan? yearlyPlan;
   final List<FeeMonth> months;
   final List<Receipt> recentReceipts;
+  final OnlinePayment onlinePayment;
+
+  /// The months that can be paid online, oldest first.
+  List<FeeMonth> get payableMonths => [
+    for (final label in onlinePayment.payable) ?months.where((m) => m.label == label).firstOrNull,
+  ];
 
   factory FeesData.fromJson(J j) {
     final s = j.obj('summary');
@@ -168,6 +213,7 @@ class FeesData {
       yearlyPlan: YearlyPlan.tryParse(s.objOrNull('yearly_plan')),
       months: j.listOf('months', FeeMonth.fromJson),
       recentReceipts: Receipt.listFrom(j, 'recent_receipts'),
+      onlinePayment: OnlinePayment.fromJson(j.objOrNull('online_payment')),
     );
   }
 }

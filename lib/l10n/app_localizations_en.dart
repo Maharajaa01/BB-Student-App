@@ -524,7 +524,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locHomeNotSet => 'Home not set';
 
   @override
-  String get reachedHomeHistory => 'Reached Home history';
+  String get reachedHomeHistory => 'Reached Home report';
 
   @override
   String historyFor(String name) {
@@ -1294,6 +1294,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreSections => 'Explore';
 
   @override
+  String get exploreAttendance => 'Attendance Performance';
+
+  @override
+  String get exploreStudy => 'Study Performance';
+
+  @override
+  String get exploreTests => 'Test Performance';
+
+  @override
+  String get exploreBehaviour => 'Discipline';
+
+  @override
+  String get exploreDiscipline => 'Critical Mistakes';
+
+  @override
   String get journeyStarted => 'Class started';
 
   @override
@@ -1511,6 +1526,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get happyBirthday => 'Happy Birthday!';
 
   @override
+  String birthdayGreetingTitle(String name) {
+    return 'Happy Birthday, $name!';
+  }
+
+  @override
+  String birthdayGreetingBody(String name) {
+    return 'Wishing $name a joyful year full of learning, laughter and success. From all of us at the academy.';
+  }
+
+  @override
+  String birthdayBannerNote(String name) {
+    return '$name turns a year wiser today. Tap to celebrate again.';
+  }
+
+  @override
+  String get birthdayThanks => 'Thank you!';
+
+  @override
   String get birthdayToday => 'Birthday today';
 
   @override
@@ -1561,7 +1594,266 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String overdueByDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overdue by $count days',
+      one: 'Overdue by 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feeDueBannerTitle(String name) {
+    return '$name\'s fees need to be paid';
+  }
+
+  @override
+  String get feeDueTodayNote => 'Due today.';
+
+  @override
   String feesWasDueOn(String date) {
     return 'Was due on $date.';
+  }
+
+  @override
+  String get payNow => 'Pay now';
+
+  @override
+  String get payInAdvance => 'Pay in advance';
+
+  @override
+  String get payFeesTitle => 'Pay fees';
+
+  @override
+  String get payChooseMonths => 'Months are paid in order, oldest first.';
+
+  @override
+  String get payYearlyBalance => 'Yearly plan balance';
+
+  @override
+  String get payTotal => 'Total';
+
+  @override
+  String payAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get paySecureNote =>
+      'Secured by Razorpay: UPI, cards and net banking. Your receipt is issued as soon as the payment goes through.';
+
+  @override
+  String get payOrAtOffice => 'Pay online, or at the academy office.';
+
+  @override
+  String get paySuccessTitle => 'Payment successful';
+
+  @override
+  String paySuccessBody(String amount) {
+    return '$amount paid. Your receipt is ready.';
+  }
+
+  @override
+  String get payReceivedTitle => 'Payment received';
+
+  @override
+  String payReceivedBody(String amount) {
+    return '$amount has reached us. Your receipt will appear under Receipts shortly. Please do not pay again.';
+  }
+
+  @override
+  String payReceivedOfficeBody(String amount) {
+    return '$amount has reached us. The academy office will issue your receipt. Please do not pay again.';
+  }
+
+  @override
+  String get payFailed => 'The payment did not go through. Please try again.';
+
+  @override
+  String get payCancelled => 'Payment cancelled.';
+
+  @override
+  String get payAdvanceTag => 'Advance';
+
+  @override
+  String get holidaysTitle => 'Holidays announced';
+
+  @override
+  String holidaysBody(String name) {
+    return 'No class for $name on these days.';
+  }
+
+  @override
+  String get holidayToday => 'Today';
+
+  @override
+  String get holidayTomorrow => 'Tomorrow';
+
+  @override
+  String holidayInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'In 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidayDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidayLeave(String name) {
+    return 'Leave for $name';
+  }
+
+  @override
+  String get holidayTypeRain => 'Rain holiday';
+
+  @override
+  String get holidayTypeGovernment => 'Government holiday';
+
+  @override
+  String get holidayTypeSchool => 'School holiday';
+
+  @override
+  String get holidayTypeEmergency => 'Emergency holiday';
+
+  @override
+  String get holidayTypeMeeting => 'Staff meeting';
+
+  @override
+  String get holidayTypeOther => 'Holiday';
+
+  @override
+  String get awayEyebrow => 'A note from the academy';
+
+  @override
+  String awayDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days away',
+      one: '1 day away',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get awayYourChild => 'your child';
+
+  @override
+  String awayTitle(String name) {
+    return 'You missed caring for $name';
+  }
+
+  @override
+  String awayBody(String name) {
+    return 'You have not opened the app for over a week. Check on $name every day: attendance, tests, behaviour and whether they reached home safely.';
+  }
+
+  @override
+  String get awayCheckNow => 'See today\'s update';
+
+  @override
+  String get awayLater => 'Later';
+
+  @override
+  String get lateDaysLabel => 'Late days';
+
+  @override
+  String get longestTimeToHome => 'Longest time to get home';
+
+  @override
+  String lateRule(int minutes) {
+    return 'Late means home more than $minutes min after class ended.';
+  }
+
+  @override
+  String get onTimeLabel => 'On time';
+
+  @override
+  String get timeToHomeChartTitle => 'Minutes to get home after class';
+
+  @override
+  String timeToHomeChartSemantics(int late, int total) {
+    return '$late of $total days were late.';
+  }
+
+  @override
+  String filterAllDays(int count) {
+    return 'All days ($count)';
+  }
+
+  @override
+  String filterLateDays(int count) {
+    return 'Late ($count)';
+  }
+
+  @override
+  String get noLateDaysThisMonth => 'No late days this month.';
+
+  @override
+  String get locVoiceNote => 'Voice note';
+
+  @override
+  String get voiceNoteAction => 'Record voice note';
+
+  @override
+  String voiceNoteOffer(String name) {
+    return 'Is $name at a relative\'s house, or is your phone not at home? Record a short voice note instead and it will count as reached home.';
+  }
+
+  @override
+  String get voiceNoteTitle => 'Not at home?';
+
+  @override
+  String voiceNoteBody(String name) {
+    return 'Record a short message saying where $name is, for example \"At our relative\'s house in Anna Nagar.\" The academy will count it as reached home.';
+  }
+
+  @override
+  String get voiceNoteTapToRecord => 'Tap the mic to start recording';
+
+  @override
+  String get voiceNoteTapToStop => 'Tap to stop';
+
+  @override
+  String get voiceNoteSend => 'Send as Reached Home';
+
+  @override
+  String get voiceNoteRecordAgain => 'Record again';
+
+  @override
+  String get voiceNotePlay => 'Play';
+
+  @override
+  String get voiceNotePause => 'Pause';
+
+  @override
+  String get voiceNoteTooShort =>
+      'That was too short. Tap the mic and speak for a few seconds.';
+
+  @override
+  String get voiceNoteRecordFailed => 'Couldn\'t record. Please try again.';
+
+  @override
+  String get voiceNoteMicNeeded =>
+      'Allow microphone access for this app to record a voice note.';
+
+  @override
+  String voiceNoteSentSnack(String name) {
+    return 'Voice note sent. $name is marked as reached home.';
   }
 }

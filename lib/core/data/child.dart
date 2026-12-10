@@ -14,6 +14,8 @@ class Child {
     this.photo,
     this.reachedHomeState,
     this.homeSet,
+    this.reachedHomeEnabled = true,
+    this.dateOfBirth,
   });
 
   final String id;
@@ -33,6 +35,24 @@ class Child {
   /// From home_location siblings: whether a home pin is already set.
   final bool? homeSet;
 
+  /// Student master "Enable Reached Home (Mobile App)". Missing (older
+  /// server) means on.
+  final bool reachedHomeEnabled;
+
+  /// Date of birth (date only), or null when the office has not entered it
+  /// or the server is older.
+  final DateTime? dateOfBirth;
+
+  /// Whether [today] (a date) is this child's birthday. A 29 February
+  /// birthday is kept on 28 February in other years.
+  bool isBirthdayOn(DateTime today) {
+    final dob = dateOfBirth;
+    if (dob == null) return false;
+    final leap = DateTime(today.year, 2, 29).month == 2;
+    final day = (dob.month == 2 && dob.day == 29 && !leap) ? 28 : dob.day;
+    return today.month == dob.month && today.day == day;
+  }
+
   static Child? tryParse(J j) {
     final id = j.str('student');
     if (id == null) return null;
@@ -47,6 +67,8 @@ class Child {
       photo: j.str('photo'),
       reachedHomeState: j.str('reached_home'),
       homeSet: j.has('home_set') ? j.boolean('home_set') : null,
+      reachedHomeEnabled: j.boolean('reached_home_enabled', fallback: true),
+      dateOfBirth: j.date('date_of_birth'),
     );
   }
 

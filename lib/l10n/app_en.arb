@@ -354,7 +354,7 @@
   "locAway": "Away from home",
   "locNoPhone": "No phone location",
   "locHomeNotSet": "Home not set",
-  "reachedHomeHistory": "Reached Home history",
+  "reachedHomeHistory": "Reached Home report",
   "historyFor": "{name}'s Reached Home",
   "@historyFor": {
     "placeholders": {
@@ -887,6 +887,11 @@
   },
   "heroSubtitleAll": "Here is your children's day at the academy.",
   "exploreSections": "Explore",
+  "exploreAttendance": "Attendance Performance",
+  "exploreStudy": "Study Performance",
+  "exploreTests": "Test Performance",
+  "exploreBehaviour": "Discipline",
+  "exploreDiscipline": "Critical Mistakes",
   "journeyStarted": "Class started",
   "journeyEnded": "Class ended",
   "journeyHome": "Home",
@@ -1112,6 +1117,31 @@
     }
   },
   "happyBirthday": "Happy Birthday!",
+  "birthdayGreetingTitle": "Happy Birthday, {name}!",
+  "@birthdayGreetingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "birthdayGreetingBody": "Wishing {name} a joyful year full of learning, laughter and success. From all of us at the academy.",
+  "@birthdayGreetingBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "birthdayBannerNote": "{name} turns a year wiser today. Tap to celebrate again.",
+  "@birthdayBannerNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "birthdayThanks": "Thank you!",
   "birthdayToday": "Birthday today",
   "birthdayTomorrow": "Birthday tomorrow",
   "birthdayInDays": "Birthday in {days} days",
@@ -1173,6 +1203,23 @@
     }
   },
   "paidLateDays": "{count, plural, =1{Paid 1 day late} other{Paid {count} days late}}",
+  "overdueByDays": "{count, plural, =1{Overdue by 1 day} other{Overdue by {count} days}}",
+  "@overdueByDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feeDueBannerTitle": "{name}'s fees need to be paid",
+  "@feeDueBannerTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feeDueTodayNote": "Due today.",
   "feesWasDueOn": "Was due on {date}.",
   "@paidLateDays": {
     "placeholders": {
@@ -1184,6 +1231,196 @@
   "@feesWasDueOn": {
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payNow": "Pay now",
+  "payInAdvance": "Pay in advance",
+  "payFeesTitle": "Pay fees",
+  "payChooseMonths": "Months are paid in order, oldest first.",
+  "payYearlyBalance": "Yearly plan balance",
+  "payTotal": "Total",
+  "payAmount": "Pay {amount}",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paySecureNote": "Secured by Razorpay: UPI, cards and net banking. Your receipt is issued as soon as the payment goes through.",
+  "payOrAtOffice": "Pay online, or at the academy office.",
+  "paySuccessTitle": "Payment successful",
+  "paySuccessBody": "{amount} paid. Your receipt is ready.",
+  "@paySuccessBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payReceivedTitle": "Payment received",
+  "payReceivedBody": "{amount} has reached us. Your receipt will appear under Receipts shortly. Please do not pay again.",
+  "@payReceivedBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payReceivedOfficeBody": "{amount} has reached us. The academy office will issue your receipt. Please do not pay again.",
+  "@payReceivedOfficeBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payFailed": "The payment did not go through. Please try again.",
+  "payCancelled": "Payment cancelled.",
+  "payAdvanceTag": "Advance",
+  "holidaysTitle": "Holidays announced",
+  "holidaysBody": "No class for {name} on these days.",
+  "@holidaysBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayToday": "Today",
+  "holidayTomorrow": "Tomorrow",
+  "holidayInDays": "{count, plural, =1{In 1 day} other{In {count} days}}",
+  "@holidayInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "holidayDayCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@holidayDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "holidayLeave": "Leave for {name}",
+  "@holidayLeave": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayTypeRain": "Rain holiday",
+  "holidayTypeGovernment": "Government holiday",
+  "holidayTypeSchool": "School holiday",
+  "holidayTypeEmergency": "Emergency holiday",
+  "holidayTypeMeeting": "Staff meeting",
+  "holidayTypeOther": "Holiday",
+  "awayEyebrow": "A note from the academy",
+  "awayDays": "{days, plural, =1{1 day away} other{{days} days away}}",
+  "@awayDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "awayYourChild": "your child",
+  "awayTitle": "You missed caring for {name}",
+  "@awayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "awayBody": "You have not opened the app for over a week. Check on {name} every day: attendance, tests, behaviour and whether they reached home safely.",
+  "@awayBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "awayCheckNow": "See today's update",
+  "awayLater": "Later",
+  "lateDaysLabel": "Late days",
+  "longestTimeToHome": "Longest time to get home",
+  "lateRule": "Late means home more than {minutes} min after class ended.",
+  "@lateRule": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "onTimeLabel": "On time",
+  "timeToHomeChartTitle": "Minutes to get home after class",
+  "timeToHomeChartSemantics": "{late} of {total} days were late.",
+  "@timeToHomeChartSemantics": {
+    "placeholders": {
+      "late": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAllDays": "All days ({count})",
+  "@filterAllDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterLateDays": "Late ({count})",
+  "@filterLateDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noLateDaysThisMonth": "No late days this month.",
+  "locVoiceNote": "Voice note",
+  "voiceNoteAction": "Record voice note",
+  "voiceNoteOffer": "Is {name} at a relative's house, or is your phone not at home? Record a short voice note instead and it will count as reached home.",
+  "@voiceNoteOffer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNoteTitle": "Not at home?",
+  "voiceNoteBody": "Record a short message saying where {name} is, for example \"At our relative's house in Anna Nagar.\" The academy will count it as reached home.",
+  "@voiceNoteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNoteTapToRecord": "Tap the mic to start recording",
+  "voiceNoteTapToStop": "Tap to stop",
+  "voiceNoteSend": "Send as Reached Home",
+  "voiceNoteRecordAgain": "Record again",
+  "voiceNotePlay": "Play",
+  "voiceNotePause": "Pause",
+  "voiceNoteTooShort": "That was too short. Tap the mic and speak for a few seconds.",
+  "voiceNoteRecordFailed": "Couldn't record. Please try again.",
+  "voiceNoteMicNeeded": "Allow microphone access for this app to record a voice note.",
+  "voiceNoteSentSnack": "Voice note sent. {name} is marked as reached home.",
+  "@voiceNoteSentSnack": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

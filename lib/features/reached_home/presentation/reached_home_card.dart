@@ -109,6 +109,7 @@ class _ReachedHomeCardState extends State<ReachedHomeCard> {
         onHistory: widget.onHistory,
       ),
       ReachedHomeKind.confirmed => _ConfirmedCard(state: s, onHistory: widget.onHistory),
+      ReachedHomeKind.disabled => const SizedBox.shrink(),
       ReachedHomeKind.notApplicable ||
       ReachedHomeKind.missed ||
       ReachedHomeKind.unknown => _QuietLine(state: s, onHistory: widget.onHistory),
@@ -1054,6 +1055,7 @@ class LocationBadge extends StatelessWidget {
       'Away from home' => (StatusStyle.warning, Icons.wrong_location_rounded, l.locAway),
       'No phone location' => (StatusStyle.muted, Icons.location_disabled_rounded, l.locNoPhone),
       'Home not set' => (StatusStyle.muted, Icons.add_location_alt_outlined, l.locHomeNotSet),
+      'Voice note' => (StatusStyle.muted, Icons.mic_rounded, l.locVoiceNote),
       _ => (StatusStyle.muted, Icons.location_on_outlined, check),
     };
     if (onBand) {

@@ -105,6 +105,28 @@ const discipline = {
 };
 
 void main() {
+  group('Child birthday', () {
+    Child kid(String? dob) => Child.tryParse(J({'student': 'S1', 'date_of_birth': dob}))!;
+
+    test('parses date_of_birth and matches month and day only', () {
+      final c = kid('2015-12-10');
+      expect(c.dateOfBirth, DateTime(2015, 12, 10));
+      expect(c.isBirthdayOn(DateTime(2026, 12, 10)), isTrue);
+      expect(c.isBirthdayOn(DateTime(2026, 12, 11)), isFalse);
+    });
+
+    test('29 February falls on 28 February outside leap years', () {
+      final c = kid('2016-02-29');
+      expect(c.isBirthdayOn(DateTime(2027, 2, 28)), isTrue);
+      expect(c.isBirthdayOn(DateTime(2028, 2, 28)), isFalse);
+      expect(c.isBirthdayOn(DateTime(2028, 2, 29)), isTrue);
+    });
+
+    test('no date of birth, no birthday', () {
+      expect(kid(null).isBirthdayOn(DateTime(2026, 12, 10)), isFalse);
+    });
+  });
+
   group('every model survives empty and wrong-typed payloads', () {
     for (final entry in parsers.entries) {
       test(entry.key, () {
@@ -179,6 +201,32 @@ void main() {
     expect(d.parentMeetings.last.informed, isFalse);
   });
 
+  test('dashboard holidays', () {
+    final d = Dashboard.fromJson(
+      const J({
+        'holidays': [
+          {
+            'from_date': '2026-12-24',
+            'to_date': '2026-12-26',
+            'holiday_type': 'School Holiday',
+            'reason': 'Christmas',
+            'personal': false,
+            'days': 3,
+            'starts_in': 0,
+          },
+          {'from_date': '2027-01-02', 'to_date': '2027-01-02', 'personal': true, 'days': 1, 'starts_in': 9},
+          {'reason': 'no date: skipped'},
+        ],
+      }),
+    );
+    expect(d.holidays, hasLength(2), reason: 'a holiday without a date is skipped');
+    expect(d.holidays.first.toDate, DateTime(2026, 12, 26));
+    expect(d.holidays.first.days, 3);
+    expect(d.holidays.last.personal, isTrue);
+    expect(d.holidays.last.type, isNull);
+    expect(Dashboard.fromJson(const J({})).holidays, isEmpty, reason: 'older servers send no holidays');
+  });
+
   test('reached home state', () {
     final s = ReachedHomeState.fromJson(J(fx.reachedHomeState('confirmed')));
     expect(s.kind, ReachedHomeKind.confirmed);
@@ -190,6 +238,39 @@ void main() {
     expect(ReachedHomeState.fromJson(const J({'state': 'pending'})).canConfirm, isTrue);
     expect(LocationMode.parse('required'), LocationMode.required);
     expect(LocationMode.parse(null), LocationMode.record);
+  });
+
+  test('reached home report: late days', () {
+    final h = ReachedHomeHistory.fromJson(
+      const J({
+        'month': '2026-12',
+        'confirmed_days': 3,
+        'average_minutes_to_home': 50,
+        'late_after_minutes': 45,
+        'days': [
+          {'date': '2026-12-09', 'confirmed_at': '2026-12-09 19:40:00', 'minutes_after_end': 70},
+          {'date': '2026-12-08', 'confirmed_at': '2026-12-08 18:50:00', 'minutes_after_end': 20, 'is_late': false},
+          {'date': '2026-12-05', 'confirmed_at': '2026-12-05 19:30:00', 'minutes_after_end': 45},
+        ],
+      }),
+    );
+    expect(h.lateAfterMinutes, 45);
+    expect(h.longestMinutes, 70);
+    expect(h.lateDays.map((d) => d.date?.day), [9]);
+    expect(h.chronological.map((d) => d.date?.day), [5, 8, 9]);
+
+    // Older servers: no threshold or verdict, so the 60-minute office rule.
+    final old = ReachedHomeHistory.fromJson(
+      const J({
+        'days': [
+          {'date': '2026-12-09', 'minutes_after_end': 61},
+          {'date': '2026-12-08', 'minutes_after_end': 60},
+          {'date': '2026-12-07'},
+        ],
+      }),
+    );
+    expect(old.lateAfterMinutes, 60);
+    expect(old.lateDays.map((d) => d.date?.day), [9]);
   });
 
   test('attendance', () {
@@ -219,6 +300,41 @@ void main() {
     expect(f.months.map((m) => m.group), [FeeGroup.paid, FeeGroup.due]);
     expect(f.recentReceipts.single.fileName, 'Receipt-FI-2026-00123.pdf');
     expect(const Receipt(receiptNo: 'A/B 1').fileName, 'Receipt-A-B-1.pdf');
+    final dec = f.months.last;
+    expect(dec.daysOverdue(DateTime(2026, 12, 10)), 5);
+    expect(dec.daysOverdue(DateTime(2026, 12, 5)), 0, reason: 'due today is not overdue yet');
+    expect(f.months.first.daysOverdue(DateTime(2026, 12, 10)), 0, reason: 'nothing outstanding');
+    // Older servers send no online_payment block: paying online stays off.
+    expect(f.onlinePayment.canPay, isFalse);
+  });
+
+  test('fees online payment', () {
+    final f = FeesData.fromJson(
+      J({
+        ...fx.fees,
+        'online_payment': {
+          'enabled': 1,
+          'payable': ['Missing 2026', ...(fx.fees['months'] as List).map((m) => (m as Map)['label'])],
+        },
+      }),
+    );
+    expect(f.onlinePayment.canPay, isTrue);
+    expect(f.onlinePayment.isYearly, isFalse);
+    // Labels the months list does not carry are dropped, order is kept.
+    expect(f.payableMonths.map((m) => m.label), (fx.fees['months'] as List).map((m) => (m as Map)['label']));
+
+    final yearly = OnlinePayment.fromJson(const J({'enabled': true, 'payable': [], 'yearly_amount': '0'}));
+    expect(yearly.isYearly, isTrue);
+    expect(yearly.canPay, isFalse);
+    expect(
+      OnlinePayment.fromJson(
+        const J({
+          'enabled': false,
+          'payable': ['April 2026'],
+        }),
+      ).canPay,
+      isFalse,
+    );
   });
 
   test('tests', () {

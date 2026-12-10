@@ -235,7 +235,7 @@ class GradePill extends StatelessWidget {
   }
 }
 
-/// The five steps, low to high, with the child's step raised and marked.
+/// The five steps, high to low (green to red), with the child's step raised and marked.
 class GradeScaleBar extends StatelessWidget {
   const GradeScaleBar({super.key, required this.current});
 
@@ -251,7 +251,7 @@ class GradeScaleBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final steps = Grade.values.reversed.toList(); // low -> high
+    const steps = Grade.values; // high -> low: green, blue, yellow, orange, red
     return ExcludeSemantics(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,

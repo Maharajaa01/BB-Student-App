@@ -124,6 +124,48 @@ class ParentMeeting {
       };
 }
 
+/// A holiday announced for the child, today or in the coming weeks.
+/// Consecutive days with the same reason arrive as one range.
+class Holiday {
+  const Holiday({
+    required this.fromDate,
+    required this.toDate,
+    this.type,
+    this.reason,
+    this.personal = false,
+    this.days = 1,
+    this.startsIn = 0,
+  });
+
+  final DateTime fromDate;
+  final DateTime toDate;
+
+  /// "Rain", "Government Holiday", …; null for the child's own leave.
+  final String? type;
+  final String? reason;
+
+  /// Leave for this child alone (Student Holiday), not the whole class.
+  final bool personal;
+  final int days;
+
+  /// 0 = today, 1 = tomorrow.
+  final int startsIn;
+
+  static List<Holiday> listFrom(J j, String key) => [
+        for (final h in j.list(key))
+          if (h.date('from_date') case final from?)
+            Holiday(
+              fromDate: from,
+              toDate: h.date('to_date') ?? from,
+              type: h.str('holiday_type'),
+              reason: h.str('reason'),
+              personal: h.boolean('personal'),
+              days: h.integer('days') ?? 1,
+              startsIn: h.integer('starts_in') ?? 0,
+            ),
+      ];
+}
+
 class FeesCard {
   const FeesCard({this.dueNow = 0, this.overdueMonths = 0, this.nextDue, this.oldestDue});
 
@@ -143,6 +185,7 @@ class Dashboard {
     this.reachedHome,
     this.homeLocationSet = true,
     this.parentMeetings = const [],
+    this.holidays = const [],
     this.todayAttendance,
     this.todayRemarks,
     this.attendance,
@@ -160,6 +203,9 @@ class Dashboard {
 
   /// Missing on older servers: then there is nothing to show.
   final List<ParentMeeting> parentMeetings;
+
+  /// Missing on older servers: then there is nothing to show.
+  final List<Holiday> holidays;
   final String? todayAttendance;
   final String? todayRemarks;
   final AttendanceCard? attendance;
@@ -184,6 +230,7 @@ class Dashboard {
       // Missing means unknown: do not nag.
       homeLocationSet: j.boolean('home_location_set', fallback: true),
       parentMeetings: ParentMeeting.listFrom(j, 'parent_meetings'),
+      holidays: Holiday.listFrom(j, 'holidays'),
       todayAttendance: j.obj('today').str('attendance'),
       todayRemarks: j.obj('today').str('remarks'),
       attendance: att == null
