@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -16,6 +17,13 @@
     <!-- Reached Home voice note, recorded only when the parent taps the mic
          (child at a relative's house, or the phone is not at home). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- open_filex declares media/storage reads it does not need here: receipts and
+         voice notes live in app-private storage and are shared via FileProvider.
+         Removed so Play's Photo & Video permissions policy does not apply. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove" />
 
     <application
         android:label="@string/app_name"
