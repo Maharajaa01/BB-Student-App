@@ -258,7 +258,6 @@ class _SummaryCard extends StatelessWidget {
                 if (data.nextDue!.dueDate != null) l.onDate(Fmt.date(data.nextDue!.dueDate)),
               ].whereType<String>().join(' · '),
             ),
-          InfoRow(label: l.totalPaid, value: data.totalPaid == null ? null : Fmt.money(data.totalPaid)),
           InfoRow(label: l.monthlyFee, value: data.monthlyFee == null ? null : Fmt.money(data.monthlyFee)),
           InfoRow(label: l.dueDay, value: data.dueDay == null ? null : l.dueOnDay(Fmt.ordinal(data.dueDay!))),
           InfoRow(label: l.academicYear, value: data.academicYear),
@@ -505,6 +504,7 @@ class _MonthRow extends StatelessWidget {
     final l = context.l10n;
     final p = context.palette;
     final outstanding = month.outstanding ?? 0;
+    final late = month.daysLate;
     final lines = [
       if (month.paidOn != null)
         l.paidOn(Fmt.date(month.paidOn))
@@ -513,7 +513,7 @@ class _MonthRow extends StatelessWidget {
       if ((month.paid ?? 0) > 0 && outstanding > 0) l.paidAmount(Fmt.money(month.paid)),
       if ((month.discount ?? 0) > 0) l.discountAmount(Fmt.money(month.discount)),
     ];
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,10 +524,23 @@ class _MonthRow extends StatelessWidget {
               children: [
                 Text(month.label ?? month.month ?? '', style: context.text.titleSmall),
                 const SizedBox(height: 4),
-                StatusChip(
-                  label: localizedFeeStatus(context, month.status),
-                  style: feeStatusStyle(month.status),
-                  dense: true,
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    StatusChip(
+                      label: localizedFeeStatus(context, month.status),
+                      style: feeStatusStyle(month.status),
+                      dense: true,
+                    ),
+                    if (late > 0)
+                      StatusChip(
+                        label: l.paidLateDays(late),
+                        style: StatusStyle.danger,
+                        icon: Icons.schedule_rounded,
+                        dense: true,
+                      ),
+                  ],
                 ),
                 if (lines.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -550,6 +563,16 @@ class _MonthRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (late == 0) return row;
+    // A late payment gets the teacher's red-pen mark in the margin and a
+    // faint red wash, so it stands out in the Paid list.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.tint(p.red),
+        border: Border(left: BorderSide(color: p.red, width: 4)),
+      ),
+      child: row,
     );
   }
 }

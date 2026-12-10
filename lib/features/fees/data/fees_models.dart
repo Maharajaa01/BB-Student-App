@@ -89,6 +89,19 @@ class FeeMonth {
 
 enum FeeGroup { due, paid, upcoming }
 
+extension FeeMonthLate on FeeMonth {
+  /// Whole days the payment came after the due date; 0 when on time,
+  /// unpaid, or the dates are unknown.
+  int get daysLate {
+    final paid = paidOn, due = dueDate;
+    if (paid == null || due == null || (this.paid ?? 0) <= 0) return 0;
+    final d = DateTime(paid.year, paid.month, paid.day).difference(DateTime(due.year, due.month, due.day)).inDays;
+    return d > 0 ? d : 0;
+  }
+
+  bool get paidLate => daysLate > 0;
+}
+
 extension FeeMonthGroup on FeeMonth {
   FeeGroup get group => switch (status) {
         'Overdue' || 'Partially paid' || 'Due today' => FeeGroup.due,
@@ -119,7 +132,6 @@ class FeesData {
     this.academicYear,
     this.monthlyFee,
     this.dueDay,
-    this.totalPaid,
     this.dueNow = 0,
     this.overdueMonths = 0,
     this.upcomingTotal,
@@ -133,7 +145,6 @@ class FeesData {
   final String? academicYear;
   final double? monthlyFee;
   final int? dueDay;
-  final double? totalPaid;
   final double dueNow;
   final int overdueMonths;
   final double? upcomingTotal;
@@ -149,7 +160,6 @@ class FeesData {
       academicYear: j.str('academic_year'),
       monthlyFee: s.dbl('monthly_fee'),
       dueDay: s.integer('due_day'),
-      totalPaid: s.dbl('total_paid'),
       dueNow: s.dbl('due_now') ?? 0,
       overdueMonths: s.integer('overdue_months') ?? 0,
       upcomingTotal: s.dbl('upcoming_total'),

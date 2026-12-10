@@ -35,7 +35,8 @@ Future<FakeApi> runHappyPath(WidgetTester tester) async {
 
   // Fees tab, then download the receipt.
   await tester.tap(find.text('Fees').last);
-  await pumpUntil(tester, find.text('Total paid'));
+  await pumpUntil(tester, find.text('Monthly fee'));
+  expect(find.text('Total paid'), findsNothing);
   await tester.scrollUntilVisible(
     find.byTooltip('Download receipt'),
     300,

@@ -1529,4 +1529,48 @@ class AppLocalizationsTa extends AppLocalizations {
   String birthdayInDays(int days) {
     return '$days நாட்களில் பிறந்தநாள்';
   }
+
+  @override
+  String get parentMeetingTitle => 'அகாடமி ஊழியர்களைச் சந்திக்கவும்';
+
+  @override
+  String parentMeetingBody(String name) {
+    return '$name பற்றி பேச அகாடமி உங்களைச் சந்திக்க அழைத்துள்ளது. நீங்கள் ஊழியர்களைச் சந்திக்கும் வரை இது முகப்பில் இருக்கும்.';
+  }
+
+  @override
+  String parentMeetingMistakes(String month, String list) {
+    return '$month: $list தவறுகள்';
+  }
+
+  @override
+  String parentMeetingCategoryCount(int count, String category) {
+    return '$category $count';
+  }
+
+  @override
+  String parentMeetingAttendance(String month, int count) {
+    return '$month: $count நாட்கள் வராமை அல்லது தாமதம்';
+  }
+
+  @override
+  String parentMeetingInformed(String date) {
+    return '$date அன்று தெரிவிக்கப்பட்டது';
+  }
+
+  @override
+  String paidLateDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நாட்கள் தாமதமாக செலுத்தப்பட்டது',
+      one: '1 நாள் தாமதமாக செலுத்தப்பட்டது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feesWasDueOn(String date) {
+    return 'செலுத்த வேண்டிய தேதி $date.';
+  }
 }

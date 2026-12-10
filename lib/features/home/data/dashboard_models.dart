@@ -71,12 +71,68 @@ class DisciplineCard {
   final bool needsAttention;
 }
 
+/// A parent meeting the academy has asked for that has not happened yet.
+/// Home keeps showing it until the staff record that the parent came in.
+enum ParentMeetingKind { mistakes, attendance }
+
+class ParentMeeting {
+  const ParentMeeting({
+    required this.kind,
+    this.month,
+    this.categories = const [],
+    this.count = 0,
+    this.informed = false,
+    this.informedOn,
+  });
+
+  final ParentMeetingKind kind;
+
+  /// "2026-11"
+  final String? month;
+
+  /// For [ParentMeetingKind.mistakes]: the categories that reached 5, worst
+  /// first, as (`test` | `study` | `behaviour`, count).
+  final List<({String category, int count})> categories;
+
+  /// Mistakes in the worst category, or Absent + Late days.
+  final int count;
+
+  /// The academy has already told the parent about it.
+  final bool informed;
+  final DateTime? informedOn;
+
+  static List<ParentMeeting> listFrom(J j, String key) => [
+        for (final m in j.list(key))
+          if (_kind(m.str('kind')) case final kind?)
+            ParentMeeting(
+              kind: kind,
+              month: m.str('month'),
+              categories: [
+                for (final c in m.list('categories'))
+                  if (c.str('category') case final category?) (category: category, count: c.integer('count') ?? 0),
+              ],
+              count: m.integer('count') ?? 0,
+              informed: m.boolean('informed'),
+              informedOn: m.dateTime('informed_on'),
+            ),
+      ];
+
+  static ParentMeetingKind? _kind(String? s) => switch (s) {
+        'mistakes' => ParentMeetingKind.mistakes,
+        'attendance' => ParentMeetingKind.attendance,
+        _ => null,
+      };
+}
+
 class FeesCard {
-  const FeesCard({this.dueNow = 0, this.overdueMonths = 0, this.nextDue});
+  const FeesCard({this.dueNow = 0, this.overdueMonths = 0, this.nextDue, this.oldestDue});
 
   final double dueNow;
   final int overdueMonths;
   final NextDue? nextDue;
+
+  /// The earliest month still unpaid past its due date.
+  final NextDue? oldestDue;
 }
 
 class Dashboard {
@@ -86,6 +142,7 @@ class Dashboard {
     this.date,
     this.reachedHome,
     this.homeLocationSet = true,
+    this.parentMeetings = const [],
     this.todayAttendance,
     this.todayRemarks,
     this.attendance,
@@ -100,6 +157,9 @@ class Dashboard {
   final DateTime? date;
   final ReachedHomeState? reachedHome;
   final bool homeLocationSet;
+
+  /// Missing on older servers: then there is nothing to show.
+  final List<ParentMeeting> parentMeetings;
   final String? todayAttendance;
   final String? todayRemarks;
   final AttendanceCard? attendance;
@@ -123,6 +183,7 @@ class Dashboard {
       reachedHome: rh == null ? null : ReachedHomeState.fromJson(rh),
       // Missing means unknown: do not nag.
       homeLocationSet: j.boolean('home_location_set', fallback: true),
+      parentMeetings: ParentMeeting.listFrom(j, 'parent_meetings'),
       todayAttendance: j.obj('today').str('attendance'),
       todayRemarks: j.obj('today').str('remarks'),
       attendance: att == null
@@ -155,6 +216,7 @@ class Dashboard {
               dueNow: fee.dbl('due_now') ?? 0,
               overdueMonths: fee.integer('overdue_months') ?? 0,
               nextDue: NextDue.tryParse(fee.objOrNull('next_due')),
+              oldestDue: NextDue.tryParse(fee.objOrNull('oldest_due')),
             ),
     );
   }

@@ -387,5 +387,13 @@
   "happyBirthday": "பிறந்தநாள் வாழ்த்துக்கள்!",
   "birthdayToday": "இன்று பிறந்தநாள்",
   "birthdayTomorrow": "நாளை பிறந்தநாள்",
-  "birthdayInDays": "{days} நாட்களில் பிறந்தநாள்"
+  "birthdayInDays": "{days} நாட்களில் பிறந்தநாள்",
+  "parentMeetingTitle": "அகாடமி ஊழியர்களைச் சந்திக்கவும்",
+  "parentMeetingBody": "{name} பற்றி பேச அகாடமி உங்களைச் சந்திக்க அழைத்துள்ளது. நீங்கள் ஊழியர்களைச் சந்திக்கும் வரை இது முகப்பில் இருக்கும்.",
+  "parentMeetingMistakes": "{month}: {list} தவறுகள்",
+  "parentMeetingCategoryCount": "{category} {count}",
+  "parentMeetingAttendance": "{month}: {count} நாட்கள் வராமை அல்லது தாமதம்",
+  "parentMeetingInformed": "{date} அன்று தெரிவிக்கப்பட்டது",
+  "paidLateDays": "{count, plural, =1{1 நாள் தாமதமாக செலுத்தப்பட்டது} other{{count} நாட்கள் தாமதமாக செலுத்தப்பட்டது}}",
+  "feesWasDueOn": "செலுத்த வேண்டிய தேதி {date}."
 }

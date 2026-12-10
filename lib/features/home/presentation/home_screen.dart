@@ -151,6 +151,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onOpened: () => ref.read(dashboardProvider(child.id).notifier).refresh(),
         ),
       ),
+      // A meeting the academy asked for stays here until the parent has met the staff.
+      if (d.parentMeetings.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Entrance(
+          index: 1,
+          child: _ParentMeetingCard(
+            childName: child.firstName,
+            meetings: d.parentMeetings,
+            onTap: () => _openAcademics(
+              context,
+              ref,
+              d.parentMeetings.first.kind == ParentMeetingKind.attendance
+                  ? AcademicsTab.attendance
+                  : AcademicsTab.discipline,
+            ),
+          ),
+        ),
+      ],
       // Class rank right under Reached Home: the week's standing at a glance.
       const SizedBox(height: 12),
       Entrance(index: 1, child: RankTeaserCard(student: child.id)),
@@ -603,6 +621,136 @@ class _HeroArtPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HeroArtPainter old) => old.evening != evening || old.sun != sun;
+}
+
+/// "Please meet the staff": the teacher's red-pen margin down the left edge,
+/// one line per meeting still owed. It goes when the staff record the meeting.
+class _ParentMeetingCard extends StatelessWidget {
+  const _ParentMeetingCard({required this.childName, required this.meetings, required this.onTap});
+
+  final String childName;
+  final List<ParentMeeting> meetings;
+  final VoidCallback onTap;
+
+  String _line(BuildContext context, ParentMeeting m) {
+    final l = context.l10n;
+    final month = Fmt.monthKey(m.month);
+    if (m.kind == ParentMeetingKind.attendance) return l.parentMeetingAttendance(month, m.count);
+    String category(String c) => switch (c) {
+          'test' => l.test,
+          'study' => l.study,
+          'behaviour' => l.behaviour,
+          _ => c,
+        };
+    final list = m.categories.isEmpty
+        ? '${m.count}'
+        : m.categories.map((c) => l.parentMeetingCategoryCount(c.count, category(c.category))).join(', ');
+    return l.parentMeetingMistakes(month, list);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final t = context.text;
+    final shape = BorderRadius.circular(Radii.lg);
+    final lines = [for (final m in meetings) (text: _line(context, m), meeting: m)];
+    final title = l.parentMeetingTitle;
+    final body = l.parentMeetingBody(childName);
+    return Semantics(
+      button: true,
+      label: [title, body, ...lines.map((e) => e.text)].join('. '),
+      excludeSemantics: true,
+      child: PressScale(
+        child: ClipRRect(
+          borderRadius: shape,
+          child: Material(
+            color: Color.alphaBlend(p.red.withValues(alpha: p.isDark ? 0.14 : 0.06), p.surface),
+            child: InkWell(
+              onTap: onTap,
+              focusColor: p.red.withValues(alpha: 0.16),
+              hoverColor: p.red.withValues(alpha: 0.06),
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: p.red.withValues(alpha: 0.30)),
+                  borderRadius: shape,
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // The red-pen margin rule.
+                      Container(width: 4, color: p.red),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              IconBadge(icon: Icons.groups_rounded, hue: p.red, solid: true),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      title,
+                                      style: t.titleSmall?.copyWith(color: p.ink(p.red), fontWeight: FontWeight.w700),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(body, style: t.bodySmall?.copyWith(color: p.textSecondary)),
+                                    const SizedBox(height: 8),
+                                    for (final e in lines)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 2),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 6, right: 8),
+                                              child: Container(
+                                                width: 6,
+                                                height: 6,
+                                                decoration: BoxDecoration(color: p.red, shape: BoxShape.circle),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    e.text,
+                                                    style: t.bodyMedium?.copyWith(color: p.textPrimary),
+                                                  ),
+                                                  if (e.meeting.informed && e.meeting.informedOn != null)
+                                                    Text(
+                                                      l.parentMeetingInformed(Fmt.date(e.meeting.informedOn)),
+                                                      style: t.bodySmall?.copyWith(color: p.textTertiary),
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              Icon(Icons.chevron_right_rounded, color: p.ink(p.red)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// "Set your home location": a blue-washed card with a solid pin.

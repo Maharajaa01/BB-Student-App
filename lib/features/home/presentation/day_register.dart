@@ -580,7 +580,7 @@ List<RegisterEntry> registerEntries(
 }
 
 /// The fees card. Its figure and sentence always tell the same story:
-///   * due now: the amount due, red, as an alert;
+///   * due now: the amount due, red, as an alert, with the date it was due;
 ///   * nothing due but an instalment coming: the next amount under "Next
 ///     due", and its date (never "All paid" beside a coming due);
 ///   * nothing due and nothing coming: "All paid".
@@ -601,6 +601,7 @@ RegisterEntry feesEntry(BuildContext context, FeesCard fees, {VoidCallback? onTa
       figureColor: p.ink(p.red),
       mark: p.red,
       note: [
+        if (fees.oldestDue?.dueDate != null) l.feesWasDueOn(_keep(Fmt.shortDate(fees.oldestDue!.dueDate))),
         if (fees.overdueMonths > 0) l.monthsOverdueNote(fees.overdueMonths),
         if (upcoming) l.nextDueOn(Fmt.money(next.amount), _keep(Fmt.shortDate(next.dueDate))),
       ].join(' '),

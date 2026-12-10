@@ -100,6 +100,7 @@ Map<String, dynamic> dashboard(String student, {String rh = 'pending', bool home
           'due_now': 3000.0,
           'overdue_months': 1,
           'next_due': {'label': 'January 2027', 'due_date': '2027-01-05', 'amount': 3000.0},
+          'oldest_due': {'label': 'December 2026', 'due_date': '2026-12-05', 'amount': 3000.0},
         },
       },
     };

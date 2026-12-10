@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -162,6 +163,12 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
   Offset _dragOffset = Offset.zero;
   int _tappedIconIndex = -1;
   bool _precached = false;
+  bool _dragging = false;
+
+  /// Advances the showcase on its own; restarted after every user interaction
+  /// so a manual pick always gets a full interval on screen.
+  Timer? _autoTimer;
+  static const _autoInterval = Duration(seconds: 2);
 
   static const List<_FloatingIconSpec> _floatingIcons = [
     _FloatingIconSpec(
@@ -219,13 +226,29 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
     }
     if (Motion.enabled(context)) {
       if (!_float.isAnimating) _float.repeat();
+      if (_autoTimer == null) _restartAutoPlay();
     } else {
       _float.stop();
+      _autoTimer?.cancel();
+      _autoTimer = null;
     }
+  }
+
+  void _restartAutoPlay() {
+    _autoTimer?.cancel();
+    _autoTimer = Timer.periodic(_autoInterval, (_) {
+      if (!mounted || _dragging) return;
+      const values = LoginHeroScene.values;
+      setState(() {
+        _scene = values[(_scene.index + 1) % values.length];
+        _tappedIconIndex = -1;
+      });
+    });
   }
 
   @override
   void dispose() {
+    _autoTimer?.cancel();
     _float.dispose();
     _pulse.dispose();
     super.dispose();
@@ -237,7 +260,10 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
       _scene = next;
       _tappedIconIndex = iconIndex;
     });
-    if (Motion.enabled(context)) _pulse.forward(from: 0);
+    if (Motion.enabled(context)) {
+      _pulse.forward(from: 0);
+      _restartAutoPlay();
+    }
   }
 
   void _cycleScene(int delta) {
@@ -347,6 +373,7 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
             child: ClipRect(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: (_) => _dragging = true,
                 onHorizontalDragUpdate: (details) {
                   if (!motionOn) return;
                   setState(() {
@@ -357,6 +384,7 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                   });
                 },
                 onHorizontalDragEnd: (details) {
+                  _dragging = false;
                   final vx = details.primaryVelocity ?? 0;
                   if (vx < -220) {
                     _cycleScene(1);
@@ -365,7 +393,10 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
                   }
                   setState(() => _dragOffset = Offset.zero);
                 },
-                onHorizontalDragCancel: () => setState(() => _dragOffset = Offset.zero),
+                onHorizontalDragCancel: () => setState(() {
+                  _dragging = false;
+                  _dragOffset = Offset.zero;
+                }),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final imgWidth = math.min(182.0, constraints.maxWidth * 0.50);

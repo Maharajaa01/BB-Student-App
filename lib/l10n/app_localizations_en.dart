@@ -1520,4 +1520,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String birthdayInDays(int days) {
     return 'Birthday in $days days';
   }
+
+  @override
+  String get parentMeetingTitle => 'Please meet the staff';
+
+  @override
+  String parentMeetingBody(String name) {
+    return 'The academy has asked to meet you about $name. This stays on Home until you have met the staff.';
+  }
+
+  @override
+  String parentMeetingMistakes(String month, String list) {
+    return '$month: $list mistakes';
+  }
+
+  @override
+  String parentMeetingCategoryCount(int count, String category) {
+    return '$count $category';
+  }
+
+  @override
+  String parentMeetingAttendance(String month, int count) {
+    return '$month: absent or late on $count days';
+  }
+
+  @override
+  String parentMeetingInformed(String date) {
+    return 'Informed on $date';
+  }
+
+  @override
+  String paidLateDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Paid $count days late',
+      one: 'Paid 1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feesWasDueOn(String date) {
+    return 'Was due on $date.';
+  }
 }

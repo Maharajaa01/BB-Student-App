@@ -41,6 +41,15 @@ void main() {
       expect(e.note, contains('1 month overdue'));
     });
 
+    testWidgets('due now: says when the unpaid fee was due', (tester) async {
+      final e = await feesFor(
+        tester,
+        FeesCard(dueNow: 3000, overdueMonths: 1, oldestDue: NextDue(amount: 3000, dueDate: DateTime(2026, 12, 5))),
+      );
+      expect(e.note, startsWith('Was due on 5'));
+      expect(e.note, contains('Dec'));
+    });
+
     testWidgets('nothing due, an instalment coming: never "All paid"', (tester) async {
       final e = await feesFor(tester, FeesCard(nextDue: NextDue(amount: 2500, dueDate: DateTime(2027, 1, 5))));
       expect(e.urgent, isFalse);

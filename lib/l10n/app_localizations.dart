@@ -2425,6 +2425,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Birthday in {days} days'**
   String birthdayInDays(int days);
+
+  /// No description provided for @parentMeetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please meet the staff'**
+  String get parentMeetingTitle;
+
+  /// No description provided for @parentMeetingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The academy has asked to meet you about {name}. This stays on Home until you have met the staff.'**
+  String parentMeetingBody(String name);
+
+  /// No description provided for @parentMeetingMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: {list} mistakes'**
+  String parentMeetingMistakes(String month, String list);
+
+  /// No description provided for @parentMeetingCategoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {category}'**
+  String parentMeetingCategoryCount(int count, String category);
+
+  /// No description provided for @parentMeetingAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: absent or late on {count} days'**
+  String parentMeetingAttendance(String month, int count);
+
+  /// No description provided for @parentMeetingInformed.
+  ///
+  /// In en, this message translates to:
+  /// **'Informed on {date}'**
+  String parentMeetingInformed(String date);
+
+  /// No description provided for @paidLateDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Paid 1 day late} other{Paid {count} days late}}'**
+  String paidLateDays(int count);
+
+  /// No description provided for @feesWasDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Was due on {date}.'**
+  String feesWasDueOn(String date);
 }
 
 class _AppLocalizationsDelegate

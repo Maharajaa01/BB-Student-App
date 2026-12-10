@@ -148,6 +148,35 @@ void main() {
     expect(minimal.reachedHome, isNull);
     expect(minimal.latestTest, isNull);
     expect(minimal.homeLocationSet, isTrue, reason: 'unknown must not nag the parent');
+    expect(minimal.parentMeetings, isEmpty, reason: 'older servers send no parent_meetings');
+  });
+
+  test('dashboard parent meetings', () {
+    final d = Dashboard.fromJson(const J({
+      'parent_meetings': [
+        {
+          'kind': 'mistakes',
+          'month': '2026-11',
+          'categories': [
+            {'category': 'test', 'count': '8'},
+            {'category': 'behaviour', 'count': 5},
+          ],
+          'count': 8,
+          'informed': 1,
+          'informed_on': '2026-11-20 10:15:00',
+        },
+        {'kind': 'attendance', 'month': '2026-12', 'categories': [], 'count': 5, 'informed': false},
+        {'kind': 'something-new', 'count': 3},
+      ],
+    }));
+    expect(d.parentMeetings, hasLength(2), reason: 'unknown kinds are skipped');
+    final m = d.parentMeetings.first;
+    expect(m.kind, ParentMeetingKind.mistakes);
+    expect(m.categories.map((c) => '${c.category}:${c.count}'), ['test:8', 'behaviour:5']);
+    expect(m.informed, isTrue);
+    expect(m.informedOn, isNotNull);
+    expect(d.parentMeetings.last.kind, ParentMeetingKind.attendance);
+    expect(d.parentMeetings.last.informed, isFalse);
   });
 
   test('reached home state', () {

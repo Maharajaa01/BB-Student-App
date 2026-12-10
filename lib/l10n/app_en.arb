@@ -1121,5 +1121,71 @@
         "type": "int"
       }
     }
+  },
+  "parentMeetingTitle": "Please meet the staff",
+  "parentMeetingBody": "The academy has asked to meet you about {name}. This stays on Home until you have met the staff.",
+  "@parentMeetingBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentMeetingMistakes": "{month}: {list} mistakes",
+  "@parentMeetingMistakes": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "parentMeetingCategoryCount": "{count} {category}",
+  "@parentMeetingCategoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "parentMeetingAttendance": "{month}: absent or late on {count} days",
+  "@parentMeetingAttendance": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentMeetingInformed": "Informed on {date}",
+  "@parentMeetingInformed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paidLateDays": "{count, plural, =1{Paid 1 day late} other{Paid {count} days late}}",
+  "feesWasDueOn": "Was due on {date}.",
+  "@paidLateDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@feesWasDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }
