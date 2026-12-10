@@ -31,7 +31,7 @@ import '../data/rank_models.dart';
 ///
 /// The child's rank in their standard and batch sits in the one ink hero band
 /// of the screen, with the yellow highlighter on the rank. Below: how close the
-/// next rank is, the first-rank student and the top boy and girl.
+/// next rank is, the first-rank student and the top boy or girl (matching the child).
 class RankScreen extends ConsumerStatefulWidget {
   const RankScreen({super.key, this.initialPeriod = RankPeriod.week, this.initialMonth});
 
@@ -115,6 +115,8 @@ class _RankScreenState extends ConsumerState<RankScreen> {
         final mine = d.mine;
         final firstName = rankName(child.displayName).split(' ').first;
         final tag = _cacheTag(d);
+        final g = child.gender?.trim() ?? '';
+        final bool? childGirl = g.isEmpty ? null : isGirl(g);
         return staggered([
           if (d.showingLastWeek) ...[
             _NoteCard(icon: Icons.history_rounded, text: l.rankShowingLastWeek),
@@ -143,7 +145,9 @@ class _RankScreenState extends ConsumerState<RankScreen> {
             EmptyState(message: l.rankNoToppers, icon: Icons.emoji_events_outlined)
           else ...[
             _FirstRankCard(topper: d.topper!, cacheTag: tag),
-            if (d.topBoy != null || d.topGirl != null) ...[
+            // Show only the topper of the child's own gender (boys see Top boy,
+            // girls see Top girl); both when the gender is unknown.
+            if (childGirl == null && (d.topBoy != null || d.topGirl != null)) ...[
               const SizedBox(height: Spacing.md),
               IntrinsicHeight(
                 child: Row(
@@ -159,6 +163,12 @@ class _RankScreenState extends ConsumerState<RankScreen> {
                   ],
                 ),
               ),
+            ] else if (childGirl == false && d.topBoy != null) ...[
+              const SizedBox(height: Spacing.md),
+              _GenderTopperCard(topper: d.topBoy, label: l.rankTopBoy, girl: false, cacheTag: tag),
+            ] else if (childGirl == true && d.topGirl != null) ...[
+              const SizedBox(height: Spacing.md),
+              _GenderTopperCard(topper: d.topGirl, label: l.rankTopGirl, girl: true, cacheTag: tag),
             ],
           ],
           const SizedBox(height: Spacing.lg),
