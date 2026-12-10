@@ -42,6 +42,14 @@ from the build brief, and how the app handles each difference.
 - `reached_home.location_mode` defaults to `record` when it is missing. The values are
   `off`, `record` (send the position if it is available, but never block) and `required`
   (a position is needed to confirm).
+- `reached_home.confirm_with_voice` (multipart POST: `student`, `duration` in seconds,
+  optional `latitude`/`longitude`, file field `voice_note`, AAC `.m4a`, up to 2 MB) is the
+  way out when the geofence can't vouch for the child: they went to a relative's house,
+  the phone isn't at home, location is off, or the home isn't mapped. The app offers it
+  from the "Not at home yet", "Location needed" and "Home location not set" prompts. It
+  counts as reached home in **every** location mode (including `required`), and is stored
+  with `location_check = "Voice note"`, the note attached (private) to the Student Reached
+  Home row. The Tuition to Home Report shows a Play link and counts these as flagged.
 - `home_location.save` accepts `also_for` as a JSON-encoded string or as a list. The app
   sends a JSON string, which works on every Frappe version.
 - `profile.get_photo` returns **404** when there is no photo. The app shows initials,

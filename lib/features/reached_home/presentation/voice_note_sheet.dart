@@ -29,8 +29,8 @@ abstract class VoiceRecorder {
   Future<bool> hasPermission();
   Future<void> start(String path);
 
-  /// Stops and returns the file path (null if nothing was recorded).
-  Future<String?> stop();
+  /// Stops and returns the note (null if nothing was recorded).
+  Future<VoiceNote?> stop();
 
   /// Input level in dBFS (about -60 silent .. 0 loud), for the meter.
   Stream<double> levels();
@@ -39,19 +39,28 @@ abstract class VoiceRecorder {
 
 class _DeviceRecorder implements VoiceRecorder {
   final _recorder = AudioRecorder();
+  DateTime? _startedAt;
 
   @override
   Future<bool> hasPermission() => _recorder.hasPermission();
 
   // Speech only: mono AAC at 32 kbps is about 240 KB a minute.
   @override
-  Future<void> start(String path) => _recorder.start(
-    const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 32000, sampleRate: 22050, numChannels: 1),
-    path: path,
-  );
+  Future<void> start(String path) async {
+    await _recorder.start(
+      const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 32000, sampleRate: 22050, numChannels: 1),
+      path: path,
+    );
+    _startedAt = DateTime.now();
+  }
 
   @override
-  Future<String?> stop() => _recorder.stop();
+  Future<VoiceNote?> stop() async {
+    final path = await _recorder.stop();
+    final startedAt = _startedAt;
+    if (path == null || startedAt == null) return null;
+    return VoiceNote(path, DateTime.now().difference(startedAt));
+  }
 
   @override
   Stream<double> levels() =>
@@ -177,27 +186,26 @@ class _VoiceNoteSheetState extends ConsumerState<VoiceNoteSheet> {
     if (_phase != _Phase.recording) return;
     _ticker?.cancel();
     await _levelSub?.cancel();
-    final length = DateTime.now().difference(_startedAt!);
-    String? path;
+    VoiceNote? note;
     try {
-      path = await _recorder.stop();
+      note = await _recorder.stop();
     } catch (_) {
-      path = null;
+      note = null;
     }
     if (!mounted) return;
-    if (path == null || length < voiceNoteMinLength) {
+    if (note == null || note.duration < voiceNoteMinLength) {
       _deleteFile();
       _path = null;
       setState(() {
         _phase = _Phase.idle;
-        _error = path == null ? context.l10n.voiceNoteRecordFailed : context.l10n.voiceNoteTooShort;
+        _error = note == null ? context.l10n.voiceNoteRecordFailed : context.l10n.voiceNoteTooShort;
       });
       return;
     }
-    _path = path;
+    _path = note.path;
     setState(() {
       _phase = _Phase.recorded;
-      _length = length > voiceNoteMaxLength ? voiceNoteMaxLength : length;
+      _length = note!.duration > voiceNoteMaxLength ? voiceNoteMaxLength : note.duration;
       _playedTo = Duration.zero;
     });
   }

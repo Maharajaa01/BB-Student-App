@@ -5,6 +5,7 @@ import 'package:bb_academy_parent/core/storage/secure_store.dart';
 import 'package:bb_academy_parent/core/utils/ist.dart';
 import 'package:bb_academy_parent/features/reached_home/presentation/confirm_flow.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
 import 'package:geolocator/geolocator.dart';
@@ -77,6 +78,7 @@ Future<MemorySecureStore> pumpApp(
   Map<String, Object> prefs = const {},
   LocationService location = const FakeLocation(),
   Size size = const Size(390, 844),
+  List<Override> overrides = const [],
 }) async {
   Ist.clock = () => testNow;
   // A phone, not the default 800x600 test surface.
@@ -96,6 +98,7 @@ Future<MemorySecureStore> pumpApp(
         dioProvider.overrideWith((ref) => createDio(ref)..httpClientAdapter = api),
         offlineProvider.overrideWith((ref) => Stream.value(false)),
         locationServiceProvider.overrideWithValue(location),
+        ...overrides,
       ],
       child: const BBParentApp(),
     ),
