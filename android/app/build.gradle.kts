@@ -30,7 +30,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bbacademy.parent"
+        applicationId = "blackbuildingacademy.student"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

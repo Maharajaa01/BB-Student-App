@@ -49,8 +49,11 @@ app.*.map.json
 
 # Secrets: never commit
 /android/key.properties
+/android/app/upload-keystore.jks
 *.jks
 *.keystore
 /ios/Flutter/Secrets.xcconfig
 google-services.json
 GoogleService-Info.plist
+/android/key.properties
+/android/app/upload-keystore.jks
