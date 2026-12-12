@@ -467,5 +467,17 @@
   "voiceNoteTooShort": "மிகவும் குறுகியது. மைக்கைத் தட்டி சில வினாடிகள் பேசவும்.",
   "voiceNoteRecordFailed": "பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "voiceNoteMicNeeded": "குரல் பதிவு செய்ய இந்த ஆப்பிற்கு மைக்ரோஃபோன் அனுமதி வழங்கவும்.",
-  "voiceNoteSentSnack": "குரல் பதிவு அனுப்பப்பட்டது. {name} வீடு சேர்ந்ததாகக் குறிக்கப்பட்டது."
+  "voiceNoteSentSnack": "குரல் பதிவு அனுப்பப்பட்டது. {name} வீடு சேர்ந்ததாகக் குறிக்கப்பட்டது.",
+  "exploreHomework": "வீட்டுப்பாடம்",
+  "homeworkTitle": "வீட்டுப்பாடம்",
+  "homeworkPendingFor": "{count, plural, =1{{name}க்கு 1 வீட்டுப்பாடம் உள்ளது} other{{name}க்கு {count} வீட்டுப்பாடங்கள் உள்ளன}}",
+  "homeworkMore": "{count, plural, =1{+1 மேலும்} other{+{count} மேலும்}}",
+  "homeworkToDo": "செய்ய வேண்டியவை",
+  "homeworkNonePending": "நிலுவையில் வீட்டுப்பாடம் இல்லை 🎉",
+  "homeworkGiven": "கொடுக்கப்பட்ட வீட்டுப்பாடம்",
+  "homeworkNoneThisMonth": "இந்த மாதம் வீட்டுப்பாடம் கொடுக்கப்படவில்லை",
+  "homeworkDueToday": "இன்று முடிக்க வேண்டும்",
+  "homeworkDueTomorrow": "நாளை முடிக்க வேண்டும்",
+  "homeworkPastDue": "கடைசி நாள் முடிந்தது",
+  "homeworkDueOn": "{date} க்குள் முடிக்க வேண்டும்"
 }

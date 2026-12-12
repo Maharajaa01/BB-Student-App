@@ -483,3 +483,68 @@ class DisciplineData {
     );
   }
 }
+
+// ---------------------------------------------------------------- homework
+
+class HomeworkItem {
+  const HomeworkItem({
+    required this.id,
+    this.date,
+    this.dueDate,
+    this.subject,
+    this.title = '',
+    this.description = '',
+    this.isDue = false,
+  });
+
+  final String id;
+
+  /// The day the homework was given.
+  final DateTime? date;
+
+  /// The day it must be done by (the server falls back to [date]).
+  final DateTime? dueDate;
+  final String? subject;
+  final String title;
+  final String description;
+
+  /// Due today or later.
+  final bool isDue;
+
+  /// Whole days from [today] to the due date; negative once past.
+  int? daysLeft(DateTime today) {
+    final due = dueDate ?? date;
+    if (due == null) return null;
+    return DateTime(due.year, due.month, due.day).difference(DateTime(today.year, today.month, today.day)).inDays;
+  }
+
+  factory HomeworkItem.fromJson(J j) => HomeworkItem(
+        id: j.str('id') ?? '',
+        date: j.date('date'),
+        dueDate: j.date('due_date'),
+        subject: j.str('subject'),
+        title: j.str('title') ?? '',
+        description: j.str('description') ?? '',
+        isDue: j.boolean('is_due'),
+      );
+}
+
+class HomeworkData {
+  const HomeworkData({this.month, this.months = const [], this.upcoming = const [], this.homework = const []});
+
+  final String? month;
+  final List<String> months;
+
+  /// Not yet due, soonest first.
+  final List<HomeworkItem> upcoming;
+
+  /// Given in [month], newest first.
+  final List<HomeworkItem> homework;
+
+  factory HomeworkData.fromJson(J j) => HomeworkData(
+        month: j.str('month'),
+        months: j.strings('months'),
+        upcoming: j.listOf('upcoming', HomeworkItem.fromJson),
+        homework: j.listOf('homework', HomeworkItem.fromJson),
+      );
+}

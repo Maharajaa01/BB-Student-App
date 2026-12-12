@@ -30,6 +30,7 @@ abstract final class Endpoints {
   static const test = 'class_tests.get_test';
   static const behaviour = 'behaviour.get_behaviour';
   static const discipline = 'discipline.get_discipline';
+  static const homework = 'homework.get_homework';
 
   // toppers.py
   static const rank = 'toppers.get_rank';

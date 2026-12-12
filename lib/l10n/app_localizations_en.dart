@@ -1853,4 +1853,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String voiceNoteSentSnack(String name) {
     return 'Voice note sent. $name is marked as reached home.';
   }
+
+  @override
+  String get exploreHomework => 'Homework';
+
+  @override
+  String get homeworkTitle => 'Homework';
+
+  @override
+  String homeworkPendingFor(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count homework to do for $name',
+      one: '1 homework to do for $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeworkMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+      one: '+1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeworkToDo => 'To do';
+
+  @override
+  String get homeworkNonePending => 'No homework pending 🎉';
+
+  @override
+  String get homeworkGiven => 'Homework given';
+
+  @override
+  String get homeworkNoneThisMonth => 'No homework given this month';
+
+  @override
+  String get homeworkDueToday => 'Due today';
+
+  @override
+  String get homeworkDueTomorrow => 'Due tomorrow';
+
+  @override
+  String get homeworkPastDue => 'Past due date';
+
+  @override
+  String homeworkDueOn(String date) {
+    return 'Due $date';
+  }
 }

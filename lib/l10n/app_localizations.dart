@@ -2905,6 +2905,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice note sent. {name} is marked as reached home.'**
   String voiceNoteSentSnack(String name);
+
+  /// No description provided for @exploreHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get exploreHomework;
+
+  /// No description provided for @homeworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get homeworkTitle;
+
+  /// No description provided for @homeworkPendingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 homework to do for {name}} other{{count} homework to do for {name}}}'**
+  String homeworkPendingFor(int count, String name);
+
+  /// No description provided for @homeworkMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more} other{+{count} more}}'**
+  String homeworkMore(int count);
+
+  /// No description provided for @homeworkToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get homeworkToDo;
+
+  /// No description provided for @homeworkNonePending.
+  ///
+  /// In en, this message translates to:
+  /// **'No homework pending 🎉'**
+  String get homeworkNonePending;
+
+  /// No description provided for @homeworkGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework given'**
+  String get homeworkGiven;
+
+  /// No description provided for @homeworkNoneThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No homework given this month'**
+  String get homeworkNoneThisMonth;
+
+  /// No description provided for @homeworkDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get homeworkDueToday;
+
+  /// No description provided for @homeworkDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get homeworkDueTomorrow;
+
+  /// No description provided for @homeworkPastDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Past due date'**
+  String get homeworkPastDue;
+
+  /// No description provided for @homeworkDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String homeworkDueOn(String date);
 }
 
 class _AppLocalizationsDelegate

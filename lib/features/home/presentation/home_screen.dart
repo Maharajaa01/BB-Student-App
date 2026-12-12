@@ -23,7 +23,9 @@ import '../../../design/components/section_icons.dart';
 import '../../../design/components/surfaces.dart';
 import '../../academics/application/academics_tab.dart';
 import '../../academics/presentation/academic_sections.dart';
+import '../../academics/application/academics_providers.dart';
 import '../../auth/application/app_config.dart';
+import '../../homework/presentation/homework_home_card.dart';
 import '../../reached_home/data/reached_home_models.dart';
 import '../../reached_home/presentation/confirm_flow.dart';
 import '../../reached_home/presentation/reached_home_card.dart';
@@ -76,6 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await Future.wait([
       ref.read(childrenProvider.notifier).refresh(),
       if (child != null) ref.read(dashboardProvider(child.id).notifier).refresh(),
+      if (child != null) ref.read(homeworkProvider((student: child.id, month: null)).notifier).refresh(),
     ]);
   }
 
@@ -230,6 +233,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         const SizedBox(height: 12),
       ],
+      // Homework still to do: the daily question parents ask, high on the page.
+      Entrance(
+        index: 1,
+        child: HomeworkHomeCard(
+          student: child.id,
+          childName: child.firstName,
+          onOpen: () => _openAcademics(context, ref, AcademicsTab.homework),
+        ),
+      ),
       // Class rank right under Reached Home: the week's standing at a glance.
       Entrance(index: 1, child: RankTeaserCard(student: child.id)),
       // The home pin only matters for Reached Home.

@@ -1867,4 +1867,59 @@ class AppLocalizationsTa extends AppLocalizations {
   String voiceNoteSentSnack(String name) {
     return 'குரல் பதிவு அனுப்பப்பட்டது. $name வீடு சேர்ந்ததாகக் குறிக்கப்பட்டது.';
   }
+
+  @override
+  String get exploreHomework => 'வீட்டுப்பாடம்';
+
+  @override
+  String get homeworkTitle => 'வீட்டுப்பாடம்';
+
+  @override
+  String homeworkPendingFor(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$nameக்கு $count வீட்டுப்பாடங்கள் உள்ளன',
+      one: '$nameக்கு 1 வீட்டுப்பாடம் உள்ளது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeworkMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count மேலும்',
+      one: '+1 மேலும்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeworkToDo => 'செய்ய வேண்டியவை';
+
+  @override
+  String get homeworkNonePending => 'நிலுவையில் வீட்டுப்பாடம் இல்லை 🎉';
+
+  @override
+  String get homeworkGiven => 'கொடுக்கப்பட்ட வீட்டுப்பாடம்';
+
+  @override
+  String get homeworkNoneThisMonth =>
+      'இந்த மாதம் வீட்டுப்பாடம் கொடுக்கப்படவில்லை';
+
+  @override
+  String get homeworkDueToday => 'இன்று முடிக்க வேண்டும்';
+
+  @override
+  String get homeworkDueTomorrow => 'நாளை முடிக்க வேண்டும்';
+
+  @override
+  String get homeworkPastDue => 'கடைசி நாள் முடிந்தது';
+
+  @override
+  String homeworkDueOn(String date) {
+    return '$date க்குள் முடிக்க வேண்டும்';
+  }
 }

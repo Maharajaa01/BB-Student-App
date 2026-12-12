@@ -11,6 +11,7 @@ import '../../../design/components/surfaces.dart';
 import '../../attendance/presentation/attendance_page.dart';
 import '../../behaviour/presentation/behaviour_page.dart';
 import '../../discipline/presentation/discipline_page.dart';
+import '../../homework/presentation/homework_page.dart';
 import '../../home/application/children.dart';
 import '../../performance/presentation/performance_page.dart';
 import '../../tests/presentation/tests_page.dart';
@@ -127,6 +128,7 @@ class _AcademicsScreenState extends ConsumerState<AcademicsScreen> with SingleTi
                           TestsPage(student: child.id),
                           BehaviourPage(student: child.id),
                           DisciplinePage(student: child.id),
+                          HomeworkPage(student: child.id),
                         ],
                       ),
               ),

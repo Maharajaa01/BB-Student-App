@@ -6,7 +6,7 @@ import '../../../design/components/section_icons.dart';
 import '../../../design/components/surfaces.dart';
 import '../application/academics_tab.dart';
 
-/// The five Academics sections as icons, in [AcademicsTab] order. The same
+/// The six Academics sections as icons, in [AcademicsTab] order. The same
 /// icons, colours and names as Home's Explore tiles ("Attendance
 /// Performance", ...), so each area looks and reads the same everywhere.
 List<SectionItem> academicSections(BuildContext context) {
@@ -18,6 +18,7 @@ List<SectionItem> academicSections(BuildContext context) {
     SectionItem(l.exploreTests, Icons.edit_note_rounded, p.purple),
     SectionItem(l.exploreBehaviour, Icons.emoji_emotions_rounded, p.green),
     SectionItem(l.exploreDiscipline, Icons.gavel_rounded, p.orange),
+    SectionItem(l.exploreHomework, Icons.menu_book_rounded, p.red),
   ];
 }
 

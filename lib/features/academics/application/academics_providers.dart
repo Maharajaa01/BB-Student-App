@@ -35,6 +35,11 @@ final behaviourProvider =
   (a) => EndpointNotifier(Endpoints.behaviour, BehaviourData.fromJson, student: a.student, month: a.month),
 );
 
+final homeworkProvider =
+    AsyncNotifierProvider.family<EndpointNotifier<HomeworkData>, Cached<HomeworkData>, StudentMonth>(
+  (a) => EndpointNotifier(Endpoints.homework, HomeworkData.fromJson, student: a.student, month: a.month),
+);
+
 final disciplineProvider =
     AsyncNotifierProvider.family<EndpointNotifier<DisciplineData>, Cached<DisciplineData>, String>(
   (student) => EndpointNotifier(Endpoints.discipline, DisciplineData.fromJson, student: student),

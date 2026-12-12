@@ -1423,5 +1423,41 @@
         "type": "String"
       }
     }
+  },
+  "exploreHomework": "Homework",
+  "homeworkTitle": "Homework",
+  "homeworkPendingFor": "{count, plural, =1{1 homework to do for {name}} other{{count} homework to do for {name}}}",
+  "@homeworkPendingFor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkMore": "{count, plural, =1{+1 more} other{+{count} more}}",
+  "@homeworkMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeworkToDo": "To do",
+  "homeworkNonePending": "No homework pending 🎉",
+  "homeworkGiven": "Homework given",
+  "homeworkNoneThisMonth": "No homework given this month",
+  "homeworkDueToday": "Due today",
+  "homeworkDueTomorrow": "Due tomorrow",
+  "homeworkPastDue": "Past due date",
+  "homeworkDueOn": "Due {date}",
+  "@homeworkDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }
