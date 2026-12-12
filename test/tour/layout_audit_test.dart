@@ -168,6 +168,8 @@ void main() {
       container.read(academicsTabProvider.notifier).set(AcademicsTab.attendance);
       container.read(routerProvider).go(Routes.academics);
       await settle(tester);
+      await tester.ensureVisible(find.byIcon(Icons.info_outline_rounded).first);
+      await settle(tester);
       await tester.tap(find.byIcon(Icons.info_outline_rounded).first);
       await settle(tester);
       expect(find.byType(BottomSheet), findsOneWidget);

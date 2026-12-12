@@ -108,6 +108,7 @@ class _AcademicsScreenState extends ConsumerState<AcademicsScreen> with SingleTi
                         listenable: _tabs.animation!,
                         builder: (context, _) => SectionIconRow(
                           items: sections,
+                          perRow: 3,
                           selected: _tabs.animation!.value.round().clamp(0, sections.length - 1),
                           onTap: _tabs.animateTo,
                         ),

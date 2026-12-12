@@ -19,43 +19,47 @@ class SectionItem {
 /// With [selected] it is a switcher (Academics): that icon fills with its
 /// colour. Without, every icon is a shortcut (Home).
 class SectionIconRow extends StatelessWidget {
-  const SectionIconRow({super.key, required this.items, required this.onTap, this.selected});
+  const SectionIconRow({super.key, required this.items, required this.onTap, this.selected, this.perRow});
 
   final List<SectionItem> items;
   final ValueChanged<int> onTap;
   final int? selected;
 
+  /// Icons per row; more items wrap onto further rows. Defaults to all in one row.
+  final int? perRow;
+
   @override
   Widget build(BuildContext context) {
+    final columns = (perRow ?? items.length).clamp(1, items.length);
+    final rows = (items.length / columns).ceil();
     return AppSurface(
       padding: const EdgeInsets.all(6),
       radius: Radii.lg,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final slot = constraints.maxWidth / items.length;
+          final slot = constraints.maxWidth / columns;
           // Small phones (320–360 wide): the condensed cut, a smaller tile and
           // a gap between slots, so "Performance" and "Behaviour" never touch.
           final compact = slot < _compactSlot;
           final gap = compact ? _compactGap : 0.0;
           final labelStyle = _sharedLabelStyle(context, slot - gap * 2 - 4, compact: compact);
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          return Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: gap),
-                    child: _SectionIcon(
-                      item: items[i],
-                      selected: i == selected,
-                      labelStyle: labelStyle,
-                      compact: compact,
-                      tabHint: selected == null
-                          ? null
-                          : MaterialLocalizations.of(context).tabLabel(tabIndex: i + 1, tabCount: items.length),
-                      onTap: () => onTap(i),
-                    ),
-                  ),
+              for (var r = 0; r < rows; r++)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var c = 0; c < columns; c++)
+                      Expanded(
+                        child: r * columns + c < items.length
+                            ? Padding(
+                                padding: EdgeInsets.symmetric(horizontal: gap),
+                                child: _buildIcon(context, r * columns + c, labelStyle, compact),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
                 ),
             ],
           );
@@ -63,6 +67,17 @@ class SectionIconRow extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildIcon(BuildContext context, int i, TextStyle labelStyle, bool compact) => _SectionIcon(
+        item: items[i],
+        selected: i == selected,
+        labelStyle: labelStyle,
+        compact: compact,
+        tabHint: selected == null
+            ? null
+            : MaterialLocalizations.of(context).tabLabel(tabIndex: i + 1, tabCount: items.length),
+        onTap: () => onTap(i),
+      );
 
   /// Below this slot width the row switches to its compact form.
   static const _compactSlot = 68.0;
