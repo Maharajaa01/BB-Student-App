@@ -201,7 +201,7 @@ class GradeDonut extends StatelessWidget {
   }
 }
 
-/// Solid pill in the grade's colour: "Very Good!".
+/// Solid pill in the mode's colour: "🏆 Winning Mode".
 class GradePill extends StatelessWidget {
   const GradePill({super.key, required this.grade, required this.label, this.dense = false});
 
@@ -217,7 +217,9 @@ class GradePill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(grade.icon, size: dense ? 14 : 18, color: grade.onColor),
+          ExcludeSemantics(
+            child: Text(grade.emoji, style: TextStyle(fontSize: dense ? 13 : 16, height: 1.1)),
+          ),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -242,11 +244,11 @@ class GradeScaleBar extends StatelessWidget {
   final Grade? current;
 
   static const _short = {
-    Grade.critical: '<50',
-    Grade.needsImprovement: '51–75',
-    Grade.good: '76–90',
-    Grade.veryGood: '91–99',
-    Grade.excellent: '100',
+    Grade.critical: '≤60',
+    Grade.needsImprovement: '61–70',
+    Grade.good: '71–80',
+    Grade.veryGood: '81–90',
+    Grade.excellent: '91+',
   };
 
   @override

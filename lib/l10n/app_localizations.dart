@@ -1871,19 +1871,13 @@ abstract class AppLocalizations {
   /// No description provided for @gradeLabel.
   ///
   /// In en, this message translates to:
-  /// **'{grade, select, excellent{Excellent!} veryGood{Very Good!} good{Good!} needsImprovement{Needs Improvement!} critical{Critical Attention Required!} other{}}'**
+  /// **'{grade, select, excellent{Winning Mode} veryGood{Hardworking Mode} good{Improving Mode} needsImprovement{Distraction Mode} critical{Danger Mode} other{}}'**
   String gradeLabel(String grade);
-
-  /// No description provided for @gradeLabelUrgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Immediate Attention Required!'**
-  String get gradeLabelUrgent;
 
   /// No description provided for @gradeRange.
   ///
   /// In en, this message translates to:
-  /// **'{grade, select, excellent{100%} veryGood{91% to 99%} good{76% to 90%} needsImprovement{51% to 75%} critical{Below 50%} other{}}'**
+  /// **'{grade, select, excellent{91% to 100%} veryGood{81% to 90%} good{71% to 80%} needsImprovement{61% to 70%} critical{60% & below} other{}}'**
   String gradeRange(String grade);
 
   /// No description provided for @disciplineHeadline.
@@ -1895,7 +1889,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackAttendance.
   ///
   /// In en, this message translates to:
-  /// **'{grade, select, excellent{Your child maintains 100% attendance. Keep it up!} veryGood{Your child has good attendance. Encourage them to maintain 100%.} good{Your child\'s attendance needs some improvement. Kindly ensure regular attendance.} needsImprovement{Your child is missing several classes. Please ensure regular attendance without unnecessary leave.} critical{Your child\'s attendance is very low. Kindly take immediate steps to improve attendance.} other{}}'**
+  /// **'{grade, select, excellent{Your child\'s attendance is excellent. Keep it up!} veryGood{Your child has good attendance. Encourage them to maintain 100%.} good{Your child\'s attendance needs some improvement. Kindly ensure regular attendance.} needsImprovement{Your child is missing several classes. Please ensure regular attendance without unnecessary leave.} critical{Your child\'s attendance is very low. Kindly take immediate steps to improve attendance.} other{}}'**
   String feedbackAttendance(String grade);
 
   /// No description provided for @feedbackStudy.

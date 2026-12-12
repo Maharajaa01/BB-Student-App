@@ -2,37 +2,44 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 
-/// The academy management's five-step rating, shared by Attendance, Study,
-/// Tests and Discipline (see assets/images/given_by_management).
+/// The academy's five performance modes, shared by Attendance, Study, Tests
+/// and Discipline. The per-area advice still comes from the management's
+/// feedback sheets (see assets/images/given_by_management).
 ///
-///   100%        Excellent           green
-///   91% – 99%   Very Good           blue
-///   76% – 90%   Good                yellow
-///   51% – 75%   Needs Improvement   orange
-///   Below 50%   Attention Required  red
+///   91% – 100%    🏆 Winning Mode       dark green
+///   81% – 90%     🔥 Hardworking Mode   bright blue
+///   71% – 80%     📈 Improving Mode     golden yellow
+///   61% – 70%     ⚠️ Distraction Mode   vibrant orange
+///   60% & below   🚨 Danger Mode        vibrant red
+///
+/// The value names are kept from the earlier scale because the translations
+/// select on them.
 enum Grade {
-  excellent(Color(0xFF1E9B34), Icons.emoji_events_rounded),
-  veryGood(Color(0xFF1A5FD0), Icons.trending_up_rounded),
-  good(Color(0xFFF2B300), Icons.fact_check_rounded),
-  needsImprovement(Color(0xFFF06A0F), Icons.menu_book_rounded),
-  critical(Color(0xFFD72222), Icons.warning_amber_rounded);
+  excellent(Color(0xFF137A33), Icons.emoji_events_rounded, '🏆'),
+  veryGood(Color(0xFF1677F2), Icons.local_fire_department_rounded, '🔥'),
+  good(Color(0xFFF5B000), Icons.trending_up_rounded, '📈'),
+  needsImprovement(Color(0xFFF2650A), Icons.warning_amber_rounded, '⚠️'),
+  critical(Color(0xFFE11D2A), Icons.notification_important_rounded, '🚨');
 
-  const Grade(this.color, this.icon);
+  const Grade(this.color, this.icon, this.emoji);
 
-  /// The management's colour for this step.
+  /// The mode's colour.
   final Color color;
   final IconData icon;
 
-  /// Grade for a 0–100 percentage, or null when there is nothing to rate.
+  /// Shown before the mode's name: 🏆 Winning Mode.
+  final String emoji;
+
+  /// Mode for a 0–100 percentage, or null when there is nothing to rate.
   ///
-  /// Decimals fall to the band they exceed: 90.5% is past "76–90" so it is
-  /// Very Good; only a full 100% is Excellent.
+  /// Decimals fall to the band they exceed: 90.5% is past "81–90" so it is
+  /// Winning Mode, and 60.5% is past "60% & below" so it is Distraction Mode.
   static Grade? of(double? percentage) {
     if (percentage == null) return null;
-    if (percentage >= 100) return Grade.excellent;
-    if (percentage > 90) return Grade.veryGood;
-    if (percentage > 75) return Grade.good;
-    if (percentage > 50) return Grade.needsImprovement;
+    if (percentage > 90) return Grade.excellent;
+    if (percentage > 80) return Grade.veryGood;
+    if (percentage > 70) return Grade.good;
+    if (percentage > 60) return Grade.needsImprovement;
     return Grade.critical;
   }
 
@@ -62,12 +69,9 @@ enum GradeArea {
         GradeArea.discipline => l.disciplineFeedbackTitle,
       };
 
-  /// "Excellent!", ... The red step reads "Critical" on the attendance and
-  /// discipline sheets and "Immediate" on the study and test sheets.
-  String label(AppLocalizations l, Grade g) {
-    if (g == Grade.critical && (this == GradeArea.study || this == GradeArea.tests)) return l.gradeLabelUrgent;
-    return l.gradeLabel(g.name);
-  }
+  /// "Winning Mode", ... the same five names on every page, so parents
+  /// learn them once.
+  String label(AppLocalizations l, Grade g) => l.gradeLabel(g.name);
 
   /// The discipline sheet has a second headline under the label.
   String? headline(AppLocalizations l, Grade g) =>

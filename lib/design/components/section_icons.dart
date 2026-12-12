@@ -70,8 +70,8 @@ class SectionIconRow extends StatelessWidget {
   /// Space either side of each slot in the compact form.
   static const _compactGap = 2.0;
 
-  /// One label size for every icon, small enough for the longest label, so
-  /// "Performance" is not drawn smaller than "Tests". Never below 82% (72% in
+  /// One label size for every icon, small enough for the longest word (labels
+  /// wrap between words), so "Performance" is not drawn smaller than "Tests". Never below 82% (72% in
   /// the condensed compact cut): one very long word (large text, Tamil) then
   /// shrinks on its own instead.
   TextStyle _sharedLabelStyle(BuildContext context, double room, {required bool compact}) {
@@ -79,9 +79,9 @@ class SectionIconRow extends StatelessWidget {
     if (compact) base = base.copyWith(fontFamily: Fonts.display, letterSpacing: 0);
     final scaler = MediaQuery.textScalerOf(context);
     var widest = 0.0;
-    for (final item in items) {
+    for (final word in items.expand((item) => item.label.split(' '))) {
       final painter = TextPainter(
-        text: TextSpan(text: item.label, style: base),
+        text: TextSpan(text: word, style: base),
         textDirection: Directionality.of(context),
         textScaler: scaler,
         maxLines: 1,
@@ -155,16 +155,16 @@ class _SectionIcon extends StatelessWidget {
                   child: Icon(item.icon, size: compact ? 22 : 24, color: selected ? onHue : p.ink(hue)),
                 ),
                 const SizedBox(height: 6),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: labelStyle.copyWith(
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                      color: selected ? p.ink(hue) : p.textSecondary,
-                    ),
+                // Up to two lines: "Attendance / Performance".
+                Text(
+                  item.label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: labelStyle.copyWith(
+                    height: 1.15,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: selected ? p.ink(hue) : p.textSecondary,
                   ),
                 ),
               ],

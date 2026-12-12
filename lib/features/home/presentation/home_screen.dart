@@ -260,7 +260,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             SectionHeading(l.exploreSections),
             _ExploreTiles(
-              items: _exploreSections(context),
+              items: academicSections(context),
               onTap: (i) => _openAcademics(context, ref, AcademicsTab.values[i]),
             ),
           ],
@@ -1003,15 +1003,6 @@ class _SetHomeBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The Academics sections as Explore shows them: the same icons and
-/// colours, with names that say what each one measures.
-List<SectionItem> _exploreSections(BuildContext context) {
-  final l = context.l10n;
-  final labels = [l.exploreAttendance, l.exploreStudy, l.exploreTests, l.exploreBehaviour, l.exploreDiscipline];
-  final sections = academicSections(context);
-  return [for (var i = 0; i < sections.length; i++) SectionItem(labels[i], sections[i].icon, sections[i].hue)];
 }
 
 /// The five Academics sections as tiles, three to a row (the last row

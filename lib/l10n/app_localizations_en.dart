@@ -1122,27 +1122,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String gradeLabel(String grade) {
     String _temp0 = intl.Intl.selectLogic(grade, {
-      'excellent': 'Excellent!',
-      'veryGood': 'Very Good!',
-      'good': 'Good!',
-      'needsImprovement': 'Needs Improvement!',
-      'critical': 'Critical Attention Required!',
+      'excellent': 'Winning Mode',
+      'veryGood': 'Hardworking Mode',
+      'good': 'Improving Mode',
+      'needsImprovement': 'Distraction Mode',
+      'critical': 'Danger Mode',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get gradeLabelUrgent => 'Immediate Attention Required!';
-
-  @override
   String gradeRange(String grade) {
     String _temp0 = intl.Intl.selectLogic(grade, {
-      'excellent': '100%',
-      'veryGood': '91% to 99%',
-      'good': '76% to 90%',
-      'needsImprovement': '51% to 75%',
-      'critical': 'Below 50%',
+      'excellent': '91% to 100%',
+      'veryGood': '81% to 90%',
+      'good': '71% to 80%',
+      'needsImprovement': '61% to 70%',
+      'critical': '60% & below',
       'other': '',
     });
     return '$_temp0';
@@ -1164,7 +1161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String feedbackAttendance(String grade) {
     String _temp0 = intl.Intl.selectLogic(grade, {
-      'excellent': 'Your child maintains 100% attendance. Keep it up!',
+      'excellent': 'Your child\'s attendance is excellent. Keep it up!',
       'veryGood':
           'Your child has good attendance. Encourage them to maintain 100%.',
       'good': 'Your child\'s attendance needs some improvement. Kindly ensure regular attendance.',

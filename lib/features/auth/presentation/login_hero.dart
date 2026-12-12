@@ -168,7 +168,7 @@ class _InteractiveFullHeroState extends State<_InteractiveFullHero> with TickerP
   /// Advances the showcase on its own; restarted after every user interaction
   /// so a manual pick always gets a full interval on screen.
   Timer? _autoTimer;
-  static const _autoInterval = Duration(seconds: 2);
+  static const _autoInterval = Duration(milliseconds: 1400);
 
   static const List<_FloatingIconSpec> _floatingIcons = [
     _FloatingIconSpec(

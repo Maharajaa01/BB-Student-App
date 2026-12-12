@@ -7,17 +7,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('percentages fall into the management bands', () {
+  test('percentages fall into the five modes', () {
     expect(Grade.of(null), isNull);
     expect(Grade.of(100), Grade.excellent);
-    expect(Grade.of(99.9), Grade.veryGood);
-    expect(Grade.of(91), Grade.veryGood);
-    expect(Grade.of(90.5), Grade.veryGood);
-    expect(Grade.of(90), Grade.good);
-    expect(Grade.of(76), Grade.good);
-    expect(Grade.of(75), Grade.needsImprovement);
-    expect(Grade.of(51), Grade.needsImprovement);
-    expect(Grade.of(50), Grade.critical);
+    expect(Grade.of(91), Grade.excellent);
+    expect(Grade.of(90.5), Grade.excellent);
+    expect(Grade.of(90), Grade.veryGood);
+    expect(Grade.of(81), Grade.veryGood);
+    expect(Grade.of(80), Grade.good);
+    expect(Grade.of(71), Grade.good);
+    expect(Grade.of(70), Grade.needsImprovement);
+    expect(Grade.of(61), Grade.needsImprovement);
+    expect(Grade.of(60), Grade.critical);
     expect(Grade.of(0), Grade.critical);
   });
 
@@ -38,20 +39,23 @@ void main() {
 
   testWidgets('card shows the rating and the academy advice', (tester) async {
     await pumpCard(tester, GradeArea.attendance, 66.7);
-    expect(find.text('Needs Improvement!'), findsOneWidget);
+    expect(find.text('Distraction Mode'), findsOneWidget);
+    expect(find.text('⚠️'), findsOneWidget);
     expect(find.textContaining('missing several classes'), findsOneWidget);
   });
 
-  testWidgets('study and tests use "Immediate" for the red step', (tester) async {
+  testWidgets('every page uses the same mode names', (tester) async {
     await pumpCard(tester, GradeArea.tests, 40);
-    expect(find.text('Immediate Attention Required!'), findsOneWidget);
-    await pumpCard(tester, GradeArea.attendance, 40);
-    expect(find.text('Critical Attention Required!'), findsOneWidget);
+    expect(find.text('Danger Mode'), findsOneWidget);
+    await pumpCard(tester, GradeArea.attendance, 85);
+    expect(find.text('Hardworking Mode'), findsOneWidget);
+    await pumpCard(tester, GradeArea.study, 75);
+    expect(find.text('Improving Mode'), findsOneWidget);
   });
 
   testWidgets('discipline adds its headline', (tester) async {
     await pumpCard(tester, GradeArea.discipline, 100);
-    expect(find.text('Excellent!'), findsOneWidget);
+    expect(find.text('Winning Mode'), findsOneWidget);
     expect(find.text('Excellent Discipline!'), findsOneWidget);
   });
 
@@ -66,7 +70,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Study performance feedback'), findsOneWidget);
     expect(find.textContaining('Your child'), findsWidgets);
-    expect(find.text('Immediate Attention Required!'), findsOneWidget);
+    expect(find.text('Danger Mode'), findsOneWidget);
+    expect(find.text('91% to 100%'.replaceAll(' to ', '\nto\n')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
