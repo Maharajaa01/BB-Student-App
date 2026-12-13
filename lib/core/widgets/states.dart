@@ -350,13 +350,25 @@ class CachedBody<T> extends StatelessWidget {
     } else {
       children = [loading ?? const ShimmerLoader()];
     }
+    final items = [?header, ...children];
+    // Inside a NestedScrollView (Academics) the list starts below the
+    // pinned header instead of sliding under it.
+    final nested = context.findAncestorWidgetOfExactType<NestedScrollView>() != null;
     return RefreshIndicator.adaptive(
       onRefresh: onRefresh,
-      child: ListView(
-        padding: padding,
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [?header, ...children],
-      ),
+      child: nested
+          ? CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
+                SliverPadding(padding: padding, sliver: SliverList.list(children: items)),
+              ],
+            )
+          : ListView(
+              padding: padding,
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: items,
+            ),
     );
   }
 }

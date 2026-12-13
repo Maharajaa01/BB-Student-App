@@ -75,64 +75,73 @@ class _AcademicsScreenState extends ConsumerState<AcademicsScreen> with SingleTi
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: Spacing.maxContentWidth),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Spacing.screen, Spacing.md, Spacing.screen, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Entrance(
-                      child: Row(
-                        children: [
-                          IconBadge(icon: Icons.school_rounded, hue: p.purple, size: 40),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Semantics(
-                              header: true,
-                              child: Text(l.tabAcademics, style: context.text.headlineMedium),
-                            ),
+          // Only the student row stays pinned; the title and section icons
+          // scroll away so the page's own content gets the screen.
+          child: NestedScrollView(
+            headerSliverBuilder: (context, _) => [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(Spacing.screen, Spacing.md, Spacing.screen, Spacing.md),
+                sliver: SliverToBoxAdapter(
+                  child: Entrance(
+                    child: Row(
+                      children: [
+                        IconBadge(icon: Icons.school_rounded, hue: p.purple, size: 40),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(l.tabAcademics, style: context.text.headlineMedium),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: Spacing.md),
-                    const Entrance(index: 1, child: ChildSwitcher()),
-                    const SizedBox(height: Spacing.md),
-                    // Follows the pages while they are swiped: the page nearest
-                    // the swipe position is the highlighted one.
-                    Entrance(
-                      index: 2,
-                      child: ListenableBuilder(
-                        listenable: _tabs.animation!,
-                        builder: (context, _) => SectionIconRow(
-                          items: sections,
-                          selected: _tabs.animation!.value.round().clamp(0, sections.length - 1),
-                          onTap: _tabs.animateTo,
                         ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: Spacing.xs),
-                  ],
+                  ),
                 ),
               ),
-              Expanded(
-                child: child == null
-                    ? const SizedBox.shrink()
-                    : TabBarView(
-                        controller: _tabs,
-                        children: [
-                          AttendancePage(student: child.id),
-                          PerformancePage(student: child.id),
-                          TestsPage(student: child.id),
-                          BehaviourPage(student: child.id),
-                          DisciplinePage(student: child.id),
-                          HomeworkPage(student: child.id),
-                        ],
+              SliverOverlapAbsorber(
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                sliver: PinnedHeaderSliver(
+                  child: ColoredBox(
+                    color: p.background,
+                    child: const Padding(
+                      padding: EdgeInsets.fromLTRB(Spacing.screen, Spacing.xs, Spacing.screen, 0),
+                      child: Entrance(index: 1, child: ChildSwitcher()),
+                    ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(Spacing.screen, Spacing.sm, Spacing.screen, Spacing.xs),
+                // Follows the pages while they are swiped: the page nearest
+                // the swipe position is the highlighted one.
+                sliver: SliverToBoxAdapter(
+                  child: Entrance(
+                    index: 2,
+                    child: ListenableBuilder(
+                      listenable: _tabs.animation!,
+                      builder: (context, _) => SectionIconRow(
+                        items: sections,
+                        selected: _tabs.animation!.value.round().clamp(0, sections.length - 1),
+                        onTap: _tabs.animateTo,
                       ),
+                    ),
+                  ),
+                ),
               ),
             ],
+            body: child == null
+                ? const SizedBox.shrink()
+                : TabBarView(
+                    controller: _tabs,
+                    children: [
+                      AttendancePage(student: child.id),
+                      PerformancePage(student: child.id),
+                      TestsPage(student: child.id),
+                      BehaviourPage(student: child.id),
+                      DisciplinePage(student: child.id),
+                      HomeworkPage(student: child.id),
+                    ],
+                  ),
           ),
         ),
       ),
